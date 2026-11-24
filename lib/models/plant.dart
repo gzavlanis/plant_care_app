@@ -1,10 +1,12 @@
+// lib/models/plant.dart
 import 'dart:convert';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../l10n/generated/app_localizations.dart';
 
-// Enum για τους διαθέσιμους χώρους με όνομα και εικονίδιο
+// Enum για τους διαθέσιους χώρους με όνομα και εικονίδιο
 enum PlantLocation {
   balconySouth('Νότιο Μπαλκόνι', Icons.wb_sunny_outlined),
   balconyNorth('Βόρειο Μπαλκόνι', Icons.cloud_outlined),
@@ -48,7 +50,7 @@ class Plant {
   final DateTime lastWatered;
   final String? imageUrl;
   final List<DateTime> wateringHistory;
-  final PlantLocation location; // Νέο πεδίο: Τοποθεσία/Χώρος
+  final PlantLocation location;
 
   const Plant({
     required this.id,
@@ -60,6 +62,28 @@ class Plant {
     this.wateringHistory = const [],
     this.location = PlantLocation.balconySouth,
   });
+
+  Plant copyWith({
+    String? id,
+    String? name,
+    String? species,
+    int? wateringIntervalDays,
+    DateTime? lastWatered,
+    String? imageUrl,
+    List<DateTime>? wateringHistory,
+    PlantLocation? location,
+  }) {
+    return Plant(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      species: species ?? this.species,
+      wateringIntervalDays: wateringIntervalDays ?? this.wateringIntervalDays,
+      lastWatered: lastWatered ?? this.lastWatered,
+      imageUrl: imageUrl ?? this.imageUrl,
+      wateringHistory: wateringHistory ?? this.wateringHistory,
+      location: location ?? this.location,
+    );
+  }
 
   bool get needsWater {
     final nextWateringDate = lastWatered.add(
@@ -88,6 +112,20 @@ class Plant {
     return ratio.clamp(0.0, 1.0);
   }
 
+  String localizedName(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    if (l10n == null) return name;
+
+    switch (id) {
+      case '1':
+        return l10n.plantHelichrysum;
+      case '2':
+        return l10n.plantBlackPine;
+      default:
+        return name;
+    }
+  }
+
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -103,22 +141,13 @@ class Plant {
     };
   }
 
-  String localizedName(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    if (l10n == null) return name;
-
-    switch (id) {
-      case '1':
-        return l10n.plantHelichrysum;
-      case '2':
-        return l10n.plantBlackPine;
-      default:
-        return name;
-    }
+  static DateTime _parseDate(dynamic raw) {
+    if (raw is Timestamp) return raw.toDate();
+    if (raw is String) return DateTime.parse(raw);
+    return DateTime.now();
   }
 
-  factory Plant.fromMap(Map<String, dynamic> map) {
-    // Ασφαλής ανάκτηση location με fallback σε περίπτωση παλαιότερων δεδομένων
+  factory Plant.fromMap(Map<String, dynamic> map, {String? documentId}) {
     PlantLocation parsedLocation = PlantLocation.balconySouth;
     if (map['location'] != null) {
       parsedLocation = PlantLocation.values.firstWhere(
@@ -128,16 +157,14 @@ class Plant {
     }
 
     return Plant(
-      id: map['id'] as String,
-      name: map['name'] as String,
-      species: map['species'] as String,
-      wateringIntervalDays: map['wateringIntervalDays'] as int,
-      lastWatered: DateTime.parse(map['lastWatered'] as String),
+      id: (map['id'] as String?) ?? documentId ?? '',
+      name: (map['name'] as String?) ?? '',
+      species: (map['species'] as String?) ?? '',
+      wateringIntervalDays: (map['wateringIntervalDays'] as num?)?.toInt() ?? 7,
+      lastWatered: _parseDate(map['lastWatered']),
       imageUrl: map['imageUrl'] as String?,
       wateringHistory: map['wateringHistory'] != null
-          ? (map['wateringHistory'] as List<dynamic>)
-                .map((d) => DateTime.parse(d as String))
-                .toList()
+          ? (map['wateringHistory'] as List<dynamic>).map(_parseDate).toList()
           : [],
       location: parsedLocation,
     );

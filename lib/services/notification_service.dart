@@ -1,4 +1,7 @@
 // lib/services/notification_service.dart
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
@@ -10,6 +13,11 @@ class NotificationService {
 
   final FlutterLocalNotificationsPlugin _notificationsPlugin =
   FlutterLocalNotificationsPlugin();
+
+  bool get _supportsScheduledNotifications {
+    if (kIsWeb) return false;
+    return Platform.isAndroid || Platform.isIOS || Platform.isMacOS;
+  }
 
   Future<void> init() async {
     // 1. Αρχικοποίηση timezones
@@ -28,14 +36,15 @@ class NotificationService {
     );
 
     // 2. Αίτημα άδειας για Android 13+
-    final androidImplementation = _notificationsPlugin
-        .resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
+    if (!kIsWeb && Platform.isAndroid) {
+      final androidImplementation = _notificationsPlugin
+          .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
 
-    if (androidImplementation != null) {
-      await androidImplementation.requestNotificationsPermission();
-      // Αίτημα για Exact Alarms αν απαιτείται στο Android 13+
-      await androidImplementation.requestExactAlarmsPermission();
+      if (androidImplementation != null) {
+        await androidImplementation.requestNotificationsPermission();
+        await androidImplementation.requestExactAlarmsPermission();
+      }
     }
   }
 
@@ -55,16 +64,23 @@ class NotificationService {
       icon: '@mipmap/ic_launcher',
     );
 
+    const LinuxNotificationDetails linuxDetails = LinuxNotificationDetails();
+
     const NotificationDetails details = NotificationDetails(
       android: androidDetails,
+      linux: linuxDetails,
     );
 
-    await _notificationsPlugin.show(
-      id: id,
-      title: 'Ώρα για Πότισμα! 💧',
-      body: '$plantName: $message',
-      notificationDetails: details,
-    );
+    try {
+      await _notificationsPlugin.show(
+        id: id,
+        title: 'Ώρα για Πότισμα! 💧',
+        body: '$plantName: $message',
+        notificationDetails: details,
+      );
+    } catch (e) {
+      debugPrint('Notification show skipped: $e');
+    }
   }
 
   // Προγραμματισμένη ειδοποίηση σε συγκεκριμένη μελλοντική ημερομηνία/ώρα
@@ -73,6 +89,9 @@ class NotificationService {
     required String plantName,
     required DateTime scheduledDate,
   }) async {
+    // Το zonedSchedule δεν υποστηρίζεται σε Linux / Windows / Web
+    if (!_supportsScheduledNotifications) return;
+
     // Αν η ημερομηνία έχει ήδη παρέλθει, δεν προγραμματίζουμε
     if (scheduledDate.isBefore(DateTime.now())) return;
 
@@ -93,18 +112,26 @@ class NotificationService {
       android: androidDetails,
     );
 
-    await _notificationsPlugin.zonedSchedule(
-      id: notificationId,
-      title: 'Ώρα για Πότισμα! 💧',
-      body: 'Το φυτό "$plantName" χρειάζεται νερό σήμερα.',
-      scheduledDate: tzScheduledDate,
-      notificationDetails: details,
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-    );
+    try {
+      await _notificationsPlugin.zonedSchedule(
+        id: notificationId,
+        title: 'Ώρα για Πότισμα! 💧',
+        body: 'Το φυτό "$plantName" χρειάζεται νερό σήμερα.',
+        scheduledDate: tzScheduledDate,
+        notificationDetails: details,
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      );
+    } catch (e) {
+      debugPrint('Notification schedule skipped: $e');
+    }
   }
 
   // Ακύρωση προγραμματισμένης ειδοποίησης (π.χ. σε διαγραφή ή πότισμα)
   Future<void> cancelNotification(int id) async {
-    await _notificationsPlugin.cancel(id: id);
+    try {
+      await _notificationsPlugin.cancel(id: id);
+    } catch (e) {
+      debugPrint('Notification cancel skipped: $e');
+    }
   }
 }

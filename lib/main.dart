@@ -1,12 +1,18 @@
+// lib/main.dart
 import 'dart:io';
 
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'controllers/auth_controller.dart';
 import 'controllers/plant_controller.dart';
+import 'firebase_options.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'models/plant.dart';
+import 'screens/auth_screen.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/plant_detail_screen.dart';
 import 'screens/stats_screen.dart';
@@ -27,6 +33,17 @@ final plantGridViewProvider = NotifierProvider<PlantGridViewNotifier, bool>(
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Αρχικοποίηση Firebase & Guest-first Auth (με fallback για Linux Desktop)
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    await AuthService().ensureSignedIn();
+  } catch (e) {
+    debugPrint('Firebase init skipped on this platform: $e');
+  }
+
   await NotificationService().init();
   runApp(const ProviderScope(child: PlantTrackerApp()));
 }
@@ -68,7 +85,7 @@ class PlantTrackerApp extends ConsumerWidget {
   }
 }
 
-// Navigation Shell με BottomNavigationBar
+// Adaptive Navigation Shell: NavigationBar (Mobile) <-> NavigationRail (Desktop/Tablet)
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
 
@@ -89,33 +106,88 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return Scaffold(
-      body: IndexedStack(index: _currentIndex, children: _screens),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentIndex,
-        onDestinationSelected: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
-        },
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.yard_outlined),
-            selectedIcon: const Icon(Icons.yard),
-            label: l10n.navPlants,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isDesktop = constraints.maxWidth >= 720;
+
+        if (isDesktop) {
+          return Scaffold(
+            body: Row(
+              children: [
+                NavigationRail(
+                  selectedIndex: _currentIndex,
+                  onDestinationSelected: (index) {
+                    setState(() => _currentIndex = index);
+                  },
+                  extended: constraints.maxWidth >= 1100,
+                  leading: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Image.asset(
+                        'assets/images/app_logo.png',
+                        width: 36,
+                        height: 36,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ),
+                  destinations: [
+                    NavigationRailDestination(
+                      icon: const Icon(Icons.yard_outlined),
+                      selectedIcon: const Icon(Icons.yard),
+                      label: Text(l10n.navPlants),
+                    ),
+                    NavigationRailDestination(
+                      icon: const Icon(Icons.calendar_month_outlined),
+                      selectedIcon: const Icon(Icons.calendar_month),
+                      label: Text(l10n.navCalendar),
+                    ),
+                    NavigationRailDestination(
+                      icon: const Icon(Icons.bar_chart_outlined),
+                      selectedIcon: const Icon(Icons.bar_chart),
+                      label: Text(l10n.navStats),
+                    ),
+                  ],
+                ),
+                const VerticalDivider(width: 1, thickness: 1),
+                Expanded(
+                  child: IndexedStack(index: _currentIndex, children: _screens),
+                ),
+              ],
+            ),
+          );
+        }
+
+        return Scaffold(
+          body: IndexedStack(index: _currentIndex, children: _screens),
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: _currentIndex,
+            onDestinationSelected: (index) {
+              setState(() {
+                _currentIndex = index;
+              });
+            },
+            destinations: [
+              NavigationDestination(
+                icon: const Icon(Icons.yard_outlined),
+                selectedIcon: const Icon(Icons.yard),
+                label: l10n.navPlants,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.calendar_month_outlined),
+                selectedIcon: const Icon(Icons.calendar_month),
+                label: l10n.navCalendar,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.bar_chart_outlined),
+                selectedIcon: const Icon(Icons.bar_chart),
+                label: l10n.navStats,
+              ),
+            ],
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.calendar_month_outlined),
-            selectedIcon: const Icon(Icons.calendar_month),
-            label: l10n.navCalendar,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.bar_chart_outlined),
-            selectedIcon: const Icon(Icons.bar_chart),
-            label: l10n.navStats,
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -124,6 +196,28 @@ class PlantListScreen extends ConsumerWidget {
   const PlantListScreen({super.key});
 
   void _openAddPlantModal(BuildContext context, WidgetRef ref) {
+    final isDesktop = MediaQuery.sizeOf(context).width >= 720;
+
+    if (isDesktop) {
+      showDialog(
+        context: context,
+        builder: (ctx) => Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 500),
+            child: AddPlantSheet(
+              onSave: (plant) {
+                ref.read(plantListProvider.notifier).addPlant(plant);
+              },
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -146,7 +240,9 @@ class PlantListScreen extends ConsumerWidget {
     Plant plant,
     AppLocalizations l10n,
   ) {
-    HapticFeedback.mediumImpact();
+    if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
+      HapticFeedback.mediumImpact();
+    }
     ref.read(plantListProvider.notifier).waterPlant(plant.id);
     ScaffoldMessenger.of(context).clearSnackBars();
     ScaffoldMessenger.of(context).showSnackBar(
@@ -173,23 +269,26 @@ class PlantListScreen extends ConsumerWidget {
     final isGridView = ref.watch(plantGridViewProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
+    final isDesktop = MediaQuery.sizeOf(context).width >= 720;
 
     return Scaffold(
       appBar: AppBar(
+        titleSpacing: 16,
         title: Row(
-          mainAxisSize: MainAxisSize.min,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Image.asset(
-                'assets/images/app_logo.png',
-                width: 28,
-                height: 28,
-                fit: BoxFit.cover,
+            if (!isDesktop) ...[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.asset(
+                  'assets/images/app_logo.png',
+                  width: 28,
+                  height: 28,
+                  fit: BoxFit.cover,
+                ),
               ),
-            ),
-            const SizedBox(width: 10),
-            Flexible(
+              const SizedBox(width: 10),
+            ],
+            Expanded(
               child: Text(
                 l10n.myPlants,
                 style: const TextStyle(fontWeight: FontWeight.bold),
@@ -300,143 +399,165 @@ class PlantListScreen extends ConsumerWidget {
             ],
           ),
 
-          // 5. Test Notification
-          IconButton(
-            icon: const Icon(Icons.notifications_active_outlined),
-            tooltip: 'Test Notification',
-            onPressed: () {
-              NotificationService().showWateringNotification(
-                id: 999,
-                plantName: 'Ελίχρυσος',
-                message: '300ml',
+          // 5. Κουμπί Λογαριασμού / Cloud Sync
+          Consumer(
+            builder: (context, ref, _) {
+              final user = ref.watch(authStateProvider).value;
+              final isLinked = user != null && !user.isAnonymous;
+              return IconButton(
+                icon: Icon(
+                  isLinked
+                      ? Icons.account_circle
+                      : Icons.account_circle_outlined,
+                  color: isLinked
+                      ? Theme.of(context).colorScheme.primary
+                      : null,
+                ),
+                tooltip: isLinked ? user.email : 'Σύνδεση / Εγγραφή',
+                onPressed: () {
+                  Navigator.of(
+                    context,
+                  ).push(MaterialPageRoute(builder: (_) => const AuthScreen()));
+                },
               );
             },
           ),
         ],
       ),
-      body: Column(
-        children: [
-          // 1. Search Bar
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-            child: SearchBar(
-              hintText: l10n.searchHint,
-              leading: const Icon(Icons.search),
-              elevation: const WidgetStatePropertyAll(0),
-              backgroundColor: WidgetStatePropertyAll(
-                Theme.of(context).colorScheme.surface,
-              ),
-              shape: WidgetStatePropertyAll(
-                RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  side: BorderSide(
-                    color: isDark ? Colors.grey.shade800 : Colors.grey.shade300,
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1080),
+          child: Column(
+            children: [
+              // 1. Search Bar
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                child: SearchBar(
+                  hintText: l10n.searchHint,
+                  leading: const Icon(Icons.search),
+                  elevation: const WidgetStatePropertyAll(0),
+                  backgroundColor: WidgetStatePropertyAll(
+                    Theme.of(context).colorScheme.surface,
                   ),
-                ),
-              ),
-              onChanged: (value) {
-                ref.read(searchQueryProvider.notifier).setQuery(value);
-              },
-            ),
-          ),
-
-          // 2. Filter Chips
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16.0,
-              vertical: 6.0,
-            ),
-            child: Row(
-              children: [
-                FilterChip(
-                  label: Text(l10n.filterAll),
-                  selected: activeFilter == PlantFilter.all,
-                  onSelected: (_) {
-                    ref
-                        .read(plantFilterProvider.notifier)
-                        .setFilter(PlantFilter.all);
-                  },
-                ),
-                const SizedBox(width: 8),
-                FilterChip(
-                  label: Text(l10n.filterThirsty),
-                  selected: activeFilter == PlantFilter.needsWater,
-                  selectedColor: isDark
-                      ? Colors.orange.shade900.withValues(alpha: 0.4)
-                      : Colors.orange.shade100,
-                  onSelected: (_) {
-                    ref
-                        .read(plantFilterProvider.notifier)
-                        .setFilter(PlantFilter.needsWater);
-                  },
-                ),
-                const SizedBox(width: 8),
-                FilterChip(
-                  label: Text(l10n.filterOk),
-                  selected: activeFilter == PlantFilter.ok,
-                  selectedColor: isDark
-                      ? Colors.green.shade900.withValues(alpha: 0.4)
-                      : Colors.green.shade100,
-                  onSelected: (_) {
-                    ref
-                        .read(plantFilterProvider.notifier)
-                        .setFilter(PlantFilter.ok);
-                  },
-                ),
-              ],
-            ),
-          ),
-
-          // 3. Λίστα ή Πλέγμα Φυτών
-          Expanded(
-            child: plants.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.yard_outlined,
-                          size: 64,
-                          color: Colors.grey.shade400,
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          l10n.noPlantsFound,
-                          style: const TextStyle(
-                            color: Colors.grey,
-                            fontSize: 16,
-                          ),
-                        ),
-                      ],
+                  shape: WidgetStatePropertyAll(
+                    RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      side: BorderSide(
+                        color: isDark
+                            ? Colors.grey.shade800
+                            : Colors.grey.shade300,
+                      ),
                     ),
-                  )
-                : isGridView
-                ? GridView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
-                          childAspectRatio: 0.74,
-                        ),
-                    itemCount: plants.length,
-                    itemBuilder: (context, index) {
-                      final plant = plants[index];
-                      return _buildPlantGridCard(context, ref, plant, l10n);
-                    },
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
-                    itemCount: plants.length,
-                    itemBuilder: (context, index) {
-                      final plant = plants[index];
-                      return _buildPlantCard(context, ref, plant);
-                    },
                   ),
+                  onChanged: (value) {
+                    ref.read(searchQueryProvider.notifier).setQuery(value);
+                  },
+                ),
+              ),
+
+              // 2. Filter Chips
+              Align(
+                alignment: Alignment.centerLeft,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16.0,
+                    vertical: 6.0,
+                  ),
+                  child: Row(
+                    children: [
+                      FilterChip(
+                        label: Text(l10n.filterAll),
+                        selected: activeFilter == PlantFilter.all,
+                        onSelected: (_) {
+                          ref
+                              .read(plantFilterProvider.notifier)
+                              .setFilter(PlantFilter.all);
+                        },
+                      ),
+                      const SizedBox(width: 8),
+                      FilterChip(
+                        label: Text(l10n.filterThirsty),
+                        selected: activeFilter == PlantFilter.needsWater,
+                        selectedColor: isDark
+                            ? Colors.orange.shade900.withValues(alpha: 0.4)
+                            : Colors.orange.shade100,
+                        onSelected: (_) {
+                          ref
+                              .read(plantFilterProvider.notifier)
+                              .setFilter(PlantFilter.needsWater);
+                        },
+                      ),
+                      const SizedBox(width: 8),
+                      FilterChip(
+                        label: Text(l10n.filterOk),
+                        selected: activeFilter == PlantFilter.ok,
+                        selectedColor: isDark
+                            ? Colors.green.shade900.withValues(alpha: 0.4)
+                            : Colors.green.shade100,
+                        onSelected: (_) {
+                          ref
+                              .read(plantFilterProvider.notifier)
+                              .setFilter(PlantFilter.ok);
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // 3. Λίστα ή Πλέγμα Φυτών
+              Expanded(
+                child: plants.isEmpty
+                    ? Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.yard_outlined,
+                              size: 64,
+                              color: Colors.grey.shade400,
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              l10n.noPlantsFound,
+                              style: const TextStyle(
+                                color: Colors.grey,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : isGridView
+                    ? GridView.builder(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
+                        gridDelegate:
+                            const SliverGridDelegateWithMaxCrossAxisExtent(
+                              maxCrossAxisExtent: 260,
+                              mainAxisExtent: 265,
+                              crossAxisSpacing: 14,
+                              mainAxisSpacing: 14,
+                            ),
+                        itemCount: plants.length,
+                        itemBuilder: (context, index) {
+                          final plant = plants[index];
+                          return _buildPlantGridCard(context, ref, plant, l10n);
+                        },
+                      )
+                    : ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
+                        itemCount: plants.length,
+                        itemBuilder: (context, index) {
+                          final plant = plants[index];
+                          return _buildPlantCard(context, ref, plant);
+                        },
+                      ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openAddPlantModal(context, ref),
@@ -446,7 +567,7 @@ class PlantListScreen extends ConsumerWidget {
     );
   }
 
-  /// Κάθετη Κάρτα για το Πλέγμα 2 στηλών (Grid View)
+  /// Κάθετη Κάρτα για το Πλέγμα (Grid View)
   Widget _buildPlantGridCard(
     BuildContext context,
     WidgetRef ref,
@@ -544,7 +665,7 @@ class PlantListScreen extends ConsumerWidget {
                           ),
                           const SizedBox(width: 4),
                           ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 85),
+                            constraints: const BoxConstraints(maxWidth: 100),
                             child: Text(
                               plant.location.localizedLabel(context),
                               style: TextStyle(
@@ -721,7 +842,9 @@ class PlantListScreen extends ConsumerWidget {
         }
 
         if (direction == DismissDirection.endToStart) {
-          HapticFeedback.heavyImpact();
+          if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
+            HapticFeedback.heavyImpact();
+          }
 
           final bool? shouldDelete = await showDialog<bool>(
             context: context,
@@ -837,51 +960,52 @@ class PlantListScreen extends ConsumerWidget {
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? Colors.grey.shade800
+                                  : Colors.grey.shade100,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
                                 color: isDark
-                                    ? Colors.grey.shade800
-                                    : Colors.grey.shade100,
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
+                                    ? Colors.grey.shade700
+                                    : Colors.grey.shade300,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  plant.location.icon,
+                                  size: 13,
                                   color: isDark
-                                      ? Colors.grey.shade700
-                                      : Colors.grey.shade300,
+                                      ? Colors.grey.shade300
+                                      : Colors.grey.shade700,
                                 ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    plant.location.icon,
-                                    size: 13,
-                                    color: isDark
-                                        ? Colors.grey.shade300
-                                        : Colors.grey.shade700,
+                                const SizedBox(width: 4),
+                                ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 115,
                                   ),
-                                  const SizedBox(width: 4),
-                                  Flexible(
-                                    child: Text(
-                                      plant.location.localizedLabel(context),
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        color: isDark
-                                            ? Colors.grey.shade300
-                                            : Colors.grey.shade700,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
+                                  child: Text(
+                                    plant.location.localizedLabel(context),
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: isDark
+                                          ? Colors.grey.shade300
+                                          : Colors.grey.shade700,
+                                      fontWeight: FontWeight.w500,
                                     ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
@@ -948,6 +1072,7 @@ class PlantListScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
+                const SizedBox(width: 8),
                 IconButton.filledTonal(
                   onPressed: () =>
                       _waterWithSnackbar(context, ref, plant, l10n),

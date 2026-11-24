@@ -1,14 +1,23 @@
 // lib/controllers/plant_controller.dart
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/plant.dart';
+import '../services/firestore_plant_service.dart';
 import '../services/notification_service.dart';
 import '../services/plant_storage_service.dart';
+import 'auth_controller.dart';
 
 final storageServiceProvider = Provider<PlantStorageService>((ref) {
   return PlantStorageService();
+});
+
+final firestorePlantServiceProvider = Provider<FirestorePlantService>((ref) {
+  return FirestorePlantService();
 });
 
 // 1. Φίλτρα Κατάστασης
@@ -51,19 +60,90 @@ final searchQueryProvider = NotifierProvider<SearchQueryNotifier, String>(
   SearchQueryNotifier.new,
 );
 
-// 4. Plant List Notifier (CRUD & Persistence & Notifications)
+// 4. Plant List Notifier (Hybrid: Cloud Firestore + Local Cache + Notifications)
 class PlantNotifier extends Notifier<List<Plant>> {
+  StreamSubscription<List<Plant>>? _firestoreSub;
+  bool _initialMigrationChecked = false;
+
   @override
   List<Plant> build() {
-    _loadInitial();
-    return [];
+    ref.onDispose(() {
+      _firestoreSub?.cancel();
+    });
+
+    // Παρακολουθούμε τις αλλαγές χρήστη (Guest -> Registered / Login / Logout)
+    final authAsync = ref.watch(authStateProvider);
+    final user = authAsync.value;
+
+    _initDataSource(user);
+    return stateOrNull ?? [];
+  }
+
+  List<Plant>? get stateOrNull {
+    try {
+      return state;
+    } catch (_) {
+      return null;
+    }
   }
 
   PlantStorageService get _storageService => ref.read(storageServiceProvider);
 
-  Future<void> _loadInitial() async {
-    final loaded = await _storageService.loadPlants();
-    state = loaded;
+  FirestorePlantService get _firestoreService =>
+      ref.read(firestorePlantServiceProvider);
+
+  String? get _currentUid {
+    try {
+      return FirebaseAuth.instance.currentUser?.uid;
+    } catch (_) {
+      return null; // Linux Desktop fallback
+    }
+  }
+
+  Future<void> _initDataSource(User? user) async {
+    await _firestoreSub?.cancel();
+    _firestoreSub = null;
+
+    // 1. Φορτώνουμε πάντα πρώτα τα τοπικά δεδομένα για άμεση εμφάνιση (0ms)
+    final localPlants = await _storageService.loadPlants();
+    if (state.isEmpty) {
+      state = localPlants;
+    }
+
+    final uid = user?.uid ?? _currentUid;
+    if (uid == null) {
+      // Offline / Linux Desktop mode: δουλεύουμε αποκλειστικά με local storage
+      state = localPlants;
+      return;
+    }
+
+    // 2. Σύνδεση με Cloud Firestore για το συγκεκριμένο uid
+    try {
+      _firestoreSub = _firestoreService
+          .watchUserPlants(uid)
+          .listen(
+            (cloudPlants) async {
+              if (cloudPlants.isEmpty &&
+                  localPlants.isNotEmpty &&
+                  !_initialMigrationChecked) {
+                // Πρώτη σύνδεση: ανεβάζουμε τα υπάρχοντα τοπικά φυτά στο cloud
+                _initialMigrationChecked = true;
+                await _firestoreService.batchUploadPlants(uid, localPlants);
+                return;
+              }
+
+              _initialMigrationChecked = true;
+              state = cloudPlants;
+              // Κρατάμε ενημερωμένο και το τοπικό cache
+              await _storageService.savePlants(cloudPlants);
+            },
+            onError: (e) {
+              debugPrint('Firestore stream error (falling back to local): $e');
+            },
+          );
+    } catch (e) {
+      debugPrint('Firestore unavailable on this platform: $e');
+    }
   }
 
   // Helper για μοναδικό int ID ειδοποίησης
@@ -90,72 +170,83 @@ class PlantNotifier extends Notifier<List<Plant>> {
     );
   }
 
-  void addPlant(Plant plant) {
+  Future<void> addPlant(Plant plant) async {
     state = [...state, plant];
-    _storageService.savePlants(state);
+    await _storageService.savePlants(state);
     _scheduleNotificationForPlant(plant);
+
+    final uid = _currentUid;
+    if (uid != null) {
+      await _firestoreService.upsertPlant(uid, plant);
+    }
   }
 
-  void updatePlant(Plant updatedPlant) {
+  Future<void> updatePlant(Plant updatedPlant) async {
     state = [
       for (final plant in state)
         if (plant.id == updatedPlant.id) updatedPlant else plant,
     ];
-    _storageService.savePlants(state);
+    await _storageService.savePlants(state);
     _scheduleNotificationForPlant(updatedPlant);
+
+    final uid = _currentUid;
+    if (uid != null) {
+      await _firestoreService.upsertPlant(uid, updatedPlant);
+    }
   }
 
-  void deletePlant(String id) {
+  Future<void> deletePlant(String id) async {
     NotificationService().cancelNotification(_getNotificationId(id));
     state = state.where((p) => p.id != id).toList();
-    _storageService.savePlants(state);
+    await _storageService.savePlants(state);
+
+    final uid = _currentUid;
+    if (uid != null) {
+      await _firestoreService.deletePlant(uid, id);
+    }
   }
 
-  void waterPlant(String id) {
+  Future<void> waterPlant(String id) async {
     Plant? updated;
     state = [
       for (final plant in state)
         if (plant.id == id)
-          updated = Plant(
-            id: plant.id,
-            name: plant.name,
-            species: plant.species,
-            wateringIntervalDays: plant.wateringIntervalDays,
+          updated = plant.copyWith(
             lastWatered: DateTime.now(),
-            imageUrl: plant.imageUrl,
             wateringHistory: [plant.lastWatered, ...plant.wateringHistory],
-            location: plant.location,
           )
         else
           plant,
     ];
-    _storageService.savePlants(state);
+    await _storageService.savePlants(state);
     if (updated != null) {
       _scheduleNotificationForPlant(updated);
+      final uid = _currentUid;
+      if (uid != null) {
+        await _firestoreService.upsertPlant(uid, updated);
+      }
     }
   }
 
-  void undoWatering(String id) {
+  Future<void> undoWatering(String id) async {
     Plant? restored;
     state = [
       for (final plant in state)
         if (plant.id == id && plant.wateringHistory.isNotEmpty)
-          restored = Plant(
-            id: plant.id,
-            name: plant.name,
-            species: plant.species,
-            wateringIntervalDays: plant.wateringIntervalDays,
+          restored = plant.copyWith(
             lastWatered: plant.wateringHistory.first,
-            imageUrl: plant.imageUrl,
             wateringHistory: plant.wateringHistory.sublist(1),
-            location: plant.location,
           )
         else
           plant,
     ];
-    _storageService.savePlants(state);
+    await _storageService.savePlants(state);
     if (restored != null) {
       _scheduleNotificationForPlant(restored);
+      final uid = _currentUid;
+      if (uid != null) {
+        await _firestoreService.upsertPlant(uid, restored);
+      }
     }
   }
 }
@@ -171,7 +262,6 @@ final filteredPlantsProvider = Provider<List<Plant>>((ref) {
   final sort = ref.watch(plantSortProvider);
   final query = ref.watch(searchQueryProvider).trim().toLowerCase();
 
-  // 1. Φιλτράρισμα βάσει κατάστασης
   var result = plants.where((p) {
     switch (filter) {
       case PlantFilter.needsWater:
@@ -183,7 +273,6 @@ final filteredPlantsProvider = Provider<List<Plant>>((ref) {
     }
   }).toList();
 
-  // 2. Φιλτράρισμα βάσει Search Query
   if (query.isNotEmpty) {
     result = result.where((p) {
       final nameMatches = p.name.toLowerCase().contains(query);
@@ -192,7 +281,6 @@ final filteredPlantsProvider = Provider<List<Plant>>((ref) {
     }).toList();
   }
 
-  // 3. Ταξινόμηση (Sorting)
   switch (sort) {
     case PlantSort.needsWaterFirst:
       result.sort((a, b) => a.hydrationLevel.compareTo(b.hydrationLevel));
@@ -257,7 +345,7 @@ class LocaleNotifier extends Notifier<Locale> {
   @override
   Locale build() {
     _loadLocale();
-    return const Locale('el'); // Προεπιλογή: Ελληνικά
+    return const Locale('el');
   }
 
   Future<void> _loadLocale() async {

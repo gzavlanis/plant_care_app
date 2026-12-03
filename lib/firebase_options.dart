@@ -57,7 +57,6 @@ class DefaultFirebaseOptions {
     projectId: 'plant-tracker-e5d6f',
     storageBucket: 'plant-tracker-e5d6f.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyDz1YXxOJjTK53C5PeZsu7Nd_56IvIakKc',
     appId: '1:1025159052397:ios:5513987bd7411a623d5364',
@@ -66,7 +65,6 @@ class DefaultFirebaseOptions {
     storageBucket: 'plant-tracker-e5d6f.firebasestorage.app',
     iosBundleId: 'com.example.development',
   );
-
   static const FirebaseOptions macos = FirebaseOptions(
     apiKey: 'AIzaSyDz1YXxOJjTK53C5PeZsu7Nd_56IvIakKc',
     appId: '1:1025159052397:ios:5513987bd7411a623d5364',

@@ -3,9 +3,10 @@ import 'dart:io';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 import 'controllers/auth_controller.dart';
 import 'controllers/plant_controller.dart';
@@ -16,6 +17,7 @@ import 'screens/auth_screen.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/plant_detail_screen.dart';
 import 'screens/stats_screen.dart';
+import 'screens/account_screen.dart';
 import 'services/notification_service.dart';
 import 'widgets/add_plant_sheet.dart';
 
@@ -61,7 +63,10 @@ class PlantTrackerApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       themeMode: themeMode,
       locale: locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: AppLocalizations.supportedLocales,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
@@ -126,10 +131,16 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                       borderRadius: BorderRadius.circular(10),
                       child: Image.asset(
                         'assets/images/app_logo.png',
-                        width: 36,
-                        height: 36,
+                        width: 28,
+                        height: 28,
                         fit: BoxFit.cover,
-                      ),
+                        errorBuilder: (context, error, stackTrace) => Container(
+                          width: 28,
+                          height: 28,
+                          color: const Color(0xFF2E7D32),
+                          child: const Icon(Icons.eco, size: 18, color: Colors.white),
+                        ),
+                      )
                     ),
                   ),
                   destinations: [
@@ -284,7 +295,13 @@ class PlantListScreen extends ConsumerWidget {
                   width: 28,
                   height: 28,
                   fit: BoxFit.cover,
-                ),
+                  errorBuilder: (context, error, stackTrace) => Container(
+                    width: 28,
+                    height: 28,
+                    color: const Color(0xFF2E7D32),
+                    child: const Icon(Icons.eco, size: 18, color: Colors.white),
+                  ),
+                )
               ),
               const SizedBox(width: 10),
             ],
@@ -404,8 +421,19 @@ class PlantListScreen extends ConsumerWidget {
             builder: (context, ref, _) {
               final user = ref.watch(authStateProvider).value;
               final isLinked = user != null && !user.isAnonymous;
+              final photoPath = user?.photoURL;
+              final hasLocalAvatar = isLinked &&
+                  photoPath != null &&
+                  !photoPath.startsWith('http') &&
+                  File(photoPath).existsSync();
+
               return IconButton(
-                icon: Icon(
+                icon: hasLocalAvatar
+                    ? CircleAvatar(
+                  radius: 14,
+                  backgroundImage: FileImage(File(photoPath)),
+                )
+                    : Icon(
                   isLinked
                       ? Icons.account_circle
                       : Icons.account_circle_outlined,
@@ -413,11 +441,14 @@ class PlantListScreen extends ConsumerWidget {
                       ? Theme.of(context).colorScheme.primary
                       : null,
                 ),
-                tooltip: isLinked ? user.email : 'Σύνδεση / Εγγραφή',
+                tooltip: isLinked ? (user.displayName ?? user.email) : 'Σύνδεση / Εγγραφή',
                 onPressed: () {
-                  Navigator.of(
-                    context,
-                  ).push(MaterialPageRoute(builder: (_) => const AuthScreen()));
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                      isLinked ? const AccountScreen() : const AuthScreen(),
+                    ),
+                  );
                 },
               );
             },

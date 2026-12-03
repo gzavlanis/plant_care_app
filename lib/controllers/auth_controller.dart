@@ -1,18 +1,20 @@
 // lib/controllers/auth_controller.dart
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// \u03a0\u03b1\u03c1\u03b1\u03ba\u03bf\u03bb\u03bf\u03c5\u03b8\u03b5\u03af \u03b6\u03c9\u03bd\u03c4\u03b1\u03bd\u03ac \u03c4\u03b7\u03bd \u03ba\u03b1\u03c4\u03ac\u03c3\u03c4\u03b1\u03c3\u03b7 \u03c3\u03cd\u03bd\u03b4\u03b5\u03c3\u03b7\u03c2 \u03c4\u03bf\u03c5 \u03c7\u03c1\u03ae\u03c3\u03c4\u03b7
+/// Παρακολουθεί ζωντανά την κατάσταση σύνδεσης & αλλαγές προφίλ (displayName / photoURL)
 final authStateProvider = StreamProvider<User?>((ref) {
-  return FirebaseAuth.instance.authStateChanges();
+  return FirebaseAuth.instance.userChanges();
 });
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   User? get currentUser => _auth.currentUser;
 
-  /// \u0395\u03be\u03b1\u03c3\u03c6\u03b1\u03bb\u03af\u03b6\u03b5\u03b9 \u03cc\u03c4\u03b9 \u03c5\u03c0\u03ac\u03c1\u03c7\u03b5\u03b9 \u03c0\u03ac\u03bd\u03c4\u03b1 \u03b5\u03bd\u03b5\u03c1\u03b3\u03cc\u03c2 \u03c7\u03c1\u03ae\u03c3\u03c4\u03b7\u03c2 (Guest-first)
+  /// Εξασφαλίζει ότι υπάρχει πάντα ενεργός χρήστης (Guest-first)
   Future<User> ensureSignedIn() async {
     if (_auth.currentUser != null) {
       return _auth.currentUser!;
@@ -21,11 +23,11 @@ class AuthService {
     return credential.user!;
   }
 
-  /// \u0394\u03b7\u03bc\u03b9\u03bf\u03c5\u03c1\u03b3\u03af\u03b1 \u03bb\u03bf\u03b3\u03b1\u03c1\u03b9\u03b1\u03c3\u03bc\u03bf\u03cd: \u03a3\u03c5\u03bd\u03b4\u03ad\u03b5\u03b9 \u03c4\u03bf\u03bd \u03c5\u03c0\u03ac\u03c1\u03c7\u03bf\u03bd\u03c4\u03b1 Guest \u03bb\u03bf\u03b3\u03b1\u03c1\u03b9\u03b1\u03c3\u03bc\u03cc \u03bc\u03b5 Email/Password
-  /// \u03ce\u03c3\u03c4\u03b5 \u03bd\u03b1 \u03b4\u03b9\u03b1\u03c4\u03b7\u03c1\u03b7\u03b8\u03bf\u03cd\u03bd \u03cc\u03bb\u03b1 \u03c4\u03b1 \u03c6\u03c5\u03c4\u03ac \u03c0\u03bf\u03c5 \u03ae\u03b4\u03b7 \u03ad\u03c7\u03b5\u03b9 \u03c0\u03c1\u03bf\u03c3\u03b8\u03ad\u03c3\u03b5\u03b9!
+  /// Δημιουργία λογαριασμού: Συνδέει τον υπάρχοντα Guest λογαριασμό με Email/Password
   Future<void> upgradeGuestToEmail({
     required String email,
     required String password,
+    String? displayName,
   }) async {
     final user = _auth.currentUser;
     final credential = EmailAuthProvider.credential(
@@ -33,17 +35,23 @@ class AuthService {
       password: password,
     );
 
+    UserCredential result;
     if (user != null && user.isAnonymous) {
-      await user.linkWithCredential(credential);
+      result = await user.linkWithCredential(credential);
     } else {
-      await _auth.createUserWithEmailAndPassword(
+      result = await _auth.createUserWithEmailAndPassword(
         email: email.trim(),
         password: password,
       );
     }
+
+    if (displayName != null && displayName.trim().isNotEmpty) {
+      await result.user?.updateDisplayName(displayName.trim());
+      await result.user?.reload();
+    }
   }
 
-  /// \u03a3\u03cd\u03bd\u03b4\u03b5\u03c3\u03b7 \u03c3\u03b5 \u03c5\u03c0\u03ac\u03c1\u03c7\u03bf\u03bd\u03c4\u03b1 \u03bb\u03bf\u03b3\u03b1\u03c1\u03b9\u03b1\u03c3\u03bc\u03cc
+  /// Σύνδεση σε υπάρχοντα λογαριασμό
   Future<void> signInWithEmail({
     required String email,
     required String password,
@@ -54,14 +62,84 @@ class AuthService {
     );
   }
 
-  /// \u0395\u03c0\u03b1\u03bd\u03b1\u03c6\u03bf\u03c1\u03ac \u03ba\u03c9\u03b4\u03b9\u03ba\u03bf\u03cd \u03c0\u03c1\u03cc\u03c3\u03b2\u03b1\u03c3\u03b7\u03c2
+  /// Ενημέρωση στοιχείων προφίλ (Όνομα & Φωτογραφία)
+  Future<void> updateProfile({
+    String? displayName,
+    String? photoUrl,
+    bool removePhoto = false,
+  }) async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+
+    if (displayName != null) {
+      await user.updateDisplayName(displayName.trim());
+    }
+
+    if (removePhoto) {
+      await user.updatePhotoURL(null);
+    } else if (photoUrl != null) {
+      await user.updatePhotoURL(photoUrl);
+    }
+
+    await user.reload();
+  }
+
+  /// Αλλαγή κωδικού πρόσβασης (με re-authentication για ασφάλεια)
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final user = _auth.currentUser;
+    if (user == null || user.email == null) return;
+
+    final cred = EmailAuthProvider.credential(
+      email: user.email!,
+      password: currentPassword,
+    );
+    await user.reauthenticateWithCredential(cred);
+    await user.updatePassword(newPassword);
+  }
+
+  /// Επαναφορά κωδικού πρόσβασης μέσω email
   Future<void> sendPasswordReset(String email) async {
     await _auth.sendPasswordResetEmail(email: email.trim());
   }
 
-  /// \u0391\u03c0\u03bf\u03c3\u03cd\u03bd\u03b4\u03b5\u03c3\u03b7 \u03ba\u03b1\u03b9 \u03ac\u03bc\u03b5\u03c3\u03b7 \u03bc\u03b5\u03c4\u03ac\u03b2\u03b1\u03c3\u03b7 \u03c3\u03b5 \u03bd\u03ad\u03bf Guest session
+  /// Αποσύνδεση και άμεση μετάβαση σε νέο Guest session
   Future<void> signOut() async {
     await _auth.signOut();
+    await _auth.signInAnonymously();
+  }
+
+  /// Οριστική διαγραφή λογαριασμού, διαγραφή cloud φυτών και επιστροφή σε Guest session
+  Future<void> deleteAccount({required String currentPassword}) async {
+    final user = _auth.currentUser;
+    if (user == null || user.email == null) return;
+
+    // 1. Re-authentication (υποχρεωτικό από το Firebase για delete())
+    final cred = EmailAuthProvider.credential(
+      email: user.email!,
+      password: currentPassword,
+    );
+    await user.reauthenticateWithCredential(cred);
+
+    // 2. Διαγραφή των cloud φυτών του χρήστη από το Firestore
+    final uid = user.uid;
+    final plantsSnap = await _firestore
+        .collection('users')
+        .doc(uid)
+        .collection('plants')
+        .get();
+
+    final batch = _firestore.batch();
+    for (final doc in plantsSnap.docs) {
+      batch.delete(doc.reference);
+    }
+    batch.delete(_firestore.collection('users').doc(uid));
+    await batch.commit();
+
+    // 3. Διαγραφή του χρήστη από το Firebase Auth & νέο Guest session
+    await user.delete();
     await _auth.signInAnonymously();
   }
 }

@@ -1,12 +1,11 @@
 // lib/screens/plant_detail_screen.dart
-import 'dart:io';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../controllers/plant_controller.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../models/plant.dart';
+import '../utils/image_helper.dart';
 import '../widgets/add_plant_sheet.dart';
 
 class PlantDetailScreen extends ConsumerWidget {
@@ -87,8 +86,7 @@ class PlantDetailScreen extends ConsumerWidget {
 
     final plant = plants[plantIndex];
     final needsWater = plant.needsWater;
-    final hasImage =
-        plant.imageUrl != null && File(plant.imageUrl!).existsSync();
+    final imageProvider = ImageHelper.getImageProvider(plant.imageUrl);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final isDesktop = MediaQuery.sizeOf(context).width >= 720;
@@ -164,7 +162,7 @@ class PlantDetailScreen extends ConsumerWidget {
                               borderRadius: BorderRadius.circular(24),
                               child: _buildHeroImage(
                                 plant: plant,
-                                hasImage: hasImage,
+                                imageProvider: imageProvider,
                                 isDark: isDark,
                                 height: 340,
                               ),
@@ -206,7 +204,7 @@ class PlantDetailScreen extends ConsumerWidget {
                 children: [
                   _buildHeroImage(
                     plant: plant,
-                    hasImage: hasImage,
+                    imageProvider: imageProvider,
                     isDark: isDark,
                     height: 280,
                   ),
@@ -239,7 +237,7 @@ class PlantDetailScreen extends ConsumerWidget {
 
   Widget _buildHeroImage({
     required Plant plant,
-    required bool hasImage,
+    required ImageProvider? imageProvider,
     required bool isDark,
     required double height,
   }) {
@@ -250,14 +248,11 @@ class PlantDetailScreen extends ConsumerWidget {
         width: double.infinity,
         decoration: BoxDecoration(
           color: isDark ? const Color(0xFF1E2421) : Colors.green.shade50,
-          image: hasImage
-              ? DecorationImage(
-                  image: FileImage(File(plant.imageUrl!)),
-                  fit: BoxFit.cover,
-                )
+          image: imageProvider != null
+              ? DecorationImage(image: imageProvider, fit: BoxFit.cover)
               : null,
         ),
-        child: !hasImage
+        child: imageProvider == null
             ? Icon(
                 Icons.local_florist,
                 size: 90,

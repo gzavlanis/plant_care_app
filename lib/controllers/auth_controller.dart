@@ -8,6 +8,19 @@ final authStateProvider = StreamProvider<User?>((ref) {
   return FirebaseAuth.instance.userChanges();
 });
 
+/// Real-time stream των στοιχείων προφίλ από το Firestore (users/{uid})
+final userProfileProvider = StreamProvider((ref) {
+  final user = ref.watch(authStateProvider).value;
+  if (user == null || user.isAnonymous) {
+    return Stream.value(null);
+  }
+  return FirebaseFirestore.instance
+      .collection('users')
+      .doc(user.uid)
+      .snapshots()
+      .map((doc) => doc.data());
+});
+
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -30,8 +43,9 @@ class AuthService {
     String? displayName,
   }) async {
     final user = _auth.currentUser;
+    final trimmedEmail = email.trim();
     final credential = EmailAuthProvider.credential(
-      email: email.trim(),
+      email: trimmedEmail,
       password: password,
     );
 
@@ -40,14 +54,24 @@ class AuthService {
       result = await user.linkWithCredential(credential);
     } else {
       result = await _auth.createUserWithEmailAndPassword(
-        email: email.trim(),
+        email: trimmedEmail,
         password: password,
       );
     }
 
-    if (displayName != null && displayName.trim().isNotEmpty) {
-      await result.user?.updateDisplayName(displayName.trim());
-      await result.user?.reload();
+    final createdUser = result.user;
+    if (createdUser != null) {
+      final trimmedName = displayName?.trim() ?? '';
+      if (trimmedName.isNotEmpty) {
+        await createdUser.updateDisplayName(trimmedName);
+        await createdUser.reload();
+      }
+
+      await _firestore.collection('users').doc(createdUser.uid).set({
+        'email': trimmedEmail,
+        if (trimmedName.isNotEmpty) 'displayName': trimmedName,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
     }
   }
 
@@ -62,24 +86,38 @@ class AuthService {
     );
   }
 
-  /// Ενημέρωση στοιχείων προφίλ (Όνομα & Φωτογραφία)
+  /// Ενημέρωση στοιχείων προφίλ (Firebase Auth + Firestore users/{uid})
   Future<void> updateProfile({
     String? displayName,
-    String? photoUrl,
+    String? photoDataUri,
     bool removePhoto = false,
   }) async {
     final user = _auth.currentUser;
     if (user == null) return;
 
+    final updates = <String, dynamic>{
+      'email': user.email,
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+
     if (displayName != null) {
-      await user.updateDisplayName(displayName.trim());
+      final trimmed = displayName.trim();
+      await user.updateDisplayName(trimmed);
+      updates['displayName'] = trimmed;
     }
 
     if (removePhoto) {
       await user.updatePhotoURL(null);
-    } else if (photoUrl != null) {
-      await user.updatePhotoURL(photoUrl);
+      updates['photoData'] = FieldValue.delete();
+    } else if (photoDataUri != null) {
+      // Αποθηκεύουμε το Base64 στο Firestore (όχι στο Auth photoURL που έχει όριο 2KB)
+      updates['photoData'] = photoDataUri;
     }
+
+    await _firestore
+        .collection('users')
+        .doc(user.uid)
+        .set(updates, SetOptions(merge: true));
 
     await user.reload();
   }

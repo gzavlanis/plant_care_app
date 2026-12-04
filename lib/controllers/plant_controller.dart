@@ -249,6 +249,80 @@ class PlantNotifier extends Notifier<List<Plant>> {
       }
     }
   }
+
+  /// Ποτίζει μαζικά όλα τα φυτά από τα δοθέντα IDs που χρειάζονται νερό.
+  /// Επιστρέφει το snapshot των φυτών ΠΡΙΝ το πότισμα (για Undo).
+  Future<List<Plant>> waterMultiplePlants(List<String> plantIds) async {
+    final targetSet = plantIds.toSet();
+    final previousSnapshots = <Plant>[];
+    final updatedPlants = <Plant>[];
+    final now = DateTime.now();
+
+    final nextState = state.map((plant) {
+      if (targetSet.contains(plant.id) && plant.needsWater) {
+        previousSnapshots.add(plant);
+        final watered = plant.copyWith(
+          lastWatered: now,
+          wateringHistory: [now, ...plant.wateringHistory],
+        );
+        updatedPlants.add(watered);
+        return watered;
+      }
+      return plant;
+    }).toList();
+
+    if (updatedPlants.isEmpty) return const [];
+
+    state = nextState;
+
+    final uid = _currentUid;
+    if (uid != null) {
+      await _firestoreService.updatePlantsBatch(uid, updatedPlants);
+    }
+
+    for (final plant in updatedPlants) {
+      await NotificationService().schedulePlantWatering(
+        notificationId: plant.id.hashCode,
+        plantName: plant.name,
+        scheduledDate: plant.lastWatered.add(
+          Duration(days: plant.wateringIntervalDays),
+        ),
+      );
+    }
+
+    return previousSnapshots;
+  }
+
+  /// Επαναφέρει μαζικά τα φυτά στην κατάσταση πριν το μαζικό πότισμα
+  Future<void> restorePlantsBatch(List<Plant> previousSnapshots) async {
+    if (previousSnapshots.isEmpty) return;
+
+    final restoreMap = {for (final p in previousSnapshots) p.id: p};
+
+    state = state.map((plant) {
+      return restoreMap[plant.id] ?? plant;
+    }).toList();
+
+    final uid = _currentUid;
+    if (uid != null) {
+      await _firestoreService.updatePlantsBatch(uid, previousSnapshots);
+    }
+
+    for (final plant in previousSnapshots) {
+      final scheduledDate = plant.lastWatered.add(
+        Duration(days: plant.wateringIntervalDays),
+      );
+      if (scheduledDate.isAfter(DateTime.now())) {
+        await NotificationService().schedulePlantWatering(
+          notificationId: plant.id.hashCode,
+          plantName: plant.name,
+          scheduledDate: scheduledDate,
+        );
+      } else {
+        await NotificationService().cancelNotification(plant.id.hashCode);
+      }
+    }
+  }
 }
 
 final plantListProvider = NotifierProvider<PlantNotifier, List<Plant>>(

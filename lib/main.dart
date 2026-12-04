@@ -6,7 +6,6 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:cupertino_ui/cupertino_ui.dart';
 
 import 'controllers/auth_controller.dart';
 import 'controllers/plant_controller.dart';
@@ -20,6 +19,7 @@ import 'screens/stats_screen.dart';
 import 'screens/account_screen.dart';
 import 'services/notification_service.dart';
 import 'widgets/add_plant_sheet.dart';
+import 'utils/image_helper.dart';
 
 // Provider για την επιλογή προβολής (false = Λίστα, true = Πλέγμα Καρτών)
 class PlantGridViewNotifier extends Notifier<bool> {
@@ -114,6 +114,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isDesktop = constraints.maxWidth >= 720;
+        final isExtended = constraints.maxWidth >= 1200;
 
         if (isDesktop) {
           return Scaffold(
@@ -124,23 +125,47 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   onDestinationSelected: (index) {
                     setState(() => _currentIndex = index);
                   },
-                  extended: constraints.maxWidth >= 1100,
+                  extended: isExtended,
                   leading: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: Image.asset(
-                        'assets/images/app_logo.png',
-                        width: 28,
-                        height: 28,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => Container(
-                          width: 28,
-                          height: 28,
-                          color: const Color(0xFF2E7D32),
-                          child: const Icon(Icons.eco, size: 18, color: Colors.white),
+                    padding: EdgeInsets.symmetric(
+                      vertical: 16,
+                      horizontal: isExtended ? 16 : 0,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Image.asset(
+                            'assets/images/app_logo.png',
+                            width: 36,
+                            height: 36,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) =>
+                                Container(
+                                  width: 36,
+                                  height: 36,
+                                  color: const Color(0xFF2E7D32),
+                                  child: const Icon(
+                                    Icons.eco,
+                                    size: 22,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                          ),
                         ),
-                      )
+                        if (isExtended) ...[
+                          const SizedBox(width: 12),
+                          Text(
+                            l10n.appTitle,
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: -0.3,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                   destinations: [
@@ -271,6 +296,46 @@ class PlantListScreen extends ConsumerWidget {
     );
   }
 
+  Future<void> _waterAllThirsty(
+    BuildContext context,
+    WidgetRef ref,
+    List<Plant> thirstyPlants,
+    AppLocalizations l10n,
+  ) async {
+    if (thirstyPlants.isEmpty) return;
+
+    if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
+      HapticFeedback.mediumImpact();
+    }
+
+    final ids = thirstyPlants.map((p) => p.id).toList();
+    final snapshots = await ref
+        .read(plantListProvider.notifier)
+        .waterMultiplePlants(ids);
+
+    if (!context.mounted || snapshots.isEmpty) return;
+
+    final isGreek = Localizations.localeOf(context).languageCode == 'el';
+    final message = isGreek
+        ? 'Ποτίστηκαν ${snapshots.length} φυτά!'
+        : 'Watered ${snapshots.length} plants!';
+
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        duration: const Duration(seconds: 5),
+        action: SnackBarAction(
+          label: l10n.undo,
+          textColor: Colors.yellowAccent,
+          onPressed: () {
+            ref.read(plantListProvider.notifier).restorePlantsBatch(snapshots);
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final plants = ref.watch(filteredPlantsProvider);
@@ -281,6 +346,8 @@ class PlantListScreen extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final isDesktop = MediaQuery.sizeOf(context).width >= 720;
+    final thirstyPlants = plants.where((p) => p.needsWater).toList();
+    final isGreek = currentLocale.languageCode == 'el';
 
     return Scaffold(
       appBar: AppBar(
@@ -301,7 +368,7 @@ class PlantListScreen extends ConsumerWidget {
                     color: const Color(0xFF2E7D32),
                     child: const Icon(Icons.eco, size: 18, color: Colors.white),
                   ),
-                )
+                ),
               ),
               const SizedBox(width: 10),
             ],
@@ -420,33 +487,37 @@ class PlantListScreen extends ConsumerWidget {
           Consumer(
             builder: (context, ref, _) {
               final user = ref.watch(authStateProvider).value;
+              final profileData = ref.watch(userProfileProvider).value;
               final isLinked = user != null && !user.isAnonymous;
-              final photoPath = user?.photoURL;
-              final hasLocalAvatar = isLinked &&
-                  photoPath != null &&
-                  !photoPath.startsWith('http') &&
-                  File(photoPath).existsSync();
+
+              final effectivePhoto =
+                  (profileData?['photoData'] as String?) ?? user?.photoURL;
+              final effectiveName =
+                  (profileData?['displayName'] as String?) ??
+                  user?.displayName ??
+                  user?.email;
+
+              final avatarProvider = isLinked
+                  ? ImageHelper.getImageProvider(effectivePhoto)
+                  : null;
 
               return IconButton(
-                icon: hasLocalAvatar
-                    ? CircleAvatar(
-                  radius: 14,
-                  backgroundImage: FileImage(File(photoPath)),
-                )
+                icon: avatarProvider != null
+                    ? CircleAvatar(radius: 14, backgroundImage: avatarProvider)
                     : Icon(
-                  isLinked
-                      ? Icons.account_circle
-                      : Icons.account_circle_outlined,
-                  color: isLinked
-                      ? Theme.of(context).colorScheme.primary
-                      : null,
-                ),
-                tooltip: isLinked ? (user.displayName ?? user.email) : 'Σύνδεση / Εγγραφή',
+                        isLinked
+                            ? Icons.account_circle
+                            : Icons.account_circle_outlined,
+                        color: isLinked
+                            ? Theme.of(context).colorScheme.primary
+                            : null,
+                      ),
+                tooltip: isLinked ? effectiveName : l10n.authTitle,
                 onPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) =>
-                      isLinked ? const AccountScreen() : const AuthScreen(),
+                          isLinked ? const AccountScreen() : const AuthScreen(),
                     ),
                   );
                 },
@@ -538,6 +609,76 @@ class PlantListScreen extends ConsumerWidget {
                 ),
               ),
 
+              if (thirstyPlants.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? Colors.orange.shade900.withValues(alpha: 0.25)
+                          : Colors.orange.shade50,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.orange.shade700.withValues(alpha: 0.6)
+                            : Colors.orange.shade200,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.water_drop,
+                          size: 20,
+                          color: isDark
+                              ? Colors.orange.shade300
+                              : Colors.orange.shade800,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            isGreek
+                                ? '${thirstyPlants.length} ${thirstyPlants.length == 1 ? 'φυτό χρειάζεται' : 'φυτά χρειάζονται'} πότισμα'
+                                : '${thirstyPlants.length} ${thirstyPlants.length == 1 ? 'plant needs' : 'plants need'} water',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: isDark
+                                  ? Colors.orange.shade200
+                                  : Colors.orange.shade900,
+                            ),
+                          ),
+                        ),
+                        FilledButton.tonalIcon(
+                          style: FilledButton.styleFrom(
+                            visualDensity: VisualDensity.compact,
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                          ),
+                          onPressed: () => _waterAllThirsty(
+                            context,
+                            ref,
+                            thirstyPlants,
+                            l10n,
+                          ),
+                          icon: const Icon(Icons.done_all, size: 16),
+                          label: Text(
+                            isGreek
+                                ? 'Πότισμα όλων (${thirstyPlants.length})'
+                                : 'Water all (${thirstyPlants.length})',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
               // 3. Λίστα ή Πλέγμα Φυτών
               Expanded(
                 child: plants.isEmpty
@@ -606,8 +747,7 @@ class PlantListScreen extends ConsumerWidget {
     AppLocalizations l10n,
   ) {
     final needsWater = plant.needsWater;
-    final hasImage =
-        plant.imageUrl != null && File(plant.imageUrl!).existsSync();
+    final imageProvider = ImageHelper.getImageProvider(plant.imageUrl);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final statusColor = needsWater
@@ -647,8 +787,8 @@ class PlantListScreen extends ConsumerWidget {
                 children: [
                   Hero(
                     tag: 'plant_image_${plant.id}',
-                    child: hasImage
-                        ? Image.file(File(plant.imageUrl!), fit: BoxFit.cover)
+                    child: imageProvider != null
+                        ? Image(image: imageProvider, fit: BoxFit.cover)
                         : Container(
                             color: needsWater
                                 ? (isDark
@@ -811,8 +951,7 @@ class PlantListScreen extends ConsumerWidget {
   /// Οριζόντια Κάρτα για την Προβολή Λίστας (List View)
   Widget _buildPlantCard(BuildContext context, WidgetRef ref, Plant plant) {
     final needsWater = plant.needsWater;
-    final hasImage =
-        plant.imageUrl != null && File(plant.imageUrl!).existsSync();
+    final imageProvider = ImageHelper.getImageProvider(plant.imageUrl);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
 
@@ -942,10 +1081,8 @@ class PlantListScreen extends ConsumerWidget {
                         : (isDark
                               ? Colors.green.shade900.withValues(alpha: 0.3)
                               : Colors.green.shade50),
-                    backgroundImage: hasImage
-                        ? FileImage(File(plant.imageUrl!))
-                        : null,
-                    child: !hasImage
+                    backgroundImage: imageProvider,
+                    child: imageProvider == null
                         ? Icon(
                             Icons.local_florist,
                             size: 30,

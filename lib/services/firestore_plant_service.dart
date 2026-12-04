@@ -39,4 +39,18 @@ class FirestorePlantService {
   Future<void> deletePlant(String uid, String plantId) async {
     await _plantsCollection(uid).doc(plantId).delete();
   }
+
+  /// Μαζική ενημέρωση πολλών φυτών σε μία συναλλαγή (WriteBatch)
+  Future<void> updatePlantsBatch(String uid, List<Plant> updatedPlants) async {
+    if (updatedPlants.isEmpty) return;
+
+    final batch = _db.batch();
+    final col = _plantsCollection(uid);
+
+    for (final plant in updatedPlants) {
+      batch.set(col.doc(plant.id), plant.toMap());
+    }
+
+    await batch.commit();
+  }
 }

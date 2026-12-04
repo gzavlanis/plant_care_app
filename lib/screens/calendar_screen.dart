@@ -1,6 +1,7 @@
 // lib/screens/calendar_screen.dart
 import 'dart:io';
 
+import 'package:development/utils/image_helper.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -55,7 +56,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
       if (day.isBefore(monthStart) || day.isAfter(monthEnd)) return;
       final list = map.putIfAbsent(day, () => []);
       if (!list.any(
-            (e) => e.plant.id == event.plant.id && e.type == event.type,
+        (e) => e.plant.id == event.plant.id && e.type == event.type,
       )) {
         list.add(event);
       }
@@ -152,7 +153,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         .format(_selectedDate);
     final capitalizedSelectedDate =
         selectedDateFormatted[0].toUpperCase() +
-            selectedDateFormatted.substring(1);
+        selectedDateFormatted.substring(1);
 
     final weekdayLabels = List.generate(7, (i) {
       final d = DateTime(2024, 1, 1 + i);
@@ -227,128 +228,128 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               Expanded(
                 child: isDesktop
                     ? Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Αριστερή στήλη: Μηνιαίο Ημερολόγιο
-                      Expanded(
-                        flex: 6,
-                        child: Card(
-                          elevation: 0,
-                          margin: EdgeInsets.zero,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                            side: BorderSide(
-                              color: isDark
-                                  ? Colors.grey.shade800
-                                  : Colors.grey.shade300,
-                            ),
-                          ),
-                          child: SingleChildScrollView(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: 12,
-                            ),
-                            child: _buildCalendarPanel(
-                              capitalizedMonthTitle:
-                              capitalizedMonthTitle,
-                              weekdayLabels: weekdayLabels,
-                              totalCells: totalCells,
-                              leadingEmptyCells: leadingEmptyCells,
-                              today: today,
-                              eventsMap: eventsMap,
-                              isDark: isDark,
-                              colorScheme: colorScheme,
-                              l10n: l10n,
-                              childAspectRatio: 1.15,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 24),
-                      // Δεξιά στήλη: Λίστα Ημέρας
-                      Expanded(
-                        flex: 5,
-                        child: Card(
-                          elevation: 0,
-                          margin: EdgeInsets.zero,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                            side: BorderSide(
-                              color: isDark
-                                  ? Colors.grey.shade800
-                                  : Colors.grey.shade300,
-                            ),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  20,
-                                  18,
-                                  20,
-                                  12,
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Αριστερή στήλη: Μηνιαίο Ημερολόγιο
+                            Expanded(
+                              flex: 6,
+                              child: Card(
+                                elevation: 0,
+                                margin: EdgeInsets.zero,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                  side: BorderSide(
+                                    color: isDark
+                                        ? Colors.grey.shade800
+                                        : Colors.grey.shade300,
+                                  ),
                                 ),
-                                child: Row(
+                                child: SingleChildScrollView(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 12,
+                                  ),
+                                  child: _buildCalendarPanel(
+                                    capitalizedMonthTitle:
+                                        capitalizedMonthTitle,
+                                    weekdayLabels: weekdayLabels,
+                                    totalCells: totalCells,
+                                    leadingEmptyCells: leadingEmptyCells,
+                                    today: today,
+                                    eventsMap: eventsMap,
+                                    isDark: isDark,
+                                    colorScheme: colorScheme,
+                                    l10n: l10n,
+                                    childAspectRatio: 1.15,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 24),
+                            // Δεξιά στήλη: Λίστα Ημέρας
+                            Expanded(
+                              flex: 5,
+                              child: Card(
+                                elevation: 0,
+                                margin: EdgeInsets.zero,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                  side: BorderSide(
+                                    color: isDark
+                                        ? Colors.grey.shade800
+                                        : Colors.grey.shade300,
+                                  ),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Icon(
-                                      Icons.event_note_outlined,
-                                      size: 20,
-                                      color: colorScheme.primary,
+                                    Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                        20,
+                                        18,
+                                        20,
+                                        12,
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            Icons.event_note_outlined,
+                                            size: 20,
+                                            color: colorScheme.primary,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Text(
+                                              capitalizedSelectedDate,
+                                              style: const TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                    const SizedBox(width: 8),
+                                    const Divider(height: 1),
                                     Expanded(
-                                      child: Text(
-                                        capitalizedSelectedDate,
-                                        style: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold,
-                                        ),
+                                      child: _buildEventsList(
+                                        selectedEvents: selectedEvents,
+                                        isDark: isDark,
+                                        l10n: l10n,
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
-                              const Divider(height: 1),
-                              Expanded(
-                                child: _buildEventsList(
-                                  selectedEvents: selectedEvents,
-                                  isDark: isDark,
-                                  l10n: l10n,
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ],
-                  ),
-                )
+                      )
                     : Column(
-                  children: [
-                    _buildCalendarPanel(
-                      capitalizedMonthTitle: capitalizedMonthTitle,
-                      weekdayLabels: weekdayLabels,
-                      totalCells: totalCells,
-                      leadingEmptyCells: leadingEmptyCells,
-                      today: today,
-                      eventsMap: eventsMap,
-                      isDark: isDark,
-                      colorScheme: colorScheme,
-                      l10n: l10n,
-                      childAspectRatio: 0.95,
-                    ),
-                    const Divider(height: 1),
-                    Expanded(
-                      child: _buildEventsList(
-                        selectedEvents: selectedEvents,
-                        isDark: isDark,
-                        l10n: l10n,
+                        children: [
+                          _buildCalendarPanel(
+                            capitalizedMonthTitle: capitalizedMonthTitle,
+                            weekdayLabels: weekdayLabels,
+                            totalCells: totalCells,
+                            leadingEmptyCells: leadingEmptyCells,
+                            today: today,
+                            eventsMap: eventsMap,
+                            isDark: isDark,
+                            colorScheme: colorScheme,
+                            l10n: l10n,
+                            childAspectRatio: 0.95,
+                          ),
+                          const Divider(height: 1),
+                          Expanded(
+                            child: _buildEventsList(
+                              selectedEvents: selectedEvents,
+                              isDark: isDark,
+                              l10n: l10n,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
-                ),
               ),
             ],
           ),
@@ -420,18 +421,18 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             children: weekdayLabels
                 .map(
                   (label) => Expanded(
-                child: Center(
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.grey.shade500,
+                    child: Center(
+                      child: Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.grey.shade500,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
-            )
+                )
                 .toList(),
           ),
         ),
@@ -478,8 +479,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                         ? colorScheme.primary.withValues(alpha: 0.16)
                         : isToday
                         ? (isDark
-                        ? Colors.grey.shade800.withValues(alpha: 0.5)
-                        : Colors.grey.shade200)
+                              ? Colors.grey.shade800.withValues(alpha: 0.5)
+                              : Colors.grey.shade200)
                         : null,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
@@ -513,17 +514,17 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                                 .take(3)
                                 .map(
                                   (e) => Container(
-                                width: 6,
-                                height: 6,
-                                margin: const EdgeInsets.symmetric(
-                                  horizontal: 1.5,
+                                    width: 6,
+                                    height: 6,
+                                    margin: const EdgeInsets.symmetric(
+                                      horizontal: 1.5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: _dotColor(e.type),
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
                                 ),
-                                decoration: BoxDecoration(
-                                  color: _dotColor(e.type),
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                            ),
                             if (dayEvents.length > 3)
                               Text(
                                 '+',
@@ -588,8 +589,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
       itemBuilder: (context, index) {
         final event = selectedEvents[index];
         final plant = event.plant;
-        final hasImage =
-            plant.imageUrl != null && File(plant.imageUrl!).existsSync();
+        final imageProvider = ImageHelper.getImageProvider(plant.imageUrl);
         final dotColor = _dotColor(event.type);
 
         String statusLabel;
@@ -624,10 +624,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             },
             leading: CircleAvatar(
               backgroundColor: dotColor.withValues(alpha: 0.15),
-              backgroundImage: hasImage
-                  ? FileImage(File(plant.imageUrl!))
-                  : null,
-              child: !hasImage
+              backgroundImage: imageProvider,
+              child: imageProvider == null
                   ? Icon(Icons.local_florist, color: dotColor)
                   : null,
             ),
@@ -658,15 +656,15 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             ),
             trailing: event.type == _EventType.due
                 ? IconButton.filledTonal(
-              icon: const Icon(Icons.water_drop),
-              tooltip: l10n.water,
-              onPressed: () {
-                if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
-                  HapticFeedback.mediumImpact();
-                }
-                ref.read(plantListProvider.notifier).waterPlant(plant.id);
-              },
-            )
+                    icon: const Icon(Icons.water_drop),
+                    tooltip: l10n.water,
+                    onPressed: () {
+                      if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
+                        HapticFeedback.mediumImpact();
+                      }
+                      ref.read(plantListProvider.notifier).waterPlant(plant.id);
+                    },
+                  )
                 : const Icon(Icons.chevron_right, size: 20),
           ),
         );

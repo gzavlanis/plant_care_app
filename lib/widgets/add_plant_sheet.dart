@@ -1,11 +1,15 @@
+// lib/widgets/add_plant_sheet.dart
 import 'dart:async';
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../l10n/generated/app_localizations.dart';
 import '../models/plant.dart';
 import '../services/botanical_lookup_service.dart';
+import '../utils/image_helper.dart';
 
 class AddPlantSheet extends StatefulWidget {
   final Plant? initialPlant;
@@ -25,10 +29,10 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
   late final TextEditingController _intervalController;
 
   late PlantLocation _selectedLocation;
-  File? _selectedImage;
+  String? _currentImageSource; // Μπορεί να είναι Base64 Data URI ή local path
+  bool _isProcessingImage = false;
   final ImagePicker _picker = ImagePicker();
 
-  // State για το υβριδικό autocomplete επιστημονικής ονομασίας
   List<String> _speciesSuggestions = [];
   bool _isSearchingSpecies = false;
   bool _ignoreSpeciesListener = false;
@@ -46,10 +50,7 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
       text: p != null ? p.wateringIntervalDays.toString() : '7',
     );
     _selectedLocation = p?.location ?? PlantLocation.balconySouth;
-
-    if (p?.imageUrl != null && File(p!.imageUrl!).existsSync()) {
-      _selectedImage = File(p.imageUrl!);
-    }
+    _currentImageSource = p?.imageUrl;
 
     _nameController.addListener(_onNameChanged);
     _speciesController.addListener(_onSpeciesChanged);
@@ -69,7 +70,6 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
       return;
     }
 
-    // Βήμα 1: Άμεσος τοπικός έλεγχος (Offline)
     final localMatches = BotanicalLookupService.searchLocal(query);
     if (localMatches.isNotEmpty) {
       setState(() {
@@ -79,7 +79,6 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
       return;
     }
 
-    // Βήμα 2: Online αναζήτηση μέσω GBIF / Wikipedia API με debounce 450ms
     setState(() {
       _isSearchingSpecies = true;
     });
@@ -143,18 +142,42 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
   Future<void> _pickImage(ImageSource source) async {
     final XFile? pickedFile = await _picker.pickImage(
       source: source,
-      maxWidth: 800,
-      imageQuality: 85,
+      maxWidth: 640,
+      maxHeight: 640,
+      imageQuality: 72,
     );
 
-    if (pickedFile != null) {
-      setState(() {
-        _selectedImage = File(pickedFile.path);
-      });
+    if (pickedFile == null) return;
+
+    setState(() => _isProcessingImage = true);
+    try {
+      final dataUri = await ImageHelper.xFileToBase64DataUri(pickedFile);
+      if (!mounted) return;
+      if (dataUri != null) {
+        setState(() {
+          _currentImageSource = dataUri;
+        });
+      } else {
+        // Fallback σε τοπικό αρχείο αν για κάποιο λόγο ξεπερνά τα 750KB
+        setState(() {
+          _currentImageSource = pickedFile.path;
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _isProcessingImage = false);
     }
   }
 
   void _showImagePickerOptions() {
+    final l10n = AppLocalizations.of(context)!;
+    final isDesktop = MediaQuery.sizeOf(context).width >= 720;
+    final hasImage = ImageHelper.hasValidImage(_currentImageSource);
+
+    if (isDesktop && !hasImage) {
+      _pickImage(ImageSource.gallery);
+      return;
+    }
+
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -163,22 +186,37 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
       builder: (ctx) => SafeArea(
         child: Wrap(
           children: [
-            ListTile(
-              leading: const Icon(Icons.photo_camera),
-              title: const Text('Λήψη με Κάμερα'),
-              onTap: () {
-                Navigator.of(ctx).pop();
-                _pickImage(ImageSource.camera);
-              },
-            ),
+            if (!kIsWeb && (Platform.isAndroid || Platform.isIOS))
+              ListTile(
+                leading: const Icon(Icons.photo_camera),
+                title: Text(l10n.accountTakePhoto),
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  _pickImage(ImageSource.camera);
+                },
+              ),
             ListTile(
               leading: const Icon(Icons.photo_library),
-              title: const Text('Επιλογή από Συλλογή'),
+              title: Text(l10n.accountChooseGallery),
               onTap: () {
                 Navigator.of(ctx).pop();
                 _pickImage(ImageSource.gallery);
               },
             ),
+            if (hasImage)
+              ListTile(
+                leading: Icon(Icons.delete_outline, color: Colors.red.shade700),
+                title: Text(
+                  l10n.accountRemovePhoto,
+                  style: TextStyle(color: Colors.red.shade700),
+                ),
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  setState(() {
+                    _currentImageSource = null;
+                  });
+                },
+              ),
           ],
         ),
       ),
@@ -196,7 +234,7 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
       species: _speciesController.text.trim(),
       wateringIntervalDays: int.parse(_intervalController.text.trim()),
       lastWatered: widget.initialPlant?.lastWatered ?? DateTime.now(),
-      imageUrl: _selectedImage?.path,
+      imageUrl: _currentImageSource,
       wateringHistory: widget.initialPlant?.wateringHistory ?? const [],
       location: _selectedLocation,
     );
@@ -208,8 +246,9 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final l10n = AppLocalizations.of(context)!;
+    final imageProvider = ImageHelper.getImageProvider(_currentImageSource);
 
-    // Φιλτράρουμε ώστε να μην δείχνουμε πρόταση που έχει ήδη επιλεγεί
     final visibleSuggestions = _speciesSuggestions
         .where((s) => s != _speciesController.text.trim())
         .toList();
@@ -232,7 +271,7 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    _isEditing ? 'Επεξεργασία Φυτού' : 'Προσθήκη Φυτού',
+                    _isEditing ? l10n.editPlant : l10n.addPlant,
                     style: const TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
@@ -251,22 +290,24 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
                     CircleAvatar(
                       radius: 46,
                       backgroundColor: Colors.grey.shade200,
-                      backgroundImage: _selectedImage != null
-                          ? FileImage(_selectedImage!)
-                          : null,
-                      child: _selectedImage == null
-                          ? Icon(
-                              Icons.spa_outlined,
-                              size: 40,
-                              color: Colors.grey.shade500,
-                            )
-                          : null,
+                      backgroundImage: imageProvider,
+                      child: _isProcessingImage
+                          ? const CircularProgressIndicator(strokeWidth: 2)
+                          : (imageProvider == null
+                                ? Icon(
+                                    Icons.spa_outlined,
+                                    size: 40,
+                                    color: Colors.grey.shade500,
+                                  )
+                                : null),
                     ),
                     Positioned(
                       bottom: 0,
                       right: 0,
                       child: InkWell(
-                        onTap: _showImagePickerOptions,
+                        onTap: _isProcessingImage
+                            ? null
+                            : _showImagePickerOptions,
                         borderRadius: BorderRadius.circular(20),
                         child: CircleAvatar(
                           radius: 16,
@@ -318,8 +359,6 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
                   border: const OutlineInputBorder(),
                 ),
               ),
-
-              // Προτεινόμενες επιστημονικές ονομασίες (Chips)
               if (visibleSuggestions.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Wrap(
@@ -352,7 +391,6 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
                   }).toList(),
                 ),
               ],
-
               const SizedBox(height: 12),
               TextFormField(
                 controller: _intervalController,
@@ -374,8 +412,6 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
                 },
               ),
               const SizedBox(height: 16),
-
-              // Επιλογή Χώρου / Τοποθεσίας (χωρίς checkmark)
               const Text(
                 'Τοποθεσία Φυτού',
                 style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
@@ -412,14 +448,11 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
                   );
                 }).toList(),
               ),
-
               const SizedBox(height: 24),
               FilledButton.icon(
-                onPressed: _submitData,
+                onPressed: _isProcessingImage ? null : _submitData,
                 icon: const Icon(Icons.check),
-                label: Text(
-                  _isEditing ? 'Ενημέρωση Φυτού' : 'Αποθήκευση Φυτού',
-                ),
+                label: Text(_isEditing ? l10n.updatePlant : l10n.savePlant),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),

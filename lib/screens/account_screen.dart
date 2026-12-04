@@ -1,4 +1,3 @@
-// lib/screens/account_screen.dart
 import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -6,11 +5,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 
 import '../controllers/auth_controller.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../utils/image_helper.dart';
 
 class AccountScreen extends ConsumerStatefulWidget {
   const AccountScreen({super.key});
@@ -31,31 +29,26 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   }
 
   Future<void> _pickProfilePhoto(ImageSource source) async {
-    if (kIsWeb) return;
     final l10n = AppLocalizations.of(context)!;
     final picker = ImagePicker();
     final picked = await picker.pickImage(
       source: source,
-      maxWidth: 512,
-      maxHeight: 512,
-      imageQuality: 85,
+      maxWidth: 400,
+      maxHeight: 400,
+      imageQuality: 75,
     );
     if (picked == null) return;
 
     setState(() => _isSaving = true);
     try {
-      final appDir = await getApplicationDocumentsDirectory();
-      final uid = ref.read(authServiceProvider).currentUser?.uid ?? 'user';
-      final ext = p.extension(picked.path).isNotEmpty
-          ? p.extension(picked.path)
-          : '.jpg';
-      final destPath = p.join(
-        appDir.path,
-        'avatar_${uid}_${DateTime.now().millisecondsSinceEpoch}$ext',
-      );
-      await File(picked.path).copy(destPath);
+      final dataUri = await ImageHelper.xFileToBase64DataUri(picked);
+      if (dataUri == null) {
+        throw Exception('Image file is too large.');
+      }
 
-      await ref.read(authServiceProvider).updateProfile(photoUrl: destPath);
+      await ref
+          .read(authServiceProvider)
+          .updateProfile(photoDataUri: dataUri);
       if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(l10n.accountPhotoUpdated)));
@@ -390,31 +383,30 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(authStateProvider).value;
+    final profileData = ref.watch(userProfileProvider).value;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final isDesktop = MediaQuery.sizeOf(context).width >= 720;
 
+    final effectiveDisplayName =
+        (profileData?['displayName'] as String?) ?? user?.displayName ?? '';
+
     if (user != null && !_initialized) {
-      _nameController.text = user.displayName ?? '';
+      _nameController.text = effectiveDisplayName;
       _initialized = true;
     }
 
-    final photoPath = user?.photoURL;
-    final hasLocalFile =
-        photoPath != null &&
-        !photoPath.startsWith('http') &&
-        File(photoPath).existsSync();
-    final hasNetworkPhoto = photoPath != null && photoPath.startsWith('http');
-    final hasPhoto = hasLocalFile || hasNetworkPhoto;
+    final effectivePhoto =
+        (profileData?['photoData'] as String?) ?? user?.photoURL;
+    final avatarProvider = ImageHelper.getImageProvider(effectivePhoto);
+    final hasPhoto = avatarProvider != null;
 
     final profileCard = _buildProfileCard(
       context,
       user: user,
       isDark: isDark,
       l10n: l10n,
-      photoPath: photoPath,
-      hasLocalFile: hasLocalFile,
-      hasNetworkPhoto: hasNetworkPhoto,
+      avatarProvider: avatarProvider,
       hasPhoto: hasPhoto,
       avatarRadius: isDesktop ? 56 : 48,
     );
@@ -499,14 +491,12 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
 
   Widget _buildProfileCard(
     BuildContext context, {
-    required User? user,
-    required bool isDark,
-    required AppLocalizations l10n,
-    required String? photoPath,
-    required bool hasLocalFile,
-    required bool hasNetworkPhoto,
-    required bool hasPhoto,
-    required double avatarRadius,
+        required User? user,
+        required bool isDark,
+        required AppLocalizations l10n,
+        required ImageProvider? avatarProvider,
+        required bool hasPhoto,
+        required double avatarRadius,
   }) {
     return Card(
       elevation: 0,
@@ -528,17 +518,13 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                   radius: avatarRadius,
                   backgroundColor: Theme.of(context).colorScheme.primary
                       .withValues(alpha: 0.15),
-                  backgroundImage: hasLocalFile
-                      ? FileImage(File(photoPath!))
-                      : (hasNetworkPhoto
-                            ? NetworkImage(photoPath!) as ImageProvider
-                            : null),
+                  backgroundImage: avatarProvider,
                   child: !hasPhoto
                       ? Icon(
-                          Icons.person,
-                          size: avatarRadius,
-                          color: Theme.of(context).colorScheme.primary,
-                        )
+                    Icons.person,
+                    size: avatarRadius,
+                    color: Theme.of(context).colorScheme.primary,
+                  )
                       : null,
                 ),
                 Material(

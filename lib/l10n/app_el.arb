@@ -105,5 +105,36 @@
     "accountSaveChanges": "Αποθήκευση Αλλαγών",
     "accountLogout": "Αποσύνδεση",
     "accountLogoutSubtitle": "Επιστροφή σε τοπική λειτουργία επισκέπτη",
-    "accountDeleteBtn": "Διαγραφή Λογαριασμού"
+    "accountDeleteBtn": "Διαγραφή Λογαριασμού",
+
+    "authTitle": "Λογαριασμός & Συγχρονισμός",
+      "authConnectedAccount": "Συνδεδεμένος Λογαριασμός",
+      "authCreateAccountTitle": "Δημιουργία Λογαριασμού",
+      "authSignInTitle": "Σύνδεση στον Λογαριασμό σας",
+      "authCreateAccountSubtitle": "Αποθηκεύστε τα φυτά και το ιστορικό ποτίσματος στο cloud ώστε να έχετε πρόσβαση από κάθε συσκευή.",
+      "authSignInSubtitle": "Συνδεθείτε για να ανακτήσετε τα αποθηκευμένα φυτά σας.",
+      "authDisplayNameOptional": "Όνομα Εμφάνισης (προαιρετικό)",
+      "authEmailLabel": "Email",
+      "authInvalidEmail": "Εισάγετε έγκυρο email.",
+      "authPasswordLabel": "Κωδικός πρόσβασης",
+      "authPasswordMinChars": "Τουλάχιστον 6 χαρακτήρες.",
+      "authForgotPassword": "Ξεχάσατε τον κωδικό σας;",
+      "authResetEmailSent": "Στάλθηκε email επαναφοράς κωδικού στο {email}.",
+      "@authResetEmailSent": {
+        "placeholders": {
+          "email": { "type": "String" }
+        }
+      },
+      "authEnterEmailFirst": "Συμπληρώστε πρώτα το email σας.",
+      "authRegisterAndSyncBtn": "Εγγραφή & Συγχρονισμός",
+      "authSignInBtn": "Σύνδεση",
+      "authHaveAccountSignIn": "Έχετε ήδη λογαριασμό; Σύνδεση",
+      "authNewUserCreateAccount": "Νέος χρήστης; Δημιουργία λογαριασμού",
+      "authRegisterSuccess": "Ο λογαριασμός δημιουργήθηκε και τα φυτά σας συγχρονίστηκαν!",
+      "authSignInSuccess": "Επιτυχής σύνδεση!",
+      "authErrorEmailInUse": "Αυτό το email χρησιμοποιείται ήδη. Δοκιμάστε Σύνδεση.",
+      "authErrorInvalidEmail": "Μη έγκυρη διεύθυνση email.",
+      "authErrorWeakPassword": "Ο κωδικός πρέπει να έχει τουλάχιστον 6 χαρακτήρες.",
+      "authErrorInvalidCredential": "Λάθος email ή κωδικός πρόσβασης.",
+      "authErrorGeneric": "Προέκυψε σφάλμα αυθεντικοποίησης."
 }

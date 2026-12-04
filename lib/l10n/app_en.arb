@@ -105,5 +105,36 @@
     "accountSaveChanges": "Save Changes",
     "accountLogout": "Sign Out",
     "accountLogoutSubtitle": "Return to local guest mode",
-    "accountDeleteBtn": "Delete Account"
+    "accountDeleteBtn": "Delete Account",
+
+    "authTitle": "Account & Sync",
+      "authConnectedAccount": "Connected Account",
+      "authCreateAccountTitle": "Create Account",
+      "authSignInTitle": "Sign In to Your Account",
+      "authCreateAccountSubtitle": "Save your plants and watering history to the cloud to access them from any device.",
+      "authSignInSubtitle": "Sign in to restore your saved plants.",
+      "authDisplayNameOptional": "Display Name (optional)",
+      "authEmailLabel": "Email",
+      "authInvalidEmail": "Please enter a valid email.",
+      "authPasswordLabel": "Password",
+      "authPasswordMinChars": "At least 6 characters.",
+      "authForgotPassword": "Forgot password?",
+      "authResetEmailSent": "Password reset email sent to {email}.",
+      "@authResetEmailSent": {
+        "placeholders": {
+          "email": { "type": "String" }
+        }
+      },
+      "authEnterEmailFirst": "Please enter your email first.",
+      "authRegisterAndSyncBtn": "Sign Up & Sync",
+      "authSignInBtn": "Sign In",
+      "authHaveAccountSignIn": "Already have an account? Sign In",
+      "authNewUserCreateAccount": "New user? Create an account",
+      "authRegisterSuccess": "Account created and your plants are synced!",
+      "authSignInSuccess": "Signed in successfully!",
+      "authErrorEmailInUse": "This email is already in use. Try signing in.",
+      "authErrorInvalidEmail": "Invalid email address.",
+      "authErrorWeakPassword": "Password must be at least 6 characters.",
+      "authErrorInvalidCredential": "Incorrect email or password.",
+      "authErrorGeneric": "An authentication error occurred."
 }

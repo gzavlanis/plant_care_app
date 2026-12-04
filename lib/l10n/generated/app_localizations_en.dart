@@ -260,4 +260,84 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountDeleteBtn => 'Delete Account';
+
+  @override
+  String get authTitle => 'Account & Sync';
+
+  @override
+  String get authConnectedAccount => 'Connected Account';
+
+  @override
+  String get authCreateAccountTitle => 'Create Account';
+
+  @override
+  String get authSignInTitle => 'Sign In to Your Account';
+
+  @override
+  String get authCreateAccountSubtitle =>
+      'Save your plants and watering history to the cloud to access them from any device.';
+
+  @override
+  String get authSignInSubtitle => 'Sign in to restore your saved plants.';
+
+  @override
+  String get authDisplayNameOptional => 'Display Name (optional)';
+
+  @override
+  String get authEmailLabel => 'Email';
+
+  @override
+  String get authInvalidEmail => 'Please enter a valid email.';
+
+  @override
+  String get authPasswordLabel => 'Password';
+
+  @override
+  String get authPasswordMinChars => 'At least 6 characters.';
+
+  @override
+  String get authForgotPassword => 'Forgot password?';
+
+  @override
+  String authResetEmailSent(String email) {
+    return 'Password reset email sent to $email.';
+  }
+
+  @override
+  String get authEnterEmailFirst => 'Please enter your email first.';
+
+  @override
+  String get authRegisterAndSyncBtn => 'Sign Up & Sync';
+
+  @override
+  String get authSignInBtn => 'Sign In';
+
+  @override
+  String get authHaveAccountSignIn => 'Already have an account? Sign In';
+
+  @override
+  String get authNewUserCreateAccount => 'New user? Create an account';
+
+  @override
+  String get authRegisterSuccess =>
+      'Account created and your plants are synced!';
+
+  @override
+  String get authSignInSuccess => 'Signed in successfully!';
+
+  @override
+  String get authErrorEmailInUse =>
+      'This email is already in use. Try signing in.';
+
+  @override
+  String get authErrorInvalidEmail => 'Invalid email address.';
+
+  @override
+  String get authErrorWeakPassword => 'Password must be at least 6 characters.';
+
+  @override
+  String get authErrorInvalidCredential => 'Incorrect email or password.';
+
+  @override
+  String get authErrorGeneric => 'An authentication error occurred.';
 }

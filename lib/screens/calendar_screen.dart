@@ -1,10 +1,11 @@
 // lib/screens/calendar_screen.dart
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../controllers/plant_controller.dart';
 import '../l10n/generated/app_localizations.dart';
@@ -53,9 +54,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     void addEvent(DateTime day, _CalendarEvent event) {
       if (day.isBefore(monthStart) || day.isAfter(monthEnd)) return;
       final list = map.putIfAbsent(day, () => []);
-      // Αποφυγή διπλότυπων για το ίδιο φυτό την ίδια ημέρα
       if (!list.any(
-        (e) => e.plant.id == event.plant.id && e.type == event.type,
+            (e) => e.plant.id == event.plant.id && e.type == event.type,
       )) {
         list.add(event);
       }
@@ -81,7 +81,6 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         plant.lastWatered.add(Duration(days: plant.wateringIntervalDays)),
       );
 
-      // Αν έχει καθυστερήσει (πριν από σήμερα), το καρφιτσώνουμε στο "Σήμερα" ως Due
       DateTime cursor;
       if (rawNext.isBefore(today) || rawNext.isAtSameMomentAs(today)) {
         addEvent(today, _CalendarEvent(plant: plant, type: _EventType.due));
@@ -123,6 +122,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final colorScheme = Theme.of(context).colorScheme;
+    final isDesktop = MediaQuery.sizeOf(context).width >= 720;
 
     final eventsMap = _buildMonthEvents(plants);
     final selectedEvents = eventsMap[_selectedDate] ?? [];
@@ -130,7 +130,6 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final now = DateTime.now();
     final today = _dateOnly(now);
 
-    // Υπολογισμός κελιών μήνα (Εβδομάδα ξεκινάει Δευτέρα = 1 ... Κυριακή = 7)
     final firstDayOfMonth = DateTime(
       _focusedMonth.year,
       _focusedMonth.month,
@@ -149,9 +148,13 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final capitalizedMonthTitle =
         monthTitle[0].toUpperCase() + monthTitle.substring(1);
 
-    // Συντομογραφίες ημερών εβδομάδας (Δε - Κυ / Mo - Su)
+    final selectedDateFormatted = DateFormat.yMMMEd(locale.languageCode)
+        .format(_selectedDate);
+    final capitalizedSelectedDate =
+        selectedDateFormatted[0].toUpperCase() +
+            selectedDateFormatted.substring(1);
+
     final weekdayLabels = List.generate(7, (i) {
-      // 2024-01-01 ήταν Δευτέρα
       final d = DateTime(2024, 1, 1 + i);
       return DateFormat.E(locale.languageCode).format(d);
     });
@@ -162,7 +165,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           l10n.calendarTitle,
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
-        centerTitle: true,
+        centerTitle: !isDesktop,
         actions: [
           TextButton(
             onPressed: () {
@@ -175,333 +178,499 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          // 1. Φίλτρο Χώρου (Chips)
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: Row(
-              children: [
-                FilterChip(
-                  label: Text(l10n.filterAll),
-                  selected: _locationFilter == null,
-                  onSelected: (_) => setState(() => _locationFilter = null),
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1080),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // 1. Φίλτρο Χώρου (Chips)
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 4,
                 ),
-                const SizedBox(width: 6),
-                ...PlantLocation.values.map((loc) {
-                  final selected = _locationFilter == loc;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: FilterChip(
-                      showCheckmark: false,
-                      avatar: Icon(loc.icon, size: 15),
-                      label: Text(loc.localizedLabel(context)),
-                      selected: selected,
-                      onSelected: (_) {
-                        setState(() {
-                          _locationFilter = selected ? null : loc;
-                        });
-                      },
+                child: Row(
+                  children: [
+                    FilterChip(
+                      label: Text(l10n.filterAll),
+                      selected: _locationFilter == null,
+                      onSelected: (_) => setState(() => _locationFilter = null),
                     ),
-                  );
-                }),
-              ],
-            ),
-          ),
-
-          // 2. Πλοήγηση Μήνα (< Νοέμβριος 2026 >)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.chevron_left),
-                  onPressed: () {
-                    setState(() {
-                      _focusedMonth = DateTime(
-                        _focusedMonth.year,
-                        _focusedMonth.month - 1,
-                        1,
-                      );
-                    });
-                  },
-                ),
-                Text(
-                  capitalizedMonthTitle,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.chevron_right),
-                  onPressed: () {
-                    setState(() {
-                      _focusedMonth = DateTime(
-                        _focusedMonth.year,
-                        _focusedMonth.month + 1,
-                        1,
-                      );
-                    });
-                  },
-                ),
-              ],
-            ),
-          ),
-
-          // 3. Επικεφαλίδες Ημερών Εβδομάδας
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              children: weekdayLabels
-                  .map(
-                    (label) => Expanded(
-                      child: Center(
-                        child: Text(
-                          label,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.grey.shade500,
-                          ),
+                    const SizedBox(width: 6),
+                    ...PlantLocation.values.map((loc) {
+                      final selected = _locationFilter == loc;
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: FilterChip(
+                          showCheckmark: false,
+                          avatar: Icon(loc.icon, size: 15),
+                          label: Text(loc.localizedLabel(context)),
+                          selected: selected,
+                          onSelected: (_) {
+                            setState(() {
+                              _locationFilter = selected ? null : loc;
+                            });
+                          },
                         ),
-                      ),
-                    ),
-                  )
-                  .toList(),
-            ),
-          ),
-          const SizedBox(height: 6),
-
-          // 4. Μηνιαίος Πίνακας Ημερών με Πινέζες
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: totalCells,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 7,
-                mainAxisSpacing: 4,
-                crossAxisSpacing: 4,
-                childAspectRatio: 0.95,
+                      );
+                    }),
+                  ],
+                ),
               ),
-              itemBuilder: (context, index) {
-                if (index < leadingEmptyCells) {
-                  return const SizedBox.shrink();
-                }
 
-                final dayNumber = index - leadingEmptyCells + 1;
-                final cellDate = DateTime(
-                  _focusedMonth.year,
-                  _focusedMonth.month,
-                  dayNumber,
-                );
-                final isToday = cellDate.isAtSameMomentAs(today);
-                final isSelected = cellDate.isAtSameMomentAs(_selectedDate);
-                final dayEvents = eventsMap[cellDate] ?? [];
+              const SizedBox(height: 6),
 
-                return InkWell(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: () {
-                    setState(() {
-                      _selectedDate = cellDate;
-                    });
-                  },
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? colorScheme.primary.withValues(alpha: 0.16)
-                          : isToday
-                          ? (isDark
-                                ? Colors.grey.shade800.withValues(alpha: 0.5)
-                                : Colors.grey.shade200)
-                          : null,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: isSelected
-                            ? colorScheme.primary
-                            : isToday
-                            ? colorScheme.primary.withValues(alpha: 0.5)
-                            : Colors.transparent,
-                        width: 1.5,
-                      ),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          '$dayNumber',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: isToday || isSelected
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                            color: isSelected ? colorScheme.primary : null,
+              // 2. Adaptive Body: 2 στήλες σε Desktop, κάθετη διάταξη σε Mobile
+              Expanded(
+                child: isDesktop
+                    ? Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Αριστερή στήλη: Μηνιαίο Ημερολόγιο
+                      Expanded(
+                        flex: 6,
+                        child: Card(
+                          elevation: 0,
+                          margin: EdgeInsets.zero,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                            side: BorderSide(
+                              color: isDark
+                                  ? Colors.grey.shade800
+                                  : Colors.grey.shade300,
+                            ),
+                          ),
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 12,
+                            ),
+                            child: _buildCalendarPanel(
+                              capitalizedMonthTitle:
+                              capitalizedMonthTitle,
+                              weekdayLabels: weekdayLabels,
+                              totalCells: totalCells,
+                              leadingEmptyCells: leadingEmptyCells,
+                              today: today,
+                              eventsMap: eventsMap,
+                              isDark: isDark,
+                              colorScheme: colorScheme,
+                              l10n: l10n,
+                              childAspectRatio: 1.15,
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        if (dayEvents.isNotEmpty)
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                      ),
+                      const SizedBox(width: 24),
+                      // Δεξιά στήλη: Λίστα Ημέρας
+                      Expanded(
+                        flex: 5,
+                        child: Card(
+                          elevation: 0,
+                          margin: EdgeInsets.zero,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                            side: BorderSide(
+                              color: isDark
+                                  ? Colors.grey.shade800
+                                  : Colors.grey.shade300,
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              ...dayEvents
-                                  .take(3)
-                                  .map(
-                                    (e) => Container(
-                                      width: 6,
-                                      height: 6,
-                                      margin: const EdgeInsets.symmetric(
-                                        horizontal: 1.5,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: _dotColor(e.type),
-                                        shape: BoxShape.circle,
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  20,
+                                  18,
+                                  20,
+                                  12,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.event_note_outlined,
+                                      size: 20,
+                                      color: colorScheme.primary,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        capitalizedSelectedDate,
+                                        style: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                              if (dayEvents.length > 3)
-                                Text(
-                                  '+',
-                                  style: TextStyle(
-                                    fontSize: 9,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.grey.shade600,
-                                  ),
+                                  ],
                                 ),
+                              ),
+                              const Divider(height: 1),
+                              Expanded(
+                                child: _buildEventsList(
+                                  selectedEvents: selectedEvents,
+                                  isDark: isDark,
+                                  l10n: l10n,
+                                ),
+                              ),
                             ],
-                          )
-                        else
-                          const SizedBox(height: 6),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-
-          // 5. Υπόμνημα (Legend)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _buildLegendItem(Colors.green.shade500, l10n.calendarWatered),
-                _buildLegendItem(Colors.orange.shade600, l10n.calendarDue),
-                _buildLegendItem(
-                  Colors.lightBlue.shade500,
-                  l10n.calendarUpcoming,
-                ),
-              ],
-            ),
-          ),
-          const Divider(height: 1),
-
-          // 6. Λίστα Φυτών Επιλεγμένης Ημέρας
-          Expanded(
-            child: selectedEvents.isEmpty
-                ? Center(
-                    child: Text(
-                      l10n.calendarNoEvents,
-                      style: const TextStyle(color: Colors.grey),
-                    ),
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: selectedEvents.length,
-                    itemBuilder: (context, index) {
-                      final event = selectedEvents[index];
-                      final plant = event.plant;
-                      final hasImage =
-                          plant.imageUrl != null &&
-                          File(plant.imageUrl!).existsSync();
-                      final dotColor = _dotColor(event.type);
-
-                      String statusLabel;
-                      switch (event.type) {
-                        case _EventType.watered:
-                          statusLabel = l10n.calendarWatered;
-                          break;
-                        case _EventType.due:
-                          statusLabel = l10n.calendarDue;
-                          break;
-                        case _EventType.upcoming:
-                          statusLabel = l10n.calendarUpcoming;
-                          break;
-                      }
-
-                      return Card(
-                        elevation: 0,
-                        margin: const EdgeInsets.only(bottom: 10),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          side: BorderSide(
-                            color: isDark
-                                ? Colors.grey.shade800
-                                : Colors.grey.shade300,
                           ),
                         ),
-                        child: ListTile(
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    PlantDetailScreen(plantId: plant.id),
-                              ),
-                            );
-                          },
-                          leading: CircleAvatar(
-                            backgroundColor: dotColor.withValues(alpha: 0.15),
-                            backgroundImage: hasImage
-                                ? FileImage(File(plant.imageUrl!))
-                                : null,
-                            child: !hasImage
-                                ? Icon(Icons.local_florist, color: dotColor)
-                                : null,
-                          ),
-                          title: Text(
-                            plant.localizedName(context),
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          subtitle: Row(
-                            children: [
-                              Container(
-                                width: 8,
-                                height: 8,
+                      ),
+                    ],
+                  ),
+                )
+                    : Column(
+                  children: [
+                    _buildCalendarPanel(
+                      capitalizedMonthTitle: capitalizedMonthTitle,
+                      weekdayLabels: weekdayLabels,
+                      totalCells: totalCells,
+                      leadingEmptyCells: leadingEmptyCells,
+                      today: today,
+                      eventsMap: eventsMap,
+                      isDark: isDark,
+                      colorScheme: colorScheme,
+                      l10n: l10n,
+                      childAspectRatio: 0.95,
+                    ),
+                    const Divider(height: 1),
+                    Expanded(
+                      child: _buildEventsList(
+                        selectedEvents: selectedEvents,
+                        isDark: isDark,
+                        l10n: l10n,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCalendarPanel({
+    required String capitalizedMonthTitle,
+    required List<String> weekdayLabels,
+    required int totalCells,
+    required int leadingEmptyCells,
+    required DateTime today,
+    required Map<DateTime, List<_CalendarEvent>> eventsMap,
+    required bool isDark,
+    required ColorScheme colorScheme,
+    required AppLocalizations l10n,
+    required double childAspectRatio,
+  }) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Πλοήγηση Μήνα (< Νοέμβριος 2026 >)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.chevron_left),
+                onPressed: () {
+                  setState(() {
+                    _focusedMonth = DateTime(
+                      _focusedMonth.year,
+                      _focusedMonth.month - 1,
+                      1,
+                    );
+                  });
+                },
+              ),
+              Text(
+                capitalizedMonthTitle,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.chevron_right),
+                onPressed: () {
+                  setState(() {
+                    _focusedMonth = DateTime(
+                      _focusedMonth.year,
+                      _focusedMonth.month + 1,
+                      1,
+                    );
+                  });
+                },
+              ),
+            ],
+          ),
+        ),
+
+        // Επικεφαλίδες Ημερών Εβδομάδας
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            children: weekdayLabels
+                .map(
+                  (label) => Expanded(
+                child: Center(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.grey.shade500,
+                    ),
+                  ),
+                ),
+              ),
+            )
+                .toList(),
+          ),
+        ),
+        const SizedBox(height: 6),
+
+        // Μηνιαίος Πίνακας Ημερών με Πινέζες
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: totalCells,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 7,
+              mainAxisSpacing: 4,
+              crossAxisSpacing: 4,
+              childAspectRatio: childAspectRatio,
+            ),
+            itemBuilder: (context, index) {
+              if (index < leadingEmptyCells) {
+                return const SizedBox.shrink();
+              }
+
+              final dayNumber = index - leadingEmptyCells + 1;
+              final cellDate = DateTime(
+                _focusedMonth.year,
+                _focusedMonth.month,
+                dayNumber,
+              );
+              final isToday = cellDate.isAtSameMomentAs(today);
+              final isSelected = cellDate.isAtSameMomentAs(_selectedDate);
+              final dayEvents = eventsMap[cellDate] ?? [];
+
+              return InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () {
+                  setState(() {
+                    _selectedDate = cellDate;
+                  });
+                },
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? colorScheme.primary.withValues(alpha: 0.16)
+                        : isToday
+                        ? (isDark
+                        ? Colors.grey.shade800.withValues(alpha: 0.5)
+                        : Colors.grey.shade200)
+                        : null,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: isSelected
+                          ? colorScheme.primary
+                          : isToday
+                          ? colorScheme.primary.withValues(alpha: 0.5)
+                          : Colors.transparent,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        '$dayNumber',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: isToday || isSelected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                          color: isSelected ? colorScheme.primary : null,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      if (dayEvents.isNotEmpty)
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            ...dayEvents
+                                .take(3)
+                                .map(
+                                  (e) => Container(
+                                width: 6,
+                                height: 6,
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 1.5,
+                                ),
                                 decoration: BoxDecoration(
-                                  color: dotColor,
+                                  color: _dotColor(e.type),
                                   shape: BoxShape.circle,
                                 ),
                               ),
-                              const SizedBox(width: 6),
+                            ),
+                            if (dayEvents.length > 3)
                               Text(
-                                '$statusLabel • ${plant.location.localizedLabel(context)}',
-                                style: const TextStyle(fontSize: 12),
+                                '+',
+                                style: TextStyle(
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.grey.shade600,
+                                ),
                               ),
-                            ],
-                          ),
-                          trailing: event.type == _EventType.due
-                              ? IconButton.filledTonal(
-                                  icon: const Icon(Icons.water_drop),
-                                  tooltip: l10n.water,
-                                  onPressed: () {
-                                    HapticFeedback.mediumImpact();
-                                    ref
-                                        .read(plantListProvider.notifier)
-                                        .waterPlant(plant.id);
-                                  },
-                                )
-                              : const Icon(Icons.chevron_right, size: 20),
-                        ),
-                      );
-                    },
+                          ],
+                        )
+                      else
+                        const SizedBox(height: 6),
+                    ],
                   ),
+                ),
+              );
+            },
           ),
-        ],
-      ),
+        ),
+
+        // Υπόμνημα (Legend)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              _buildLegendItem(Colors.green.shade500, l10n.calendarWatered),
+              _buildLegendItem(Colors.orange.shade600, l10n.calendarDue),
+              _buildLegendItem(
+                Colors.lightBlue.shade500,
+                l10n.calendarUpcoming,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEventsList({
+    required List<_CalendarEvent> selectedEvents,
+    required bool isDark,
+    required AppLocalizations l10n,
+  }) {
+    if (selectedEvents.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            l10n.calendarNoEvents,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.grey),
+          ),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: selectedEvents.length,
+      itemBuilder: (context, index) {
+        final event = selectedEvents[index];
+        final plant = event.plant;
+        final hasImage =
+            plant.imageUrl != null && File(plant.imageUrl!).existsSync();
+        final dotColor = _dotColor(event.type);
+
+        String statusLabel;
+        switch (event.type) {
+          case _EventType.watered:
+            statusLabel = l10n.calendarWatered;
+            break;
+          case _EventType.due:
+            statusLabel = l10n.calendarDue;
+            break;
+          case _EventType.upcoming:
+            statusLabel = l10n.calendarUpcoming;
+            break;
+        }
+
+        return Card(
+          elevation: 0,
+          margin: const EdgeInsets.only(bottom: 10),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(
+              color: isDark ? Colors.grey.shade800 : Colors.grey.shade300,
+            ),
+          ),
+          child: ListTile(
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => PlantDetailScreen(plantId: plant.id),
+                ),
+              );
+            },
+            leading: CircleAvatar(
+              backgroundColor: dotColor.withValues(alpha: 0.15),
+              backgroundImage: hasImage
+                  ? FileImage(File(plant.imageUrl!))
+                  : null,
+              child: !hasImage
+                  ? Icon(Icons.local_florist, color: dotColor)
+                  : null,
+            ),
+            title: Text(
+              plant.localizedName(context),
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            subtitle: Row(
+              children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: dotColor,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    '$statusLabel • ${plant.location.localizedLabel(context)}',
+                    style: const TextStyle(fontSize: 12),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+            trailing: event.type == _EventType.due
+                ? IconButton.filledTonal(
+              icon: const Icon(Icons.water_drop),
+              tooltip: l10n.water,
+              onPressed: () {
+                if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
+                  HapticFeedback.mediumImpact();
+                }
+                ref.read(plantListProvider.notifier).waterPlant(plant.id);
+              },
+            )
+                : const Icon(Icons.chevron_right, size: 20),
+          ),
+        );
+      },
     );
   }
 

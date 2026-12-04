@@ -260,4 +260,86 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get accountDeleteBtn => 'Διαγραφή Λογαριασμού';
+
+  @override
+  String get authTitle => 'Λογαριασμός & Συγχρονισμός';
+
+  @override
+  String get authConnectedAccount => 'Συνδεδεμένος Λογαριασμός';
+
+  @override
+  String get authCreateAccountTitle => 'Δημιουργία Λογαριασμού';
+
+  @override
+  String get authSignInTitle => 'Σύνδεση στον Λογαριασμό σας';
+
+  @override
+  String get authCreateAccountSubtitle =>
+      'Αποθηκεύστε τα φυτά και το ιστορικό ποτίσματος στο cloud ώστε να έχετε πρόσβαση από κάθε συσκευή.';
+
+  @override
+  String get authSignInSubtitle =>
+      'Συνδεθείτε για να ανακτήσετε τα αποθηκευμένα φυτά σας.';
+
+  @override
+  String get authDisplayNameOptional => 'Όνομα Εμφάνισης (προαιρετικό)';
+
+  @override
+  String get authEmailLabel => 'Email';
+
+  @override
+  String get authInvalidEmail => 'Εισάγετε έγκυρο email.';
+
+  @override
+  String get authPasswordLabel => 'Κωδικός πρόσβασης';
+
+  @override
+  String get authPasswordMinChars => 'Τουλάχιστον 6 χαρακτήρες.';
+
+  @override
+  String get authForgotPassword => 'Ξεχάσατε τον κωδικό σας;';
+
+  @override
+  String authResetEmailSent(String email) {
+    return 'Στάλθηκε email επαναφοράς κωδικού στο $email.';
+  }
+
+  @override
+  String get authEnterEmailFirst => 'Συμπληρώστε πρώτα το email σας.';
+
+  @override
+  String get authRegisterAndSyncBtn => 'Εγγραφή & Συγχρονισμός';
+
+  @override
+  String get authSignInBtn => 'Σύνδεση';
+
+  @override
+  String get authHaveAccountSignIn => 'Έχετε ήδη λογαριασμό; Σύνδεση';
+
+  @override
+  String get authNewUserCreateAccount => 'Νέος χρήστης; Δημιουργία λογαριασμού';
+
+  @override
+  String get authRegisterSuccess =>
+      'Ο λογαριασμός δημιουργήθηκε και τα φυτά σας συγχρονίστηκαν!';
+
+  @override
+  String get authSignInSuccess => 'Επιτυχής σύνδεση!';
+
+  @override
+  String get authErrorEmailInUse =>
+      'Αυτό το email χρησιμοποιείται ήδη. Δοκιμάστε Σύνδεση.';
+
+  @override
+  String get authErrorInvalidEmail => 'Μη έγκυρη διεύθυνση email.';
+
+  @override
+  String get authErrorWeakPassword =>
+      'Ο κωδικός πρέπει να έχει τουλάχιστον 6 χαρακτήρες.';
+
+  @override
+  String get authErrorInvalidCredential => 'Λάθος email ή κωδικός πρόσβασης.';
+
+  @override
+  String get authErrorGeneric => 'Προέκυψε σφάλμα αυθεντικοποίησης.';
 }

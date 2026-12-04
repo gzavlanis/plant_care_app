@@ -577,6 +577,156 @@ abstract class AppLocalizations {
   /// In el, this message translates to:
   /// **'Διαγραφή Λογαριασμού'**
   String get accountDeleteBtn;
+
+  /// No description provided for @authTitle.
+  ///
+  /// In el, this message translates to:
+  /// **'Λογαριασμός & Συγχρονισμός'**
+  String get authTitle;
+
+  /// No description provided for @authConnectedAccount.
+  ///
+  /// In el, this message translates to:
+  /// **'Συνδεδεμένος Λογαριασμός'**
+  String get authConnectedAccount;
+
+  /// No description provided for @authCreateAccountTitle.
+  ///
+  /// In el, this message translates to:
+  /// **'Δημιουργία Λογαριασμού'**
+  String get authCreateAccountTitle;
+
+  /// No description provided for @authSignInTitle.
+  ///
+  /// In el, this message translates to:
+  /// **'Σύνδεση στον Λογαριασμό σας'**
+  String get authSignInTitle;
+
+  /// No description provided for @authCreateAccountSubtitle.
+  ///
+  /// In el, this message translates to:
+  /// **'Αποθηκεύστε τα φυτά και το ιστορικό ποτίσματος στο cloud ώστε να έχετε πρόσβαση από κάθε συσκευή.'**
+  String get authCreateAccountSubtitle;
+
+  /// No description provided for @authSignInSubtitle.
+  ///
+  /// In el, this message translates to:
+  /// **'Συνδεθείτε για να ανακτήσετε τα αποθηκευμένα φυτά σας.'**
+  String get authSignInSubtitle;
+
+  /// No description provided for @authDisplayNameOptional.
+  ///
+  /// In el, this message translates to:
+  /// **'Όνομα Εμφάνισης (προαιρετικό)'**
+  String get authDisplayNameOptional;
+
+  /// No description provided for @authEmailLabel.
+  ///
+  /// In el, this message translates to:
+  /// **'Email'**
+  String get authEmailLabel;
+
+  /// No description provided for @authInvalidEmail.
+  ///
+  /// In el, this message translates to:
+  /// **'Εισάγετε έγκυρο email.'**
+  String get authInvalidEmail;
+
+  /// No description provided for @authPasswordLabel.
+  ///
+  /// In el, this message translates to:
+  /// **'Κωδικός πρόσβασης'**
+  String get authPasswordLabel;
+
+  /// No description provided for @authPasswordMinChars.
+  ///
+  /// In el, this message translates to:
+  /// **'Τουλάχιστον 6 χαρακτήρες.'**
+  String get authPasswordMinChars;
+
+  /// No description provided for @authForgotPassword.
+  ///
+  /// In el, this message translates to:
+  /// **'Ξεχάσατε τον κωδικό σας;'**
+  String get authForgotPassword;
+
+  /// No description provided for @authResetEmailSent.
+  ///
+  /// In el, this message translates to:
+  /// **'Στάλθηκε email επαναφοράς κωδικού στο {email}.'**
+  String authResetEmailSent(String email);
+
+  /// No description provided for @authEnterEmailFirst.
+  ///
+  /// In el, this message translates to:
+  /// **'Συμπληρώστε πρώτα το email σας.'**
+  String get authEnterEmailFirst;
+
+  /// No description provided for @authRegisterAndSyncBtn.
+  ///
+  /// In el, this message translates to:
+  /// **'Εγγραφή & Συγχρονισμός'**
+  String get authRegisterAndSyncBtn;
+
+  /// No description provided for @authSignInBtn.
+  ///
+  /// In el, this message translates to:
+  /// **'Σύνδεση'**
+  String get authSignInBtn;
+
+  /// No description provided for @authHaveAccountSignIn.
+  ///
+  /// In el, this message translates to:
+  /// **'Έχετε ήδη λογαριασμό; Σύνδεση'**
+  String get authHaveAccountSignIn;
+
+  /// No description provided for @authNewUserCreateAccount.
+  ///
+  /// In el, this message translates to:
+  /// **'Νέος χρήστης; Δημιουργία λογαριασμού'**
+  String get authNewUserCreateAccount;
+
+  /// No description provided for @authRegisterSuccess.
+  ///
+  /// In el, this message translates to:
+  /// **'Ο λογαριασμός δημιουργήθηκε και τα φυτά σας συγχρονίστηκαν!'**
+  String get authRegisterSuccess;
+
+  /// No description provided for @authSignInSuccess.
+  ///
+  /// In el, this message translates to:
+  /// **'Επιτυχής σύνδεση!'**
+  String get authSignInSuccess;
+
+  /// No description provided for @authErrorEmailInUse.
+  ///
+  /// In el, this message translates to:
+  /// **'Αυτό το email χρησιμοποιείται ήδη. Δοκιμάστε Σύνδεση.'**
+  String get authErrorEmailInUse;
+
+  /// No description provided for @authErrorInvalidEmail.
+  ///
+  /// In el, this message translates to:
+  /// **'Μη έγκυρη διεύθυνση email.'**
+  String get authErrorInvalidEmail;
+
+  /// No description provided for @authErrorWeakPassword.
+  ///
+  /// In el, this message translates to:
+  /// **'Ο κωδικός πρέπει να έχει τουλάχιστον 6 χαρακτήρες.'**
+  String get authErrorWeakPassword;
+
+  /// No description provided for @authErrorInvalidCredential.
+  ///
+  /// In el, this message translates to:
+  /// **'Λάθος email ή κωδικός πρόσβασης.'**
+  String get authErrorInvalidCredential;
+
+  /// No description provided for @authErrorGeneric.
+  ///
+  /// In el, this message translates to:
+  /// **'Προέκυψε σφάλμα αυθεντικοποίησης.'**
+  String get authErrorGeneric;
 }
 
 class _AppLocalizationsDelegate

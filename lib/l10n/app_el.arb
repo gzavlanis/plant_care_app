@@ -61,5 +61,49 @@
   "calendarDue": "Θέλει πότισμα",
   "calendarUpcoming": "Προγραμματισμένο",
   "calendarNoEvents": "Κανένα πότισμα για αυτή την ημέρα.",
-  "calendarToday": "Σήμερα"
+  "calendarToday": "Σήμερα",
+
+  "accountTitle": "Διαχείριση Λογαριασμού",
+    "accountPhotoUpdated": "Η φωτογραφία προφίλ ενημερώθηκε!",
+    "accountPhotoError": "Σφάλμα ενημέρωσης φωτογραφίας: {error}",
+    "@accountPhotoError": {
+      "placeholders": {
+        "error": { "type": "String" }
+      }
+    },
+    "accountChooseGallery": "Επιλογή από τη Συλλογή",
+    "accountTakePhoto": "Λήψη Φωτογραφίας",
+    "accountRemovePhoto": "Αφαίρεση Φωτογραφίας",
+    "accountDetailsSaved": "Τα στοιχεία αποθηκεύτηκαν!",
+    "accountSaveError": "Σφάλμα αποθήκευσης: {error}",
+    "@accountSaveError": {
+      "placeholders": {
+        "error": { "type": "String" }
+      }
+    },
+    "accountChangePasswordTitle": "Αλλαγή Κωδικού Πρόσβασης",
+    "accountCurrentPassword": "Τρέχων κωδικός",
+    "accountRequiredField": "Υποχρεωτικό πεδίο",
+    "accountNewPasswordHint": "Νέος κωδικός (τουλ. 6 χαρακτήρες)",
+    "accountMinChars": "Τουλάχιστον 6 χαρακτήρες",
+    "accountSave": "Αποθήκευση",
+    "accountPasswordChanged": "Ο κωδικός πρόσβασης άλλαξε επιτυχώς!",
+    "accountWrongCurrentPassword": "Λάθος τρέχων κωδικός.",
+    "accountPasswordChangeError": "Σφάλμα αλλαγής κωδικού.",
+    "accountDeleteTitle": "Οριστική Διαγραφή Λογαριασμού",
+    "accountDeleteWarning": "Η ενέργεια αυτή είναι μη αναστρέψιμη. Θα διαγραφούν μόνιμα ο λογαριασμός σας και όλα τα αποθηκευμένα φυτά από το cloud.",
+    "accountConfirmPassword": "Επιβεβαιώστε τον κωδικό σας",
+    "accountEnterPassword": "Εισάγετε τον κωδικό σας",
+    "accountDeletedSuccess": "Ο λογαριασμός σας διαγράφηκε οριστικά.",
+    "accountWrongPassword": "Λάθος κωδικός πρόσβασης.",
+    "accountDeleteFailed": "Αποτυχία διαγραφής λογαριασμού.",
+    "accountDeleteConfirmBtn": "Οριστική Διαγραφή",
+    "accountDefaultUser": "Χρήστης Plant Tracker",
+    "accountPersonalInfo": "Προσωπικά Στοιχεία",
+    "accountDisplayName": "Όνομα Εμφάνισης",
+    "accountEmailLabel": "Email Λογαριασμού",
+    "accountSaveChanges": "Αποθήκευση Αλλαγών",
+    "accountLogout": "Αποσύνδεση",
+    "accountLogoutSubtitle": "Επιστροφή σε τοπική λειτουργία επισκέπτη",
+    "accountDeleteBtn": "Διαγραφή Λογαριασμού"
 }

@@ -61,5 +61,49 @@
   "calendarDue": "Needs water",
   "calendarUpcoming": "Scheduled",
   "calendarNoEvents": "No watering events for this day.",
-  "calendarToday": "Today"
+  "calendarToday": "Today",
+
+  "accountTitle": "Account Management",
+    "accountPhotoUpdated": "Profile photo updated!",
+    "accountPhotoError": "Error updating photo: {error}",
+    "@accountPhotoError": {
+      "placeholders": {
+        "error": { "type": "String" }
+      }
+    },
+    "accountChooseGallery": "Choose from Gallery",
+    "accountTakePhoto": "Take Photo",
+    "accountRemovePhoto": "Remove Photo",
+    "accountDetailsSaved": "Details saved!",
+    "accountSaveError": "Error saving details: {error}",
+    "@accountSaveError": {
+      "placeholders": {
+        "error": { "type": "String" }
+      }
+    },
+    "accountChangePasswordTitle": "Change Password",
+    "accountCurrentPassword": "Current password",
+    "accountRequiredField": "Required field",
+    "accountNewPasswordHint": "New password (min. 6 characters)",
+    "accountMinChars": "At least 6 characters",
+    "accountSave": "Save",
+    "accountPasswordChanged": "Password changed successfully!",
+    "accountWrongCurrentPassword": "Incorrect current password.",
+    "accountPasswordChangeError": "Error changing password.",
+    "accountDeleteTitle": "Permanent Account Deletion",
+    "accountDeleteWarning": "This action is irreversible. Your account and all saved plants in the cloud will be permanently deleted.",
+    "accountConfirmPassword": "Confirm your password",
+    "accountEnterPassword": "Enter your password",
+    "accountDeletedSuccess": "Your account has been permanently deleted.",
+    "accountWrongPassword": "Incorrect password.",
+    "accountDeleteFailed": "Failed to delete account.",
+    "accountDeleteConfirmBtn": "Delete Permanently",
+    "accountDefaultUser": "Plant Tracker User",
+    "accountPersonalInfo": "Personal Information",
+    "accountDisplayName": "Display Name",
+    "accountEmailLabel": "Account Email",
+    "accountSaveChanges": "Save Changes",
+    "accountLogout": "Sign Out",
+    "accountLogoutSubtitle": "Return to local guest mode",
+    "accountDeleteBtn": "Delete Account"
 }

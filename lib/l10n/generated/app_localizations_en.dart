@@ -155,4 +155,109 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarToday => 'Today';
+
+  @override
+  String get accountTitle => 'Account Management';
+
+  @override
+  String get accountPhotoUpdated => 'Profile photo updated!';
+
+  @override
+  String accountPhotoError(String error) {
+    return 'Error updating photo: $error';
+  }
+
+  @override
+  String get accountChooseGallery => 'Choose from Gallery';
+
+  @override
+  String get accountTakePhoto => 'Take Photo';
+
+  @override
+  String get accountRemovePhoto => 'Remove Photo';
+
+  @override
+  String get accountDetailsSaved => 'Details saved!';
+
+  @override
+  String accountSaveError(String error) {
+    return 'Error saving details: $error';
+  }
+
+  @override
+  String get accountChangePasswordTitle => 'Change Password';
+
+  @override
+  String get accountCurrentPassword => 'Current password';
+
+  @override
+  String get accountRequiredField => 'Required field';
+
+  @override
+  String get accountNewPasswordHint => 'New password (min. 6 characters)';
+
+  @override
+  String get accountMinChars => 'At least 6 characters';
+
+  @override
+  String get accountSave => 'Save';
+
+  @override
+  String get accountPasswordChanged => 'Password changed successfully!';
+
+  @override
+  String get accountWrongCurrentPassword => 'Incorrect current password.';
+
+  @override
+  String get accountPasswordChangeError => 'Error changing password.';
+
+  @override
+  String get accountDeleteTitle => 'Permanent Account Deletion';
+
+  @override
+  String get accountDeleteWarning =>
+      'This action is irreversible. Your account and all saved plants in the cloud will be permanently deleted.';
+
+  @override
+  String get accountConfirmPassword => 'Confirm your password';
+
+  @override
+  String get accountEnterPassword => 'Enter your password';
+
+  @override
+  String get accountDeletedSuccess =>
+      'Your account has been permanently deleted.';
+
+  @override
+  String get accountWrongPassword => 'Incorrect password.';
+
+  @override
+  String get accountDeleteFailed => 'Failed to delete account.';
+
+  @override
+  String get accountDeleteConfirmBtn => 'Delete Permanently';
+
+  @override
+  String get accountDefaultUser => 'Plant Tracker User';
+
+  @override
+  String get accountPersonalInfo => 'Personal Information';
+
+  @override
+  String get accountDisplayName => 'Display Name';
+
+  @override
+  String get accountEmailLabel => 'Account Email';
+
+  @override
+  String get accountSaveChanges => 'Save Changes';
+
+  @override
+  String get accountLogout => 'Sign Out';
+
+  @override
+  String get accountLogoutSubtitle => 'Return to local guest mode';
+
+  @override
+  String get accountDeleteBtn => 'Delete Account';
 }

@@ -379,6 +379,204 @@ abstract class AppLocalizations {
   /// In el, this message translates to:
   /// **'Σήμερα'**
   String get calendarToday;
+
+  /// No description provided for @accountTitle.
+  ///
+  /// In el, this message translates to:
+  /// **'Διαχείριση Λογαριασμού'**
+  String get accountTitle;
+
+  /// No description provided for @accountPhotoUpdated.
+  ///
+  /// In el, this message translates to:
+  /// **'Η φωτογραφία προφίλ ενημερώθηκε!'**
+  String get accountPhotoUpdated;
+
+  /// No description provided for @accountPhotoError.
+  ///
+  /// In el, this message translates to:
+  /// **'Σφάλμα ενημέρωσης φωτογραφίας: {error}'**
+  String accountPhotoError(String error);
+
+  /// No description provided for @accountChooseGallery.
+  ///
+  /// In el, this message translates to:
+  /// **'Επιλογή από τη Συλλογή'**
+  String get accountChooseGallery;
+
+  /// No description provided for @accountTakePhoto.
+  ///
+  /// In el, this message translates to:
+  /// **'Λήψη Φωτογραφίας'**
+  String get accountTakePhoto;
+
+  /// No description provided for @accountRemovePhoto.
+  ///
+  /// In el, this message translates to:
+  /// **'Αφαίρεση Φωτογραφίας'**
+  String get accountRemovePhoto;
+
+  /// No description provided for @accountDetailsSaved.
+  ///
+  /// In el, this message translates to:
+  /// **'Τα στοιχεία αποθηκεύτηκαν!'**
+  String get accountDetailsSaved;
+
+  /// No description provided for @accountSaveError.
+  ///
+  /// In el, this message translates to:
+  /// **'Σφάλμα αποθήκευσης: {error}'**
+  String accountSaveError(String error);
+
+  /// No description provided for @accountChangePasswordTitle.
+  ///
+  /// In el, this message translates to:
+  /// **'Αλλαγή Κωδικού Πρόσβασης'**
+  String get accountChangePasswordTitle;
+
+  /// No description provided for @accountCurrentPassword.
+  ///
+  /// In el, this message translates to:
+  /// **'Τρέχων κωδικός'**
+  String get accountCurrentPassword;
+
+  /// No description provided for @accountRequiredField.
+  ///
+  /// In el, this message translates to:
+  /// **'Υποχρεωτικό πεδίο'**
+  String get accountRequiredField;
+
+  /// No description provided for @accountNewPasswordHint.
+  ///
+  /// In el, this message translates to:
+  /// **'Νέος κωδικός (τουλ. 6 χαρακτήρες)'**
+  String get accountNewPasswordHint;
+
+  /// No description provided for @accountMinChars.
+  ///
+  /// In el, this message translates to:
+  /// **'Τουλάχιστον 6 χαρακτήρες'**
+  String get accountMinChars;
+
+  /// No description provided for @accountSave.
+  ///
+  /// In el, this message translates to:
+  /// **'Αποθήκευση'**
+  String get accountSave;
+
+  /// No description provided for @accountPasswordChanged.
+  ///
+  /// In el, this message translates to:
+  /// **'Ο κωδικός πρόσβασης άλλαξε επιτυχώς!'**
+  String get accountPasswordChanged;
+
+  /// No description provided for @accountWrongCurrentPassword.
+  ///
+  /// In el, this message translates to:
+  /// **'Λάθος τρέχων κωδικός.'**
+  String get accountWrongCurrentPassword;
+
+  /// No description provided for @accountPasswordChangeError.
+  ///
+  /// In el, this message translates to:
+  /// **'Σφάλμα αλλαγής κωδικού.'**
+  String get accountPasswordChangeError;
+
+  /// No description provided for @accountDeleteTitle.
+  ///
+  /// In el, this message translates to:
+  /// **'Οριστική Διαγραφή Λογαριασμού'**
+  String get accountDeleteTitle;
+
+  /// No description provided for @accountDeleteWarning.
+  ///
+  /// In el, this message translates to:
+  /// **'Η ενέργεια αυτή είναι μη αναστρέψιμη. Θα διαγραφούν μόνιμα ο λογαριασμός σας και όλα τα αποθηκευμένα φυτά από το cloud.'**
+  String get accountDeleteWarning;
+
+  /// No description provided for @accountConfirmPassword.
+  ///
+  /// In el, this message translates to:
+  /// **'Επιβεβαιώστε τον κωδικό σας'**
+  String get accountConfirmPassword;
+
+  /// No description provided for @accountEnterPassword.
+  ///
+  /// In el, this message translates to:
+  /// **'Εισάγετε τον κωδικό σας'**
+  String get accountEnterPassword;
+
+  /// No description provided for @accountDeletedSuccess.
+  ///
+  /// In el, this message translates to:
+  /// **'Ο λογαριασμός σας διαγράφηκε οριστικά.'**
+  String get accountDeletedSuccess;
+
+  /// No description provided for @accountWrongPassword.
+  ///
+  /// In el, this message translates to:
+  /// **'Λάθος κωδικός πρόσβασης.'**
+  String get accountWrongPassword;
+
+  /// No description provided for @accountDeleteFailed.
+  ///
+  /// In el, this message translates to:
+  /// **'Αποτυχία διαγραφής λογαριασμού.'**
+  String get accountDeleteFailed;
+
+  /// No description provided for @accountDeleteConfirmBtn.
+  ///
+  /// In el, this message translates to:
+  /// **'Οριστική Διαγραφή'**
+  String get accountDeleteConfirmBtn;
+
+  /// No description provided for @accountDefaultUser.
+  ///
+  /// In el, this message translates to:
+  /// **'Χρήστης Plant Tracker'**
+  String get accountDefaultUser;
+
+  /// No description provided for @accountPersonalInfo.
+  ///
+  /// In el, this message translates to:
+  /// **'Προσωπικά Στοιχεία'**
+  String get accountPersonalInfo;
+
+  /// No description provided for @accountDisplayName.
+  ///
+  /// In el, this message translates to:
+  /// **'Όνομα Εμφάνισης'**
+  String get accountDisplayName;
+
+  /// No description provided for @accountEmailLabel.
+  ///
+  /// In el, this message translates to:
+  /// **'Email Λογαριασμού'**
+  String get accountEmailLabel;
+
+  /// No description provided for @accountSaveChanges.
+  ///
+  /// In el, this message translates to:
+  /// **'Αποθήκευση Αλλαγών'**
+  String get accountSaveChanges;
+
+  /// No description provided for @accountLogout.
+  ///
+  /// In el, this message translates to:
+  /// **'Αποσύνδεση'**
+  String get accountLogout;
+
+  /// No description provided for @accountLogoutSubtitle.
+  ///
+  /// In el, this message translates to:
+  /// **'Επιστροφή σε τοπική λειτουργία επισκέπτη'**
+  String get accountLogoutSubtitle;
+
+  /// No description provided for @accountDeleteBtn.
+  ///
+  /// In el, this message translates to:
+  /// **'Διαγραφή Λογαριασμού'**
+  String get accountDeleteBtn;
 }
 
 class _AppLocalizationsDelegate

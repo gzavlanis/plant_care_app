@@ -155,4 +155,109 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get calendarToday => 'Σήμερα';
+
+  @override
+  String get accountTitle => 'Διαχείριση Λογαριασμού';
+
+  @override
+  String get accountPhotoUpdated => 'Η φωτογραφία προφίλ ενημερώθηκε!';
+
+  @override
+  String accountPhotoError(String error) {
+    return 'Σφάλμα ενημέρωσης φωτογραφίας: $error';
+  }
+
+  @override
+  String get accountChooseGallery => 'Επιλογή από τη Συλλογή';
+
+  @override
+  String get accountTakePhoto => 'Λήψη Φωτογραφίας';
+
+  @override
+  String get accountRemovePhoto => 'Αφαίρεση Φωτογραφίας';
+
+  @override
+  String get accountDetailsSaved => 'Τα στοιχεία αποθηκεύτηκαν!';
+
+  @override
+  String accountSaveError(String error) {
+    return 'Σφάλμα αποθήκευσης: $error';
+  }
+
+  @override
+  String get accountChangePasswordTitle => 'Αλλαγή Κωδικού Πρόσβασης';
+
+  @override
+  String get accountCurrentPassword => 'Τρέχων κωδικός';
+
+  @override
+  String get accountRequiredField => 'Υποχρεωτικό πεδίο';
+
+  @override
+  String get accountNewPasswordHint => 'Νέος κωδικός (τουλ. 6 χαρακτήρες)';
+
+  @override
+  String get accountMinChars => 'Τουλάχιστον 6 χαρακτήρες';
+
+  @override
+  String get accountSave => 'Αποθήκευση';
+
+  @override
+  String get accountPasswordChanged => 'Ο κωδικός πρόσβασης άλλαξε επιτυχώς!';
+
+  @override
+  String get accountWrongCurrentPassword => 'Λάθος τρέχων κωδικός.';
+
+  @override
+  String get accountPasswordChangeError => 'Σφάλμα αλλαγής κωδικού.';
+
+  @override
+  String get accountDeleteTitle => 'Οριστική Διαγραφή Λογαριασμού';
+
+  @override
+  String get accountDeleteWarning =>
+      'Η ενέργεια αυτή είναι μη αναστρέψιμη. Θα διαγραφούν μόνιμα ο λογαριασμός σας και όλα τα αποθηκευμένα φυτά από το cloud.';
+
+  @override
+  String get accountConfirmPassword => 'Επιβεβαιώστε τον κωδικό σας';
+
+  @override
+  String get accountEnterPassword => 'Εισάγετε τον κωδικό σας';
+
+  @override
+  String get accountDeletedSuccess => 'Ο λογαριασμός σας διαγράφηκε οριστικά.';
+
+  @override
+  String get accountWrongPassword => 'Λάθος κωδικός πρόσβασης.';
+
+  @override
+  String get accountDeleteFailed => 'Αποτυχία διαγραφής λογαριασμού.';
+
+  @override
+  String get accountDeleteConfirmBtn => 'Οριστική Διαγραφή';
+
+  @override
+  String get accountDefaultUser => 'Χρήστης Plant Tracker';
+
+  @override
+  String get accountPersonalInfo => 'Προσωπικά Στοιχεία';
+
+  @override
+  String get accountDisplayName => 'Όνομα Εμφάνισης';
+
+  @override
+  String get accountEmailLabel => 'Email Λογαριασμού';
+
+  @override
+  String get accountSaveChanges => 'Αποθήκευση Αλλαγών';
+
+  @override
+  String get accountLogout => 'Αποσύνδεση';
+
+  @override
+  String get accountLogoutSubtitle =>
+      'Επιστροφή σε τοπική λειτουργία επισκέπτη';
+
+  @override
+  String get accountDeleteBtn => 'Διαγραφή Λογαριασμού';
 }

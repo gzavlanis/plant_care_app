@@ -10,6 +10,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../controllers/auth_controller.dart';
+import '../l10n/generated/app_localizations.dart';
 
 class AccountScreen extends ConsumerStatefulWidget {
   const AccountScreen({super.key});
@@ -31,6 +32,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
 
   Future<void> _pickProfilePhoto(ImageSource source) async {
     if (kIsWeb) return;
+    final l10n = AppLocalizations.of(context)!;
     final picker = ImagePicker();
     final picked = await picker.pickImage(
       source: source,
@@ -55,14 +57,13 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
 
       await ref.read(authServiceProvider).updateProfile(photoUrl: destPath);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Η φωτογραφία προφίλ ενημερώθηκε!')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.accountPhotoUpdated)));
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Σφάλμα ενημέρωσης φωτογραφίας: $e'),
+          content: Text(l10n.accountPhotoError(e.toString())),
           backgroundColor: Colors.red.shade700,
         ),
       );
@@ -72,6 +73,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   }
 
   void _showPhotoOptions(bool hasPhoto) {
+    final l10n = AppLocalizations.of(context)!;
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -84,7 +86,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             const SizedBox(height: 8),
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Επιλογή από τη Συλλογή'),
+              title: Text(l10n.accountChooseGallery),
               onTap: () {
                 Navigator.of(ctx).pop();
                 _pickProfilePhoto(ImageSource.gallery);
@@ -93,7 +95,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             if (!kIsWeb && (Platform.isAndroid || Platform.isIOS))
               ListTile(
                 leading: const Icon(Icons.camera_alt_outlined),
-                title: const Text('Λήψη Φωτογραφίας'),
+                title: Text(l10n.accountTakePhoto),
                 onTap: () {
                   Navigator.of(ctx).pop();
                   _pickProfilePhoto(ImageSource.camera);
@@ -103,7 +105,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               ListTile(
                 leading: Icon(Icons.delete_outline, color: Colors.red.shade700),
                 title: Text(
-                  'Αφαίρεση Φωτογραφίας',
+                  l10n.accountRemovePhoto,
                   style: TextStyle(color: Colors.red.shade700),
                 ),
                 onTap: () async {
@@ -123,20 +125,20 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   }
 
   Future<void> _saveName() async {
+    final l10n = AppLocalizations.of(context)!;
     setState(() => _isSaving = true);
     try {
       await ref
           .read(authServiceProvider)
           .updateProfile(displayName: _nameController.text);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Τα στοιχεία αποθηκεύτηκαν!')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.accountDetailsSaved)));
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Σφάλμα αποθήκευσης: $e'),
+          content: Text(l10n.accountSaveError(e.toString())),
           backgroundColor: Colors.red.shade700,
         ),
       );
@@ -146,6 +148,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   }
 
   Future<void> _showChangePasswordDialog() async {
+    final l10n = AppLocalizations.of(context)!;
     final currentCtrl = TextEditingController();
     final newCtrl = TextEditingController();
     final formKey = GlobalKey<FormState>();
@@ -153,7 +156,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Αλλαγή Κωδικού Πρόσβασης'),
+        title: Text(l10n.accountChangePasswordTitle),
         content: Form(
           key: formKey,
           child: Column(
@@ -162,24 +165,23 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               TextFormField(
                 controller: currentCtrl,
                 obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: 'Τρέχων κωδικός',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: l10n.accountCurrentPassword,
+                  border: const OutlineInputBorder(),
                 ),
                 validator: (v) =>
-                    (v == null || v.isEmpty) ? 'Υποχρεωτικό πεδίο' : null,
+                    (v == null || v.isEmpty) ? l10n.accountRequiredField : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: newCtrl,
                 obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: 'Νέος κωδικός (τουλ. 6 χαρακτήρες)',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: l10n.accountNewPasswordHint,
+                  border: const OutlineInputBorder(),
                 ),
-                validator: (v) => (v == null || v.length < 6)
-                    ? 'Τουλάχιστον 6 χαρακτήρες'
-                    : null,
+                validator: (v) =>
+                    (v == null || v.length < 6) ? l10n.accountMinChars : null,
               ),
             ],
           ),
@@ -187,7 +189,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Ακύρωση'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () async {
@@ -203,9 +205,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                 Navigator.of(ctx).pop();
                 if (!mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Ο κωδικός πρόσβασης άλλαξε επιτυχώς!'),
-                  ),
+                  SnackBar(content: Text(l10n.accountPasswordChanged)),
                 );
               } on FirebaseAuthException catch (e) {
                 if (!mounted) return;
@@ -214,15 +214,15 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     content: Text(
                       e.code == 'wrong-password' ||
                               e.code == 'invalid-credential'
-                          ? 'Λάθος τρέχων κωδικός.'
-                          : (e.message ?? 'Σφάλμα αλλαγής κωδικού.'),
+                          ? l10n.accountWrongCurrentPassword
+                          : (e.message ?? l10n.accountPasswordChangeError),
                     ),
                     backgroundColor: Colors.red.shade700,
                   ),
                 );
               }
             },
-            child: const Text('Αποθήκευση'),
+            child: Text(l10n.accountSave),
           ),
         ],
       ),
@@ -230,6 +230,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   }
 
   Future<void> _showDeleteAccountDialog() async {
+    final l10n = AppLocalizations.of(context)!;
     final passwordCtrl = TextEditingController();
     final formKey = GlobalKey<FormState>();
     bool isDeleting = false;
@@ -243,7 +244,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             children: [
               Icon(Icons.warning_amber_rounded, color: Colors.red.shade700),
               const SizedBox(width: 8),
-              const Expanded(child: Text('Οριστική Διαγραφή Λογαριασμού')),
+              Expanded(child: Text(l10n.accountDeleteTitle)),
             ],
           ),
           content: Form(
@@ -252,21 +253,21 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Η ενέργεια αυτή είναι μη αναστρέψιμη. Θα διαγραφούν μόνιμα ο λογαριασμός σας και όλα τα αποθηκευμένα φυτά από το cloud.',
-                  style: TextStyle(fontSize: 13),
+                Text(
+                  l10n.accountDeleteWarning,
+                  style: const TextStyle(fontSize: 13),
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: passwordCtrl,
                   obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Επιβεβαιώστε τον κωδικό σας',
-                    prefixIcon: Icon(Icons.lock_outline),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: l10n.accountConfirmPassword,
+                    prefixIcon: const Icon(Icons.lock_outline),
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (v) => (v == null || v.isEmpty)
-                      ? 'Εισάγετε τον κωδικό σας'
+                      ? l10n.accountEnterPassword
                       : null,
                 ),
               ],
@@ -275,7 +276,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
           actions: [
             TextButton(
               onPressed: isDeleting ? null : () => Navigator.of(ctx).pop(),
-              child: const Text('Ακύρωση'),
+              child: Text(l10n.cancel),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -295,11 +296,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                         if (!mounted) return;
                         Navigator.of(context).pop(); // Επιστροφή στην αρχική
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Ο λογαριασμός σας διαγράφηκε οριστικά.',
-                            ),
-                          ),
+                          SnackBar(content: Text(l10n.accountDeletedSuccess)),
                         );
                       } on FirebaseAuthException catch (e) {
                         setDialogState(() => isDeleting = false);
@@ -309,9 +306,8 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                             content: Text(
                               e.code == 'wrong-password' ||
                                       e.code == 'invalid-credential'
-                                  ? 'Λάθος κωδικός πρόσβασης.'
-                                  : (e.message ??
-                                        'Αποτυχία διαγραφής λογαριασμού.'),
+                                  ? l10n.accountWrongPassword
+                                  : (e.message ?? l10n.accountDeleteFailed),
                             ),
                             backgroundColor: Colors.red.shade700,
                           ),
@@ -327,7 +323,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                         color: Colors.white,
                       ),
                     )
-                  : const Text('Οριστική Διαγραφή'),
+                  : Text(l10n.accountDeleteConfirmBtn),
             ),
           ],
         ),
@@ -339,6 +335,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   Widget build(BuildContext context) {
     final user = ref.watch(authStateProvider).value;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
 
     if (user != null && !_initialized) {
       _nameController.text = user.displayName ?? '';
@@ -355,9 +352,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Διαχείριση Λογαριασμού',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        title: Text(
+          l10n.accountTitle,
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
       body: Align(
@@ -434,7 +431,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                           (user?.displayName != null &&
                                   user!.displayName!.trim().isNotEmpty)
                               ? user.displayName!
-                              : 'Χρήστης Plant Tracker',
+                              : l10n.accountDefaultUser,
                           style: const TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
@@ -484,9 +481,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Text(
-                          'Προσωπικά Στοιχεία',
-                          style: TextStyle(
+                        Text(
+                          l10n.accountPersonalInfo,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                           ),
@@ -494,10 +491,10 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                         const SizedBox(height: 16),
                         TextFormField(
                           controller: _nameController,
-                          decoration: const InputDecoration(
-                            labelText: 'Όνομα Εμφάνισης',
-                            prefixIcon: Icon(Icons.badge_outlined),
-                            border: OutlineInputBorder(),
+                          decoration: InputDecoration(
+                            labelText: l10n.accountDisplayName,
+                            prefixIcon: const Icon(Icons.badge_outlined),
+                            border: const OutlineInputBorder(),
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -505,17 +502,17 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                           initialValue: user?.email ?? '',
                           readOnly: true,
                           enabled: false,
-                          decoration: const InputDecoration(
-                            labelText: 'Email Λογαριασμού',
-                            prefixIcon: Icon(Icons.email_outlined),
-                            border: OutlineInputBorder(),
+                          decoration: InputDecoration(
+                            labelText: l10n.accountEmailLabel,
+                            prefixIcon: const Icon(Icons.email_outlined),
+                            border: const OutlineInputBorder(),
                           ),
                         ),
                         const SizedBox(height: 16),
                         FilledButton.icon(
                           onPressed: _isSaving ? null : _saveName,
                           icon: const Icon(Icons.save_outlined),
-                          label: const Text('Αποθήκευση Αλλαγών'),
+                          label: Text(l10n.accountSaveChanges),
                         ),
                       ],
                     ),
@@ -539,17 +536,15 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     children: [
                       ListTile(
                         leading: const Icon(Icons.password_outlined),
-                        title: const Text('Αλλαγή Κωδικού Πρόσβασης'),
+                        title: Text(l10n.accountChangePasswordTitle),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: _showChangePasswordDialog,
                       ),
                       const Divider(height: 1),
                       ListTile(
                         leading: const Icon(Icons.logout),
-                        title: const Text('Αποσύνδεση'),
-                        subtitle: const Text(
-                          'Επιστροφή σε τοπική λειτουργία επισκέπτη',
-                        ),
+                        title: Text(l10n.accountLogout),
+                        subtitle: Text(l10n.accountLogoutSubtitle),
                         onTap: () async {
                           await ref.read(authServiceProvider).signOut();
                           if (!context.mounted) return;
@@ -574,9 +569,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     ),
                   ),
                   icon: const Icon(Icons.delete_forever_outlined),
-                  label: const Text(
-                    'Διαγραφή Λογαριασμού',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                  label: Text(
+                    l10n.accountDeleteBtn,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
               ],

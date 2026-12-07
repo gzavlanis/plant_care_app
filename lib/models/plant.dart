@@ -5,6 +5,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/app_localizations.dart';
+import '../services/smart_watering_engine.dart';
+import '../services/weather_service.dart';
 
 // Enum για τους διαθέσιους χώρους με όνομα και εικονίδιο
 enum PlantLocation {
@@ -19,6 +21,20 @@ enum PlantLocation {
   final IconData icon;
 
   const PlantLocation(this.label, this.icon);
+
+  String get smartLocationType {
+    switch (this) {
+      case PlantLocation.balconySouth:
+      case PlantLocation.garden:
+        return 'outdoor_sun';
+      case PlantLocation.balconyNorth:
+        return 'outdoor_shade';
+      case PlantLocation.livingRoom:
+      case PlantLocation.office:
+      case PlantLocation.bedroom:
+        return 'indoor_low_light';
+    }
+  }
 
   // Δυναμική μετάφραση βάσει του ενεργού Locale
   String localizedLabel(BuildContext context) {
@@ -52,6 +68,20 @@ class Plant {
   final List<DateTime> wateringHistory;
   final PlantLocation location;
 
+  // Smart Watering & Fertilizer Engine Fields
+  final bool isSmartMode;
+  final String plantType; // standard_houseplant, foliage_tropical, succulent_cactus, flowering_bulb, woody_bonsai
+  final String plantingEnvironment; // 'pot' ή 'in_ground'
+  final String
+  potType; // plastic, terracotta, glazed_ceramic, fabric, none_ground
+  final String soilType; // balanced_potting, inorganic_succulent, bark_orchid, peat_heavy, sandy_coastal, clay_heavy, rocky_chalky
+  final double potVolumeLiters;
+  final double rootDepthMeters;
+  final bool hasMulch;
+  final bool isDormant;
+  final int wateringsSinceLastFeed;
+  final DateTime? lastFertilized;
+
   const Plant({
     required this.id,
     required this.name,
@@ -61,6 +91,17 @@ class Plant {
     this.imageUrl,
     this.wateringHistory = const [],
     this.location = PlantLocation.balconySouth,
+    this.isSmartMode = false,
+    this.plantType = 'standard_houseplant',
+    this.plantingEnvironment = 'pot',
+    this.potType = 'plastic',
+    this.soilType = 'balanced_potting',
+    this.potVolumeLiters = 4.0,
+    this.rootDepthMeters = 0.40,
+    this.hasMulch = false,
+    this.isDormant = false,
+    this.wateringsSinceLastFeed = 0,
+    this.lastFertilized,
   });
 
   Plant copyWith({
@@ -72,6 +113,17 @@ class Plant {
     String? imageUrl,
     List<DateTime>? wateringHistory,
     PlantLocation? location,
+    bool? isSmartMode,
+    String? plantType,
+    String? plantingEnvironment,
+    String? potType,
+    String? soilType,
+    double? potVolumeLiters,
+    double? rootDepthMeters,
+    bool? hasMulch,
+    bool? isDormant,
+    int? wateringsSinceLastFeed,
+    DateTime? lastFertilized,
   }) {
     return Plant(
       id: id ?? this.id,
@@ -82,26 +134,79 @@ class Plant {
       imageUrl: imageUrl ?? this.imageUrl,
       wateringHistory: wateringHistory ?? this.wateringHistory,
       location: location ?? this.location,
+      isSmartMode: isSmartMode ?? this.isSmartMode,
+      plantType: plantType ?? this.plantType,
+      plantingEnvironment: plantingEnvironment ?? this.plantingEnvironment,
+      potType: potType ?? this.potType,
+      soilType: soilType ?? this.soilType,
+      potVolumeLiters: potVolumeLiters ?? this.potVolumeLiters,
+      rootDepthMeters: rootDepthMeters ?? this.rootDepthMeters,
+      hasMulch: hasMulch ?? this.hasMulch,
+      isDormant: isDormant ?? this.isDormant,
+      wateringsSinceLastFeed:
+          wateringsSinceLastFeed ?? this.wateringsSinceLastFeed,
+      lastFertilized: lastFertilized ?? this.lastFertilized,
+    );
+  }
+
+  /// Υπολογίζει το διάστημα με το Smart Engine ανεξάρτητα από το αν είναι ενεργό
+  int get smartCalculatedInterval {
+    final liveWeather = WeatherService.latestSnapshot;
+    return SmartWateringEngine.calculateNextIntervalDays(
+      baseInterval: wateringIntervalDays.toDouble(),
+      plantType: plantType,
+      plantingEnvironment: plantingEnvironment,
+      potType: plantingEnvironment == 'in_ground' ? 'none_ground' : potType,
+      soilType: soilType,
+      locationType: location.smartLocationType,
+      meanEt0: liveWeather?.meanEt0 ?? MediterraneanClimateHelper.currentEt0(),
+      potVolumeLiters: potVolumeLiters,
+      rootDepthMeters: rootDepthMeters,
+      dayLengthHours:
+          liveWeather?.todayDaylightHours ??
+          MediterraneanClimateHelper.currentDayLength(),
+      hasMulch: hasMulch,
+      isDormant: isDormant,
+    );
+  }
+
+  /// Ενεργό διάστημα ποτίσματος (Χειροκίνητο ή Smart Engine)
+  int get effectiveWateringInterval =>
+      isSmartMode ? smartCalculatedInterval : wateringIntervalDays;
+
+  /// Αξιολόγηση λίπανσης βάσει SmartFertilizerEngine
+  FertilizerDecision evaluateFertilizer({required bool isGreek}) {
+    final liveWeather = WeatherService.latestSnapshot;
+    return SmartFertilizerEngine.evaluate(
+      plantType: plantType,
+      soilType: soilType,
+      wateringsSinceLastFeed: wateringsSinceLastFeed,
+      currentTempCelsius:
+          liveWeather?.todayMaxTemp ??
+          MediterraneanClimateHelper.currentMaxTemp(),
+      plantingEnvironment: plantingEnvironment,
+      isDormant: isDormant,
+      isGreek: isGreek,
     );
   }
 
   bool get needsWater {
     final nextWateringDate = lastWatered.add(
-      Duration(days: wateringIntervalDays),
+      Duration(days: effectiveWateringInterval),
     );
     return DateTime.now().isAfter(nextWateringDate);
   }
 
   int get daysUntilWatering {
     final nextWateringDate = lastWatered.add(
-      Duration(days: wateringIntervalDays),
+      Duration(days: effectiveWateringInterval),
     );
     final difference = nextWateringDate.difference(DateTime.now()).inDays;
     return difference < 0 ? 0 : difference;
   }
 
   double get hydrationLevel {
-    final totalDuration = Duration(days: wateringIntervalDays).inSeconds;
+    final totalDuration = Duration(days: effectiveWateringInterval).inSeconds;
     if (totalDuration == 0) return 0.0;
 
     final elapsed = DateTime.now().difference(lastWatered).inSeconds;
@@ -138,6 +243,17 @@ class Plant {
           .map((d) => d.toIso8601String())
           .toList(),
       'location': location.name,
+      'isSmartMode': isSmartMode,
+      'plantType': plantType,
+      'plantingEnvironment': plantingEnvironment,
+      'potType': potType,
+      'soilType': soilType,
+      'potVolumeLiters': potVolumeLiters,
+      'rootDepthMeters': rootDepthMeters,
+      'hasMulch': hasMulch,
+      'isDormant': isDormant,
+      'wateringsSinceLastFeed': wateringsSinceLastFeed,
+      'lastFertilized': lastFertilized?.toIso8601String(),
     };
   }
 
@@ -167,6 +283,20 @@ class Plant {
           ? (map['wateringHistory'] as List<dynamic>).map(_parseDate).toList()
           : [],
       location: parsedLocation,
+      isSmartMode: (map['isSmartMode'] as bool?) ?? false,
+      plantType: (map['plantType'] as String?) ?? 'standard_houseplant',
+      plantingEnvironment: (map['plantingEnvironment'] as String?) ?? 'pot',
+      potType: (map['potType'] as String?) ?? 'plastic',
+      soilType: (map['soilType'] as String?) ?? 'balanced_potting',
+      potVolumeLiters: (map['potVolumeLiters'] as num?)?.toDouble() ?? 4.0,
+      rootDepthMeters: (map['rootDepthMeters'] as num?)?.toDouble() ?? 0.40,
+      hasMulch: (map['hasMulch'] as bool?) ?? false,
+      isDormant: (map['isDormant'] as bool?) ?? false,
+      wateringsSinceLastFeed:
+          (map['wateringsSinceLastFeed'] as num?)?.toInt() ?? 0,
+      lastFertilized: map['lastFertilized'] != null
+          ? _parseDate(map['lastFertilized'])
+          : null,
     );
   }
 

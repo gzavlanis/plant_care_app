@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../models/plant.dart';
 import '../services/botanical_lookup_service.dart';
+import '../services/smart_watering_engine.dart';
 import '../utils/image_helper.dart';
 
 class AddPlantSheet extends StatefulWidget {
@@ -29,9 +30,20 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
   late final TextEditingController _intervalController;
 
   late PlantLocation _selectedLocation;
-  String? _currentImageSource; // Μπορεί να είναι Base64 Data URI ή local path
+  String? _currentImageSource;
   bool _isProcessingImage = false;
   final ImagePicker _picker = ImagePicker();
+
+  // Smart Engine State
+  late bool _isSmartMode;
+  late String _plantType;
+  late String _plantingEnvironment;
+  late String _potType;
+  late String _soilType;
+  late double _potVolumeLiters;
+  late double _rootDepthMeters;
+  late bool _hasMulch;
+  late bool _isDormant;
 
   List<String> _speciesSuggestions = [];
   bool _isSearchingSpecies = false;
@@ -52,8 +64,41 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
     _selectedLocation = p?.location ?? PlantLocation.balconySouth;
     _currentImageSource = p?.imageUrl;
 
+    _isSmartMode = p?.isSmartMode ?? false;
+    _plantType = p?.plantType ?? 'standard_houseplant';
+    _plantingEnvironment = p?.plantingEnvironment ?? 'pot';
+    _potType = (p?.potType == 'none_ground' || p?.potType == null)
+        ? 'plastic'
+        : p!.potType;
+    _soilType = p?.soilType ?? 'balanced_potting';
+    _potVolumeLiters = p?.potVolumeLiters ?? 4.0;
+    _rootDepthMeters = p?.rootDepthMeters ?? 0.40;
+    _hasMulch = p?.hasMulch ?? false;
+    _isDormant = p?.isDormant ?? false;
+
     _nameController.addListener(_onNameChanged);
     _speciesController.addListener(_onSpeciesChanged);
+    _intervalController.addListener(() {
+      if (mounted && _isSmartMode) setState(() {});
+    });
+  }
+
+  int get _liveSmartPreviewDays {
+    final base = int.tryParse(_intervalController.text.trim()) ?? 7;
+    return SmartWateringEngine.calculateNextIntervalDays(
+      baseInterval: base > 0 ? base.toDouble() : 7.0,
+      plantType: _plantType,
+      plantingEnvironment: _plantingEnvironment,
+      potType: _plantingEnvironment == 'in_ground' ? 'none_ground' : _potType,
+      soilType: _soilType,
+      locationType: _selectedLocation.smartLocationType,
+      meanEt0: MediterraneanClimateHelper.currentEt0(),
+      potVolumeLiters: _potVolumeLiters,
+      rootDepthMeters: _rootDepthMeters,
+      dayLengthHours: MediterraneanClimateHelper.currentDayLength(),
+      hasMulch: _hasMulch,
+      isDormant: _isDormant,
+    );
   }
 
   void _onNameChanged() {
@@ -158,7 +203,6 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
           _currentImageSource = dataUri;
         });
       } else {
-        // Fallback σε τοπικό αρχείο αν για κάποιο λόγο ξεπερνά τα 750KB
         setState(() {
           _currentImageSource = pickedFile.path;
         });
@@ -237,6 +281,17 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
       imageUrl: _currentImageSource,
       wateringHistory: widget.initialPlant?.wateringHistory ?? const [],
       location: _selectedLocation,
+      isSmartMode: _isSmartMode,
+      plantType: _plantType,
+      plantingEnvironment: _plantingEnvironment,
+      potType: _plantingEnvironment == 'in_ground' ? 'none_ground' : _potType,
+      soilType: _soilType,
+      potVolumeLiters: _potVolumeLiters,
+      rootDepthMeters: _rootDepthMeters,
+      hasMulch: _hasMulch,
+      isDormant: _isDormant,
+      wateringsSinceLastFeed: widget.initialPlant?.wateringsSinceLastFeed ?? 0,
+      lastFertilized: widget.initialPlant?.lastFertilized,
     );
 
     widget.onSave(plantToSave);
@@ -247,6 +302,8 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final l10n = AppLocalizations.of(context)!;
+    final isGreek = Localizations.localeOf(context).languageCode == 'el';
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final imageProvider = ImageHelper.getImageProvider(_currentImageSource);
 
     final visibleSuggestions = _speciesSuggestions
@@ -328,14 +385,18 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
               const SizedBox(height: 16),
               TextFormField(
                 controller: _nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Κοινό Όνομα (π.χ. Πόθος)',
-                  prefixIcon: Icon(Icons.badge_outlined),
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: isGreek
+                      ? 'Κοινό Όνομα (π.χ. Πόθος)'
+                      : 'Common Name (e.g. Pothos)',
+                  prefixIcon: const Icon(Icons.badge_outlined),
+                  border: const OutlineInputBorder(),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Παρακαλώ συμπληρώστε όνομα.';
+                    return isGreek
+                        ? 'Παρακαλώ συμπληρώστε όνομα.'
+                        : 'Please enter a name.';
                   }
                   return null;
                 },
@@ -344,7 +405,9 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
               TextFormField(
                 controller: _speciesController,
                 decoration: InputDecoration(
-                  labelText: 'Είδος / Βοτανικό όνομα',
+                  labelText: isGreek
+                      ? 'Είδος / Βοτανικό όνομα'
+                      : 'Species / Botanical name',
                   prefixIcon: const Icon(Icons.local_florist_outlined),
                   suffixIcon: _isSearchingSpecies
                       ? const Padding(
@@ -395,26 +458,37 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
               TextFormField(
                 controller: _intervalController,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Συχνότητα ποτίσματος (ημέρες)',
-                  prefixIcon: Icon(Icons.water_drop_outlined),
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: _isSmartMode
+                      ? (isGreek
+                            ? 'Βασική συχνότητα αναφοράς (ημέρες)'
+                            : 'Base reference interval (days)')
+                      : (isGreek
+                            ? 'Συχνότητα ποτίσματος (ημέρες)'
+                            : 'Watering frequency (days)'),
+                  prefixIcon: const Icon(Icons.water_drop_outlined),
+                  border: const OutlineInputBorder(),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Συμπληρώστε ημέρες.';
+                    return isGreek ? 'Συμπληρώστε ημέρες.' : 'Enter days.';
                   }
                   final number = int.tryParse(value);
                   if (number == null || number <= 0) {
-                    return 'Δώστε έγκυρο αριθμό (> 0).';
+                    return isGreek
+                        ? 'Δώστε έγκυρο αριθμό (> 0).'
+                        : 'Enter a valid number (> 0).';
                   }
                   return null;
                 },
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Τοποθεσία Φυτού',
-                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+              Text(
+                isGreek ? 'Τοποθεσία Φυτού' : 'Plant Location',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -448,6 +522,418 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
                   );
                 }).toList(),
               ),
+              const SizedBox(height: 18),
+
+              // --- Smart Care Engine Section ---
+              Container(
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? const Color(0xFF1E2421)
+                      : Colors.green.shade50.withValues(alpha: 0.6),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: _isSmartMode
+                        ? Theme.of(context).colorScheme.primary
+                        : (isDark
+                              ? Colors.grey.shade800
+                              : Colors.grey.shade300),
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    SwitchListTile(
+                      value: _isSmartMode,
+                      onChanged: (val) => setState(() => _isSmartMode = val),
+                      secondary: Icon(
+                        Icons.auto_awesome,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      title: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              isGreek
+                                  ? 'Έξυπνη Φροντίδα (Smart Engine)'
+                                  : 'Smart Care Engine',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14.5,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
+                            icon: const Icon(Icons.help_outline, size: 19),
+                            tooltip: isGreek
+                                ? 'Πώς λειτουργεί;'
+                                : 'How does it work?',
+                            onPressed: () =>
+                                SmartWateringEngine.showInfoSheet(context),
+                          ),
+                        ],
+                      ),
+                      subtitle: Text(
+                        isGreek
+                            ? 'Προσαρμόζει δυναμικά τις ημέρες ποτίσματος ανά εποχή, γλάστρα & υπόστρωμα και υπολογίζει πότε χρειάζεται λίπανση.'
+                            : 'Dynamically adjusts watering days by season, pot & soil, and tracks fertilizer needs.',
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ),
+                    if (_isSmartMode) ...[
+                      const Divider(height: 1),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // Live Preview Badge
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .primaryContainer,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.insights,
+                                    size: 18,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primary,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      isGreek
+                                          ? 'Υπολογισμένο διάστημα για αυτόν τον μήνα: $_liveSmartPreviewDays ημέρες'
+                                          : 'Calculated interval for this month: $_liveSmartPreviewDays days',
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.bold,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onPrimaryContainer,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+
+                            // 1. Τύπος Φυτού
+                            DropdownButtonFormField<String>(
+                              value: _plantType,
+                              decoration: InputDecoration(
+                                labelText: isGreek
+                                    ? 'Κατηγορία Φυτού'
+                                    : 'Plant Category',
+                                border: const OutlineInputBorder(),
+                                isDense: true,
+                              ),
+                              items: [
+                                DropdownMenuItem(
+                                  value: 'standard_houseplant',
+                                  child: Text(
+                                    isGreek
+                                        ? 'Καλλωπιστικό / Μεσογειακό'
+                                        : 'Standard / Mediterranean',
+                                  ),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'foliage_tropical',
+                                  child: Text(
+                                    isGreek
+                                        ? 'Τροπικό / Φυλλώδες'
+                                        : 'Tropical / Foliage',
+                                  ),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'succulent_cactus',
+                                  child: Text(
+                                    isGreek
+                                        ? 'Παχύφυτο / Κάκτος'
+                                        : 'Succulent / Cactus',
+                                  ),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'flowering_bulb',
+                                  child: Text(
+                                    isGreek
+                                        ? 'Βολβώδες / Ανθοφόρο'
+                                        : 'Flowering Bulb',
+                                  ),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'woody_bonsai',
+                                  child: Text(
+                                    isGreek
+                                        ? 'Ξυλώδες / Κωνοφόρο / Bonsai'
+                                        : 'Woody / Conifer / Bonsai',
+                                  ),
+                                ),
+                              ],
+                              onChanged: (v) {
+                                if (v != null) setState(() => _plantType = v);
+                              },
+                            ),
+                            const SizedBox(height: 10),
+
+                            // 2. Περιβάλλον Φύτευσης (Γλάστρα vs Έδαφος)
+                            SegmentedButton<String>(
+                              segments: [
+                                ButtonSegment(
+                                  value: 'pot',
+                                  icon: const Icon(
+                                    Icons.local_florist_outlined,
+                                    size: 16,
+                                  ),
+                                  label: Text(
+                                    isGreek ? 'Σε Γλάστρα' : 'In Pot',
+                                  ),
+                                ),
+                                ButtonSegment(
+                                  value: 'in_ground',
+                                  icon: const Icon(Icons.grass, size: 16),
+                                  label: Text(
+                                    isGreek ? 'Σε Έδαφος' : 'In Ground',
+                                  ),
+                                ),
+                              ],
+                              selected: {_plantingEnvironment},
+                              onSelectionChanged: (set) {
+                                setState(() {
+                                  _plantingEnvironment = set.first;
+                                });
+                              },
+                            ),
+                            const SizedBox(height: 10),
+
+                            // 3. Υλικό Γλάστρας (μόνο αν είναι σε γλάστρα)
+                            if (_plantingEnvironment == 'pot') ...[
+                              DropdownButtonFormField<String>(
+                                value: _potType,
+                                decoration: InputDecoration(
+                                  labelText: isGreek
+                                      ? 'Υλικό Γλάστρας'
+                                      : 'Pot Material',
+                                  border: const OutlineInputBorder(),
+                                  isDense: true,
+                                ),
+                                items: [
+                                  DropdownMenuItem(
+                                    value: 'plastic',
+                                    child: Text(
+                                      isGreek ? 'Πλαστική' : 'Plastic',
+                                    ),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 'terracotta',
+                                    child: Text(
+                                      isGreek
+                                          ? 'Πήλινη (Terracotta)'
+                                          : 'Terracotta (Clay)',
+                                    ),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 'glazed_ceramic',
+                                    child: Text(
+                                      isGreek
+                                          ? 'Εφυαλωμένη Κεραμική'
+                                          : 'Glazed Ceramic',
+                                    ),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 'fabric',
+                                    child: Text(
+                                      isGreek
+                                          ? 'Υφασμάτινη (Fabric)'
+                                          : 'Fabric Pot',
+                                    ),
+                                  ),
+                                ],
+                                onChanged: (v) {
+                                  if (v != null) setState(() => _potType = v);
+                                },
+                              ),
+                              const SizedBox(height: 10),
+                            ],
+
+                            // 4. Τύπος Υποστρώματος / Εδάφους
+                            DropdownButtonFormField<String>(
+                              value: _soilType,
+                              decoration: InputDecoration(
+                                labelText: isGreek
+                                    ? 'Υπόστρωμα / Χώμα'
+                                    : 'Soil / Substrate',
+                                border: const OutlineInputBorder(),
+                                isDense: true,
+                              ),
+                              items: [
+                                DropdownMenuItem(
+                                  value: 'balanced_potting',
+                                  child: Text(
+                                    isGreek
+                                        ? 'Γενικής χρήσης (Ισορροπημένο)'
+                                        : 'Balanced Potting Mix',
+                                  ),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'inorganic_succulent',
+                                  child: Text(
+                                    isGreek
+                                        ? 'Ανόργανο / Ελαφρόπετρα-Περλίτης'
+                                        : 'Gritty / Inorganic Succulent',
+                                  ),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'bark_orchid',
+                                  child: Text(
+                                    isGreek
+                                        ? 'Φλοιός πεύκου (Ορχιδέες)'
+                                        : 'Pine Bark (Orchids)',
+                                  ),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'peat_heavy',
+                                  child: Text(
+                                    isGreek
+                                        ? 'Πλούσιο σε τύρφη'
+                                        : 'Peat-Heavy (Moisture retaining)',
+                                  ),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'sandy_coastal',
+                                  child: Text(
+                                    isGreek
+                                        ? 'Αμμώδες / Παράκτιο'
+                                        : 'Sandy / Coastal',
+                                  ),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'clay_heavy',
+                                  child: Text(
+                                    isGreek ? 'Αργιλώδες / Βαρύ' : 'Heavy Clay',
+                                  ),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'rocky_chalky',
+                                  child: Text(
+                                    isGreek
+                                        ? 'Πετρώδες / Ασβεστολιθικό'
+                                        : 'Rocky / Chalky',
+                                  ),
+                                ),
+                              ],
+                              onChanged: (v) {
+                                if (v != null) setState(() => _soilType = v);
+                              },
+                            ),
+                            const SizedBox(height: 8),
+
+                            // 5. Όγκος γλάστρας ή Βάθος ρίζας
+                            if (_plantingEnvironment == 'pot')
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      isGreek
+                                          ? 'Όγκος γλάστρας: ${_potVolumeLiters.toStringAsFixed(1)} L'
+                                          : 'Pot volume: ${_potVolumeLiters.toStringAsFixed(1)} L',
+                                      style: const TextStyle(fontSize: 12.5),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    flex: 2,
+                                    child: Slider(
+                                      value: _potVolumeLiters.clamp(0.5, 30.0),
+                                      min: 0.5,
+                                      max: 30.0,
+                                      divisions: 59,
+                                      onChanged: (v) =>
+                                          setState(() => _potVolumeLiters = v),
+                                    ),
+                                  ),
+                                ],
+                              )
+                            else
+                              Column(
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          isGreek
+                                              ? 'Βάθος ρίζας: ${(_rootDepthMeters * 100).round()} cm'
+                                              : 'Root depth: ${(_rootDepthMeters * 100).round()} cm',
+                                          style: const TextStyle(
+                                            fontSize: 12.5,
+                                          ),
+                                        ),
+                                      ),
+                                      Expanded(
+                                        flex: 2,
+                                        child: Slider(
+                                          value: _rootDepthMeters.clamp(
+                                            0.1,
+                                            1.2,
+                                          ),
+                                          min: 0.1,
+                                          max: 1.2,
+                                          divisions: 22,
+                                          onChanged: (v) => setState(
+                                            () => _rootDepthMeters = v,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  CheckboxListTile(
+                                    dense: true,
+                                    contentPadding: EdgeInsets.zero,
+                                    value: _hasMulch,
+                                    onChanged: (v) =>
+                                        setState(() => _hasMulch = v ?? false),
+                                    title: Text(
+                                      isGreek
+                                          ? 'Εδαφοκάλυψη (Mulch / Φλοιός)'
+                                          : 'Surface Mulch applied',
+                                      style: const TextStyle(fontSize: 13),
+                                    ),
+                                  ),
+                                ],
+                              ),
+
+                            // 6. Κατάσταση Ληθάργου
+                            CheckboxListTile(
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              value: _isDormant,
+                              onChanged: (v) =>
+                                  setState(() => _isDormant = v ?? false),
+                              title: Text(
+                                isGreek
+                                    ? 'Το φυτό βρίσκεται σε λήθαργο'
+                                    : 'Plant is currently dormant',
+                                style: const TextStyle(fontSize: 13),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+
               const SizedBox(height: 24),
               FilledButton.icon(
                 onPressed: _isProcessingImage ? null : _submitData,

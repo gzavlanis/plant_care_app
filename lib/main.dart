@@ -3,23 +3,25 @@ import 'dart:io';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'controllers/auth_controller.dart';
 import 'controllers/plant_controller.dart';
 import 'firebase_options.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'models/plant.dart';
+import 'screens/account_screen.dart';
 import 'screens/auth_screen.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/plant_detail_screen.dart';
 import 'screens/stats_screen.dart';
-import 'screens/account_screen.dart';
 import 'services/notification_service.dart';
-import 'widgets/add_plant_sheet.dart';
+import 'services/weather_service.dart';
 import 'utils/image_helper.dart';
+import 'widgets/add_plant_sheet.dart';
+import 'widgets/weather_forecast_card.dart';
 
 // Provider για την επιλογή προβολής (false = Λίστα, true = Πλέγμα Καρτών)
 class PlantGridViewNotifier extends Notifier<bool> {
@@ -338,6 +340,7 @@ class PlantListScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(weatherProvider);
     final plants = ref.watch(filteredPlantsProvider);
     final activeFilter = ref.watch(plantFilterProvider);
     final activeSort = ref.watch(plantSortProvider);
@@ -530,203 +533,230 @@ class PlantListScreen extends ConsumerWidget {
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1080),
-          child: Column(
-            children: [
+          child: CustomScrollView(
+            slivers: [
               // 1. Search Bar
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                child: SearchBar(
-                  hintText: l10n.searchHint,
-                  leading: const Icon(Icons.search),
-                  elevation: const WidgetStatePropertyAll(0),
-                  backgroundColor: WidgetStatePropertyAll(
-                    Theme.of(context).colorScheme.surface,
-                  ),
-                  shape: WidgetStatePropertyAll(
-                    RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      side: BorderSide(
-                        color: isDark
-                            ? Colors.grey.shade800
-                            : Colors.grey.shade300,
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                  child: SearchBar(
+                    hintText: l10n.searchHint,
+                    leading: const Icon(Icons.search),
+                    elevation: const WidgetStatePropertyAll(0),
+                    backgroundColor: WidgetStatePropertyAll(
+                      Theme.of(context).colorScheme.surface,
+                    ),
+                    shape: WidgetStatePropertyAll(
+                      RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        side: BorderSide(
+                          color: isDark
+                              ? Colors.grey.shade800
+                              : Colors.grey.shade300,
+                        ),
                       ),
                     ),
+                    onChanged: (value) {
+                      ref.read(searchQueryProvider.notifier).setQuery(value);
+                    },
                   ),
-                  onChanged: (value) {
-                    ref.read(searchQueryProvider.notifier).setQuery(value);
-                  },
                 ),
               ),
 
               // 2. Filter Chips
-              Align(
-                alignment: Alignment.centerLeft,
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16.0,
-                    vertical: 6.0,
-                  ),
-                  child: Row(
-                    children: [
-                      FilterChip(
-                        label: Text(l10n.filterAll),
-                        selected: activeFilter == PlantFilter.all,
-                        onSelected: (_) {
-                          ref
-                              .read(plantFilterProvider.notifier)
-                              .setFilter(PlantFilter.all);
-                        },
-                      ),
-                      const SizedBox(width: 8),
-                      FilterChip(
-                        label: Text(l10n.filterThirsty),
-                        selected: activeFilter == PlantFilter.needsWater,
-                        selectedColor: isDark
-                            ? Colors.orange.shade900.withValues(alpha: 0.4)
-                            : Colors.orange.shade100,
-                        onSelected: (_) {
-                          ref
-                              .read(plantFilterProvider.notifier)
-                              .setFilter(PlantFilter.needsWater);
-                        },
-                      ),
-                      const SizedBox(width: 8),
-                      FilterChip(
-                        label: Text(l10n.filterOk),
-                        selected: activeFilter == PlantFilter.ok,
-                        selectedColor: isDark
-                            ? Colors.green.shade900.withValues(alpha: 0.4)
-                            : Colors.green.shade100,
-                        onSelected: (_) {
-                          ref
-                              .read(plantFilterProvider.notifier)
-                              .setFilter(PlantFilter.ok);
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              if (thirstyPlants.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-                  child: Container(
+              SliverToBoxAdapter(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? Colors.orange.shade900.withValues(alpha: 0.25)
-                          : Colors.orange.shade50,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: isDark
-                            ? Colors.orange.shade700.withValues(alpha: 0.6)
-                            : Colors.orange.shade200,
-                      ),
+                      horizontal: 16.0,
+                      vertical: 6.0,
                     ),
                     child: Row(
                       children: [
-                        Icon(
-                          Icons.water_drop,
-                          size: 20,
-                          color: isDark
-                              ? Colors.orange.shade300
-                              : Colors.orange.shade800,
+                        FilterChip(
+                          label: Text(l10n.filterAll),
+                          selected: activeFilter == PlantFilter.all,
+                          onSelected: (_) {
+                            ref
+                                .read(plantFilterProvider.notifier)
+                                .setFilter(PlantFilter.all);
+                          },
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            isGreek
-                                ? '${thirstyPlants.length} ${thirstyPlants.length == 1 ? 'φυτό χρειάζεται' : 'φυτά χρειάζονται'} πότισμα'
-                                : '${thirstyPlants.length} ${thirstyPlants.length == 1 ? 'plant needs' : 'plants need'} water',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: isDark
-                                  ? Colors.orange.shade200
-                                  : Colors.orange.shade900,
-                            ),
-                          ),
+                        const SizedBox(width: 8),
+                        FilterChip(
+                          label: Text(l10n.filterThirsty),
+                          selected: activeFilter == PlantFilter.needsWater,
+                          selectedColor: isDark
+                              ? Colors.orange.shade900.withValues(alpha: 0.4)
+                              : Colors.orange.shade100,
+                          onSelected: (_) {
+                            ref
+                                .read(plantFilterProvider.notifier)
+                                .setFilter(PlantFilter.needsWater);
+                          },
                         ),
-                        FilledButton.tonalIcon(
-                          style: FilledButton.styleFrom(
-                            visualDensity: VisualDensity.compact,
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                          ),
-                          onPressed: () => _waterAllThirsty(
-                            context,
-                            ref,
-                            thirstyPlants,
-                            l10n,
-                          ),
-                          icon: const Icon(Icons.done_all, size: 16),
-                          label: Text(
-                            isGreek
-                                ? 'Πότισμα όλων (${thirstyPlants.length})'
-                                : 'Water all (${thirstyPlants.length})',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                        const SizedBox(width: 8),
+                        FilterChip(
+                          label: Text(l10n.filterOk),
+                          selected: activeFilter == PlantFilter.ok,
+                          selectedColor: isDark
+                              ? Colors.green.shade900.withValues(alpha: 0.4)
+                              : Colors.green.shade100,
+                          onSelected: (_) {
+                            ref
+                                .read(plantFilterProvider.notifier)
+                                .setFilter(PlantFilter.ok);
+                          },
                         ),
                       ],
                     ),
                   ),
                 ),
+              ),
 
-              // 3. Λίστα ή Πλέγμα Φυτών
-              Expanded(
-                child: plants.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.yard_outlined,
-                              size: 64,
-                              color: Colors.grey.shade400,
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              l10n.noPlantsFound,
-                              style: const TextStyle(
-                                color: Colors.grey,
-                                fontSize: 16,
+              // 3. Κάρτα Καιρού & 6ήμερης Πρόγνωσης
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
+                  child: WeatherForecastCard(),
+                ),
+              ),
+
+              // 4. Banner «Πότισμα όλων»
+              if (thirstyPlants.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? Colors.orange.shade900.withValues(alpha: 0.25)
+                            : Colors.orange.shade50,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: isDark
+                              ? Colors.orange.shade700.withValues(alpha: 0.6)
+                              : Colors.orange.shade200,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.water_drop,
+                            size: 20,
+                            color: isDark
+                                ? Colors.orange.shade300
+                                : Colors.orange.shade800,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              isGreek
+                                  ? '${thirstyPlants.length} ${thirstyPlants.length == 1 ? 'φυτό χρειάζεται' : 'φυτά χρειάζονται'} πότισμα'
+                                  : '${thirstyPlants.length} ${thirstyPlants.length == 1 ? 'plant needs' : 'plants need'} water',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: isDark
+                                    ? Colors.orange.shade200
+                                    : Colors.orange.shade900,
                               ),
                             ),
-                          ],
-                        ),
-                      )
-                    : isGridView
-                    ? GridView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
-                        gridDelegate:
-                            const SliverGridDelegateWithMaxCrossAxisExtent(
-                              maxCrossAxisExtent: 260,
-                              mainAxisExtent: 265,
-                              crossAxisSpacing: 14,
-                              mainAxisSpacing: 14,
+                          ),
+                          FilledButton.tonalIcon(
+                            style: FilledButton.styleFrom(
+                              visualDensity: VisualDensity.compact,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
                             ),
-                        itemCount: plants.length,
-                        itemBuilder: (context, index) {
-                          final plant = plants[index];
-                          return _buildPlantGridCard(context, ref, plant, l10n);
-                        },
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
-                        itemCount: plants.length,
-                        itemBuilder: (context, index) {
-                          final plant = plants[index];
-                          return _buildPlantCard(context, ref, plant);
-                        },
+                            onPressed: () => _waterAllThirsty(
+                              context,
+                              ref,
+                              thirstyPlants,
+                              l10n,
+                            ),
+                            icon: const Icon(Icons.done_all, size: 16),
+                            label: Text(
+                              isGreek
+                                  ? 'Πότισμα όλων (${thirstyPlants.length})'
+                                  : 'Water all (${thirstyPlants.length})',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-              ),
+                    ),
+                  ),
+                ),
+
+              // 5. Λίστα ή Πλέγμα Φυτών
+              if (plants.isEmpty)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.yard_outlined,
+                          size: 64,
+                          color: Colors.grey.shade400,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          l10n.noPlantsFound,
+                          style: const TextStyle(
+                            color: Colors.grey,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              else if (isGridView)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 88),
+                  sliver: SliverGrid(
+                    gridDelegate:
+                        const SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: 260,
+                          mainAxisExtent: 265,
+                          crossAxisSpacing: 14,
+                          mainAxisSpacing: 14,
+                        ),
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) => _buildPlantGridCard(
+                        context,
+                        ref,
+                        plants[index],
+                        l10n,
+                      ),
+                      childCount: plants.length,
+                    ),
+                  ),
+                )
+              else
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 88),
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) =>
+                          _buildPlantCard(context, ref, plants[index]),
+                      childCount: plants.length,
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
@@ -854,6 +884,24 @@ class PlantListScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
+                  if (plant.isSmartMode)
+                    Positioned(
+                      top: 8,
+                      right: 8,
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: (isDark ? Colors.black : Colors.white)
+                              .withValues(alpha: 0.82),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.auto_awesome,
+                          size: 13,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -1102,14 +1150,29 @@ class PlantListScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        plant.localizedName(context),
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              plant.localizedName(context),
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          if (plant.isSmartMode)
+                            Padding(
+                              padding: const EdgeInsets.only(left: 6),
+                              child: Icon(
+                                Icons.auto_awesome,
+                                size: 16,
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+                            ),
+                        ],
                       ),
                       const SizedBox(height: 2),
                       Row(

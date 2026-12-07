@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../controllers/plant_controller.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../models/plant.dart';
+import '../services/smart_watering_engine.dart';
 import '../utils/image_helper.dart';
 import '../widgets/add_plant_sheet.dart';
 
@@ -75,6 +76,26 @@ class PlantDetailScreen extends ConsumerWidget {
     );
   }
 
+  void _fertilizePlant(
+    BuildContext context,
+    WidgetRef ref,
+    Plant plant,
+    bool isGreek,
+  ) {
+    ref.read(plantListProvider.notifier).fertilizePlant(plant.id);
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          isGreek
+              ? 'Καταγράφηκε η λίπανση για: ${plant.localizedName(context)}'
+              : 'Recorded fertilizing for ${plant.localizedName(context)}',
+        ),
+        duration: const Duration(seconds: 3),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final plants = ref.watch(plantListProvider);
@@ -89,6 +110,7 @@ class PlantDetailScreen extends ConsumerWidget {
     final imageProvider = ImageHelper.getImageProvider(plant.imageUrl);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
+    final isGreek = Localizations.localeOf(context).languageCode == 'el';
     final isDesktop = MediaQuery.sizeOf(context).width >= 720;
 
     return Scaffold(
@@ -98,13 +120,11 @@ class PlantDetailScreen extends ConsumerWidget {
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
-          // Κουμπί Επεξεργασίας
           IconButton(
             icon: const Icon(Icons.edit_outlined),
             tooltip: l10n.editPlant,
             onPressed: () => _openEditModal(context, ref, plant),
           ),
-          // Κουμπί Διαγραφής
           IconButton(
             icon: const Icon(Icons.delete_outline, color: Colors.red),
             tooltip: l10n.deletePlant,
@@ -152,7 +172,6 @@ class PlantDetailScreen extends ConsumerWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Αριστερή στήλη: Φωτογραφία, Κατάσταση Ενυδάτωσης & Κουμπί Ποτίσματος
                       Expanded(
                         flex: 5,
                         child: Column(
@@ -172,14 +191,28 @@ class PlantDetailScreen extends ConsumerWidget {
                               plant: plant,
                               needsWater: needsWater,
                               isDark: isDark,
+                              isGreek: isGreek,
                             ),
                             const SizedBox(height: 16),
-                            _buildWaterButton(context, ref, plant, l10n),
+                            _buildSmartEngineSection(
+                              context,
+                              ref,
+                              plant,
+                              isDark,
+                              isGreek,
+                            ),
+                            const SizedBox(height: 16),
+                            _buildWaterButton(
+                              context,
+                              ref,
+                              plant,
+                              l10n,
+                              isGreek,
+                            ),
                           ],
                         ),
                       ),
                       const SizedBox(width: 28),
-                      // Δεξιά στήλη: Τίτλος, Στοιχεία Φροντίδας & Ιστορικό Ποτισμάτων
                       Expanded(
                         flex: 6,
                         child: Column(
@@ -187,9 +220,9 @@ class PlantDetailScreen extends ConsumerWidget {
                           children: [
                             _buildHeaderTitle(context, plant, isDark),
                             const SizedBox(height: 24),
-                            _buildCareInfoCard(context, plant, isDark),
+                            _buildCareInfoCard(context, plant, isDark, isGreek),
                             const SizedBox(height: 24),
-                            _buildHistoryCard(context, plant, isDark),
+                            _buildHistoryCard(context, plant, isDark, isGreek),
                           ],
                         ),
                       ),
@@ -219,19 +252,195 @@ class PlantDetailScreen extends ConsumerWidget {
                           plant: plant,
                           needsWater: needsWater,
                           isDark: isDark,
+                          isGreek: isGreek,
+                        ),
+                        const SizedBox(height: 16),
+                        _buildSmartEngineSection(
+                          context,
+                          ref,
+                          plant,
+                          isDark,
+                          isGreek,
                         ),
                         const SizedBox(height: 24),
-                        _buildCareInfoSection(context, plant),
+                        _buildCareInfoSection(context, plant, isGreek),
                         const SizedBox(height: 24),
-                        _buildHistorySection(context, plant, isDark),
+                        _buildHistorySection(context, plant, isDark, isGreek),
                         const SizedBox(height: 24),
-                        _buildWaterButton(context, ref, plant, l10n),
+                        _buildWaterButton(context, ref, plant, l10n, isGreek),
                       ],
                     ),
                   ),
                 ],
               ),
             ),
+    );
+  }
+
+  Widget _buildSmartEngineSection(
+    BuildContext context,
+    WidgetRef ref,
+    Plant plant,
+    bool isDark,
+    bool isGreek,
+  ) {
+    // 1. Αν είναι σε χειροκίνητη λειτουργία -> Contextual Πρόταση Ενεργοποίησης
+    if (!plant.isSmartMode) {
+      final suggestedDays = plant.smartCalculatedInterval;
+      return Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: isDark
+              ? const Color(0xFF1E2421)
+              : Colors.teal.shade50.withValues(alpha: 0.7),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isDark ? Colors.teal.shade800 : Colors.teal.shade200,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.auto_awesome,
+                  size: 18,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    isGreek ? 'Έξυπνη Φροντίδα' : 'Smart Care Engine',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13.5,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  icon: const Icon(Icons.help_outline, size: 18),
+                  tooltip: isGreek ? 'Πώς λειτουργεί;' : 'How does it work?',
+                  onPressed: () => SmartWateringEngine.showInfoSheet(context),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              isGreek
+                  ? 'Με βάση την εποχή και τη θέση του, προτείνεται πότισμα κάθε $suggestedDays ημέρες (αντί για ${plant.wateringIntervalDays}).'
+                  : 'Based on season and exposure, watering every $suggestedDays days is suggested (instead of ${plant.wateringIntervalDays}).',
+              style: TextStyle(
+                fontSize: 12.5,
+                color: isDark ? Colors.grey.shade300 : Colors.grey.shade800,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton.tonalIcon(
+                style: FilledButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                ),
+                onPressed: () {
+                  ref
+                      .read(plantListProvider.notifier)
+                      .toggleSmartMode(plant.id, true);
+                },
+                icon: const Icon(Icons.bolt, size: 16),
+                label: Text(
+                  isGreek ? 'Ενεργοποίηση' : 'Enable Smart Mode',
+                  style: const TextStyle(fontSize: 12.5),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // 2. Αν είναι ενεργό το Smart Mode -> Κάρτα Λίπανσης & Πληροφορίες Μοντέλου
+    final fert = plant.evaluateFertilizer(isGreek: isGreek);
+    final highlightFert = fert.shouldFertilize;
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: highlightFert
+            ? (isDark
+                  ? Colors.amber.shade900.withValues(alpha: 0.28)
+                  : Colors.amber.shade50)
+            : (isDark
+                  ? const Color(0xFF1E2421)
+                  : Colors.blueGrey.shade50.withValues(alpha: 0.7)),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: highlightFert
+              ? (isDark ? Colors.amber.shade700 : Colors.amber.shade300)
+              : (isDark ? Colors.grey.shade800 : Colors.grey.shade300),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.science_outlined,
+                size: 19,
+                color: highlightFert
+                    ? (isDark ? Colors.amber.shade300 : Colors.amber.shade800)
+                    : Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  isGreek ? 'Σύσταση Λίπανσης' : 'Fertilizer Advisor',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13.5,
+                  ),
+                ),
+              ),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+                icon: const Icon(Icons.help_outline, size: 18),
+                onPressed: () => SmartWateringEngine.showInfoSheet(context),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            fert.userMessage,
+            style: TextStyle(
+              fontSize: 12.5,
+              color: isDark ? Colors.grey.shade200 : Colors.grey.shade800,
+            ),
+          ),
+          if (fert.shouldFertilize) ...[
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton.tonalIcon(
+                style: FilledButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                ),
+                onPressed: () => _fertilizePlant(context, ref, plant, isGreek),
+                icon: const Icon(Icons.check_circle_outline, size: 16),
+                label: Text(
+                  isGreek ? 'Καταγραφή Λίπανσης' : 'Mark as Fertilized',
+                  style: const TextStyle(fontSize: 12.5),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 
@@ -291,6 +500,7 @@ class PlantDetailScreen extends ConsumerWidget {
     required Plant plant,
     required bool needsWater,
     required bool isDark,
+    required bool isGreek,
   }) {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -325,8 +535,10 @@ class PlantDetailScreen extends ConsumerWidget {
               children: [
                 Text(
                   needsWater
-                      ? 'Χρειάζεται άμεσα πότισμα'
-                      : 'Εντάξει με το νερό',
+                      ? (isGreek
+                            ? 'Χρειάζεται άμεσα πότισμα'
+                            : 'Needs water now')
+                      : (isGreek ? 'Εντάξει με το νερό' : 'Hydration is good'),
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: needsWater
@@ -340,8 +552,12 @@ class PlantDetailScreen extends ConsumerWidget {
                 ),
                 Text(
                   needsWater
-                      ? 'Έχει περάσει η προθεσμία ποτίσματος.'
-                      : 'Επόμενο πότισμα σε ${plant.daysUntilWatering} ημέρες.',
+                      ? (isGreek
+                            ? 'Έχει περάσει η προθεσμία ποτίσματος.'
+                            : 'Watering due date has passed.')
+                      : (isGreek
+                            ? 'Επόμενο πότισμα σε ${plant.daysUntilWatering} ημέρες.'
+                            : 'Next watering in ${plant.daysUntilWatering} days.'),
                   style: TextStyle(
                     fontSize: 13,
                     color: needsWater
@@ -361,7 +577,12 @@ class PlantDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildCareInfoCard(BuildContext context, Plant plant, bool isDark) {
+  Widget _buildCareInfoCard(
+    BuildContext context,
+    Plant plant,
+    bool isDark,
+    bool isGreek,
+  ) {
     return Card(
       elevation: 0,
       margin: EdgeInsets.zero,
@@ -373,32 +594,46 @@ class PlantDetailScreen extends ConsumerWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.all(20),
-        child: _buildCareInfoSection(context, plant),
+        child: _buildCareInfoSection(context, plant, isGreek),
       ),
     );
   }
 
-  Widget _buildCareInfoSection(BuildContext context, Plant plant) {
+  Widget _buildCareInfoSection(
+    BuildContext context,
+    Plant plant,
+    bool isGreek,
+  ) {
+    final frequencyText = plant.isSmartMode
+        ? (isGreek
+              ? '✨ Κάθε ${plant.effectiveWateringInterval} ημέρες (βάση: ${plant.wateringIntervalDays})'
+              : '✨ Every ${plant.effectiveWateringInterval} days (base: ${plant.wateringIntervalDays})')
+        : (isGreek
+              ? 'Κάθε ${plant.wateringIntervalDays} ημέρες'
+              : 'Every ${plant.wateringIntervalDays} days');
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Πληροφορίες Φροντίδας',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        Text(
+          isGreek ? 'Πληροφορίες Φροντίδας' : 'Care Information',
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
         ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: const CircleAvatar(child: Icon(Icons.repeat)),
-          title: const Text('Συχνότητα'),
-          subtitle: Text('Κάθε ${plant.wateringIntervalDays} ημέρες'),
+          leading: CircleAvatar(
+            child: Icon(plant.isSmartMode ? Icons.auto_awesome : Icons.repeat),
+          ),
+          title: Text(isGreek ? 'Συχνότητα' : 'Frequency'),
+          subtitle: Text(frequencyText),
         ),
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: const CircleAvatar(
             child: Icon(Icons.calendar_today_outlined),
           ),
-          title: const Text('Τελευταίο Πότισμα'),
+          title: Text(isGreek ? 'Τελευταίο Πότισμα' : 'Last Watered'),
           subtitle: Text(
             '${plant.lastWatered.day.toString().padLeft(2, '0')}/${plant.lastWatered.month.toString().padLeft(2, '0')}/${plant.lastWatered.year}',
           ),
@@ -406,14 +641,19 @@ class PlantDetailScreen extends ConsumerWidget {
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: CircleAvatar(child: Icon(plant.location.icon)),
-          title: const Text('Τοποθεσία'),
+          title: Text(isGreek ? 'Τοποθεσία' : 'Location'),
           subtitle: Text(plant.location.localizedLabel(context)),
         ),
       ],
     );
   }
 
-  Widget _buildHistoryCard(BuildContext context, Plant plant, bool isDark) {
+  Widget _buildHistoryCard(
+    BuildContext context,
+    Plant plant,
+    bool isDark,
+    bool isGreek,
+  ) {
     return Card(
       elevation: 0,
       margin: EdgeInsets.zero,
@@ -425,25 +665,32 @@ class PlantDetailScreen extends ConsumerWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.all(20),
-        child: _buildHistorySection(context, plant, isDark),
+        child: _buildHistorySection(context, plant, isDark, isGreek),
       ),
     );
   }
 
-  Widget _buildHistorySection(BuildContext context, Plant plant, bool isDark) {
+  Widget _buildHistorySection(
+    BuildContext context,
+    Plant plant,
+    bool isDark,
+    bool isGreek,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Ιστορικό Ποτισμάτων',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        Text(
+          isGreek ? 'Ιστορικό Ποτισμάτων' : 'Watering History',
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
         if (plant.wateringHistory.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8.0),
             child: Text(
-              'Δεν υπάρχουν παλαιότερες καταγραφές.',
+              isGreek
+                  ? 'Δεν υπάρχουν παλαιότερες καταγραφές.'
+                  : 'No previous watering records.',
               style: TextStyle(
                 color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
                 fontStyle: FontStyle.italic,
@@ -472,7 +719,9 @@ class PlantDetailScreen extends ConsumerWidget {
                 ),
                 title: Text(formattedDate),
                 subtitle: Text(
-                  'Καταγραφή #${plant.wateringHistory.length - index}',
+                  isGreek
+                      ? 'Καταγραφή #${plant.wateringHistory.length - index}'
+                      : 'Record #${plant.wateringHistory.length - index}',
                 ),
               );
             },
@@ -486,12 +735,15 @@ class PlantDetailScreen extends ConsumerWidget {
     WidgetRef ref,
     Plant plant,
     AppLocalizations l10n,
+    bool isGreek,
   ) {
     return FilledButton.icon(
       style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
       onPressed: () => _waterPlant(context, ref, plant, l10n),
       icon: const Icon(Icons.water_drop),
-      label: const Text('Σημείωση ως Ποτισμένο Σήμερα'),
+      label: Text(
+        isGreek ? 'Σημείωση ως Ποτισμένο Σήμερα' : 'Mark as Watered Today',
+      ),
     );
   }
 }

@@ -152,7 +152,7 @@ class PlantNotifier extends Notifier<List<Plant>> {
   // Helper για προγραμματισμό ειδοποίησης στις 09:00 π.μ. την ημέρα λήξης
   void _scheduleNotificationForPlant(Plant plant) {
     final nextWateringDate = plant.lastWatered.add(
-      Duration(days: plant.wateringIntervalDays),
+      Duration(days: plant.effectiveWateringInterval),
     );
 
     final reminderDateTime = DateTime(
@@ -214,6 +214,7 @@ class PlantNotifier extends Notifier<List<Plant>> {
           updated = plant.copyWith(
             lastWatered: DateTime.now(),
             wateringHistory: [plant.lastWatered, ...plant.wateringHistory],
+            wateringsSinceLastFeed: plant.wateringsSinceLastFeed + 1,
           )
         else
           plant,
@@ -236,6 +237,10 @@ class PlantNotifier extends Notifier<List<Plant>> {
           restored = plant.copyWith(
             lastWatered: plant.wateringHistory.first,
             wateringHistory: plant.wateringHistory.sublist(1),
+            wateringsSinceLastFeed: (plant.wateringsSinceLastFeed - 1).clamp(
+              0,
+              999,
+            ),
           )
         else
           plant,
@@ -246,6 +251,47 @@ class PlantNotifier extends Notifier<List<Plant>> {
       final uid = _currentUid;
       if (uid != null) {
         await _firestoreService.upsertPlant(uid, restored);
+      }
+    }
+  }
+
+  Future<void> fertilizePlant(String id) async {
+    Plant? updated;
+    state = [
+      for (final plant in state)
+        if (plant.id == id)
+          updated = plant.copyWith(
+            wateringsSinceLastFeed: 0,
+            lastFertilized: DateTime.now(),
+          )
+        else
+          plant,
+    ];
+    await _storageService.savePlants(state);
+    if (updated != null) {
+      final uid = _currentUid;
+      if (uid != null) {
+        await _firestoreService.upsertPlant(uid, updated);
+      }
+    }
+  }
+
+  /// Γρήγορη εναλλαγή Χειροκίνητου <-> Έξυπνου Μοντέλου για υπάρχον φυτό
+  Future<void> toggleSmartMode(String id, bool enabled) async {
+    Plant? updated;
+    state = [
+      for (final plant in state)
+        if (plant.id == id)
+          updated = plant.copyWith(isSmartMode: enabled)
+        else
+          plant,
+    ];
+    await _storageService.savePlants(state);
+    if (updated != null) {
+      _scheduleNotificationForPlant(updated);
+      final uid = _currentUid;
+      if (uid != null) {
+        await _firestoreService.upsertPlant(uid, updated);
       }
     }
   }
@@ -264,6 +310,7 @@ class PlantNotifier extends Notifier<List<Plant>> {
         final watered = plant.copyWith(
           lastWatered: now,
           wateringHistory: [now, ...plant.wateringHistory],
+          wateringsSinceLastFeed: plant.wateringsSinceLastFeed + 1,
         );
         updatedPlants.add(watered);
         return watered;
@@ -274,6 +321,7 @@ class PlantNotifier extends Notifier<List<Plant>> {
     if (updatedPlants.isEmpty) return const [];
 
     state = nextState;
+    await _storageService.savePlants(state);
 
     final uid = _currentUid;
     if (uid != null) {
@@ -281,13 +329,7 @@ class PlantNotifier extends Notifier<List<Plant>> {
     }
 
     for (final plant in updatedPlants) {
-      await NotificationService().schedulePlantWatering(
-        notificationId: plant.id.hashCode,
-        plantName: plant.name,
-        scheduledDate: plant.lastWatered.add(
-          Duration(days: plant.wateringIntervalDays),
-        ),
-      );
+      _scheduleNotificationForPlant(plant);
     }
 
     return previousSnapshots;
@@ -303,6 +345,8 @@ class PlantNotifier extends Notifier<List<Plant>> {
       return restoreMap[plant.id] ?? plant;
     }).toList();
 
+    await _storageService.savePlants(state);
+
     final uid = _currentUid;
     if (uid != null) {
       await _firestoreService.updatePlantsBatch(uid, previousSnapshots);
@@ -310,16 +354,14 @@ class PlantNotifier extends Notifier<List<Plant>> {
 
     for (final plant in previousSnapshots) {
       final scheduledDate = plant.lastWatered.add(
-        Duration(days: plant.wateringIntervalDays),
+        Duration(days: plant.effectiveWateringInterval),
       );
       if (scheduledDate.isAfter(DateTime.now())) {
-        await NotificationService().schedulePlantWatering(
-          notificationId: plant.id.hashCode,
-          plantName: plant.name,
-          scheduledDate: scheduledDate,
-        );
+        _scheduleNotificationForPlant(plant);
       } else {
-        await NotificationService().cancelNotification(plant.id.hashCode);
+        await NotificationService().cancelNotification(
+          _getNotificationId(plant.id),
+        );
       }
     }
   }

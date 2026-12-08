@@ -140,7 +140,7 @@ class WeatherSnapshot {
 class WeatherService {
   static const _locKey = 'weather_saved_location';
   static const _cacheKey = 'weather_cached_snapshot';
-  static const _cacheTtl = Duration(hours: 6);
+  static const _cacheTtl = Duration(hours: 2);
 
   /// In-memory τιμές ώστε να τις διαβάζει σύγχρονα το Plant model
   static WeatherSnapshot? latestSnapshot;

@@ -17,10 +17,12 @@ import 'screens/auth_screen.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/plant_detail_screen.dart';
 import 'screens/stats_screen.dart';
+import 'screens/about_screen.dart';
 import 'services/notification_service.dart';
 import 'services/weather_service.dart';
 import 'utils/image_helper.dart';
 import 'widgets/add_plant_sheet.dart';
+import 'widgets/animated_intro_overlay.dart';
 import 'widgets/weather_forecast_card.dart';
 
 // Provider για την επιλογή προβολής (false = Λίστα, true = Πλέγμα Καρτών)
@@ -87,7 +89,7 @@ class PlantTrackerApp extends ConsumerWidget {
         scaffoldBackgroundColor: const Color(0xFF121614),
         useMaterial3: true,
       ),
-      home: const MainNavigationScreen(),
+      home: const AnimatedIntroOverlay(child: MainNavigationScreen()),
     );
   }
 }
@@ -230,10 +232,34 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 }
 
-class PlantListScreen extends ConsumerWidget {
+class PlantListScreen extends ConsumerStatefulWidget {
   const PlantListScreen({super.key});
 
-  void _openAddPlantModal(BuildContext context, WidgetRef ref) {
+  @override
+  ConsumerState<PlantListScreen> createState() => _PlantListScreenState();
+}
+
+class _PlantListScreenState extends ConsumerState<PlantListScreen> {
+  late final AppLifecycleListener _lifecycleListener;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycleListener = AppLifecycleListener(
+      onResume: () {
+        // Επανέλεγχος καιρού όταν η εφαρμογή επιστρέφει στο προσκήνιο
+        ref.invalidate(weatherProvider);
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycleListener.dispose();
+    super.dispose();
+  }
+
+  void _openAddPlantModal(BuildContext context) {
     final isDesktop = MediaQuery.sizeOf(context).width >= 720;
 
     if (isDesktop) {
@@ -274,7 +300,6 @@ class PlantListScreen extends ConsumerWidget {
 
   void _waterWithSnackbar(
     BuildContext context,
-    WidgetRef ref,
     Plant plant,
     AppLocalizations l10n,
   ) {
@@ -300,7 +325,6 @@ class PlantListScreen extends ConsumerWidget {
 
   Future<void> _waterAllThirsty(
     BuildContext context,
-    WidgetRef ref,
     List<Plant> thirstyPlants,
     AppLocalizations l10n,
   ) async {
@@ -339,7 +363,7 @@ class PlantListScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     ref.watch(weatherProvider);
     final plants = ref.watch(filteredPlantsProvider);
     final activeFilter = ref.watch(plantFilterProvider);
@@ -379,6 +403,7 @@ class PlantListScreen extends ConsumerWidget {
               child: Text(
                 l10n.myPlants,
                 style: const TextStyle(fontWeight: FontWeight.bold),
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -386,107 +411,116 @@ class PlantListScreen extends ConsumerWidget {
         ),
         centerTitle: false,
         actions: [
-          // 1. Εναλλαγή Προβολής (Λίστα / Κάρτες Πλέγματος)
+          // 1. Εναλλαγή Προβολής (πάντα ορατή για γρήγορο toggle)
           IconButton(
             icon: Icon(
               isGridView ? Icons.view_list_outlined : Icons.grid_view_outlined,
             ),
-            tooltip: isGridView ? 'Προβολή Λίστας' : 'Προβολή Καρτών',
+            tooltip: isGridView
+                ? (isGreek ? 'Προβολή Λίστας' : 'List View')
+                : (isGreek ? 'Προβολή Καρτών' : 'Grid View'),
             onPressed: () {
               ref.read(plantGridViewProvider.notifier).toggle();
             },
           ),
 
-          // 2. Κουμπί Εναλλαγής Γλώσσας (EL / EN)
-          TextButton(
-            onPressed: () {
-              ref.read(localeProvider.notifier).toggleLocale();
-            },
-            style: TextButton.styleFrom(
-              minimumSize: const Size(36, 36),
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-            ),
-            child: Text(
-              currentLocale.languageCode.toUpperCase(),
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 13,
-                color: Theme.of(context).colorScheme.primary,
+          // Σε Desktop/Tablet δείχνουμε απλωμένα Γλώσσα, Θέμα & Ταξινόμηση
+          if (isDesktop) ...[
+            TextButton(
+              onPressed: () {
+                ref.read(localeProvider.notifier).toggleLocale();
+              },
+              style: TextButton.styleFrom(
+                minimumSize: const Size(36, 36),
+                padding: const EdgeInsets.symmetric(horizontal: 6),
               ),
-            ),
-          ),
-
-          // 3. Κουμπί Εναλλαγής Θέματος (Light / Dark)
-          IconButton(
-            icon: Icon(
-              isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-            ),
-            tooltip: isDark ? 'Light Mode' : 'Dark Mode',
-            onPressed: () {
-              ref.read(themeModeProvider.notifier).toggleTheme();
-            },
-          ),
-
-          // 4. Μενού Ταξινόμησης (Sort)
-          PopupMenuButton<PlantSort>(
-            icon: const Icon(Icons.sort),
-            tooltip: 'Sort',
-            onSelected: (sort) {
-              ref.read(plantSortProvider.notifier).setSort(sort);
-            },
-            itemBuilder: (ctx) => [
-              PopupMenuItem(
-                value: PlantSort.needsWaterFirst,
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.water_drop,
-                      size: 18,
-                      color: activeSort == PlantSort.needsWaterFirst
-                          ? Theme.of(context).colorScheme.primary
-                          : Colors.grey,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(l10n.sortNeedsWater),
-                  ],
+              child: Text(
+                currentLocale.languageCode.toUpperCase(),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
               ),
-              PopupMenuItem(
-                value: PlantSort.nameAsc,
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.sort_by_alpha,
-                      size: 18,
-                      color: activeSort == PlantSort.nameAsc
-                          ? Theme.of(context).colorScheme.primary
-                          : Colors.grey,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(l10n.sortName),
-                  ],
-                ),
+            ),
+            IconButton(
+              icon: Icon(
+                isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
               ),
-              PopupMenuItem(
-                value: PlantSort.recentlyWatered,
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.history,
-                      size: 18,
-                      color: activeSort == PlantSort.recentlyWatered
-                          ? Theme.of(context).colorScheme.primary
-                          : Colors.grey,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(l10n.sortRecent),
-                  ],
+              tooltip: isDark ? 'Light Mode' : 'Dark Mode',
+              onPressed: () {
+                ref.read(themeModeProvider.notifier).toggleTheme();
+              },
+            ),
+            IconButton(
+              icon: const Icon(Icons.info_outline),
+              tooltip: isGreek ? 'Σχετικά με την εφαρμογή' : 'About App',
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const AboutScreen()),
+                );
+              },
+            ),
+            PopupMenuButton<PlantSort>(
+              icon: const Icon(Icons.sort),
+              tooltip: 'Sort',
+              onSelected: (sort) {
+                ref.read(plantSortProvider.notifier).setSort(sort);
+              },
+              itemBuilder: (ctx) => [
+                PopupMenuItem(
+                  value: PlantSort.needsWaterFirst,
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.water_drop,
+                        size: 18,
+                        color: activeSort == PlantSort.needsWaterFirst
+                            ? Theme.of(context).colorScheme.primary
+                            : Colors.grey,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(l10n.sortNeedsWater),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
+                PopupMenuItem(
+                  value: PlantSort.nameAsc,
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.sort_by_alpha,
+                        size: 18,
+                        color: activeSort == PlantSort.nameAsc
+                            ? Theme.of(context).colorScheme.primary
+                            : Colors.grey,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(l10n.sortName),
+                    ],
+                  ),
+                ),
+                PopupMenuItem(
+                  value: PlantSort.recentlyWatered,
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.history,
+                        size: 18,
+                        color: activeSort == PlantSort.recentlyWatered
+                            ? Theme.of(context).colorScheme.primary
+                            : Colors.grey,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(l10n.sortRecent),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
 
-          // 5. Κουμπί Λογαριασμού / Cloud Sync
+          // 2. Κουμπί Λογαριασμού / Cloud Sync
           Consumer(
             builder: (context, ref, _) {
               final user = ref.watch(authStateProvider).value;
@@ -527,6 +561,72 @@ class PlantListScreen extends ConsumerWidget {
               );
             },
           ),
+
+          // 3. Σε Κινητά: Overflow Menu (⋮) για Θέμα & Γλώσσα
+          if (!isDesktop)
+            PopupMenuButton<String>(
+              icon: const Icon(Icons.more_vert),
+              tooltip: isGreek ? 'Περισσότερα' : 'More',
+              onSelected: (value) {
+                if (value == 'theme') {
+                  ref.read(themeModeProvider.notifier).toggleTheme();
+                } else if (value == 'locale') {
+                  ref.read(localeProvider.notifier).toggleLocale();
+                } else if (value == 'about') {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const AboutScreen()),
+                  );
+                }
+              },
+              itemBuilder: (ctx) => [
+                PopupMenuItem(
+                  value: 'theme',
+                  child: Row(
+                    children: [
+                      Icon(
+                        isDark
+                            ? Icons.light_mode_outlined
+                            : Icons.dark_mode_outlined,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        isDark
+                            ? (isGreek ? 'Φωτεινό θέμα' : 'Light mode')
+                            : (isGreek ? 'Σκούρο θέμα' : 'Dark mode'),
+                      ),
+                    ],
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'locale',
+                  child: Row(
+                    children: [
+                      const Icon(Icons.language, size: 20),
+                      const SizedBox(width: 10),
+                      Text(
+                        isGreek
+                            ? 'Γλώσσα: Ελληνικά → EN'
+                            : 'Language: English → EL',
+                      ),
+                    ],
+                  ),
+                ),
+                const PopupMenuDivider(),
+                PopupMenuItem(
+                  value: 'about',
+                  child: Row(
+                    children: [
+                      const Icon(Icons.info_outline, size: 20),
+                      const SizedBox(width: 10),
+                      Text(
+                        isGreek ? 'Σχετικά με την εφαρμογή' : 'About App',
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
         ],
       ),
       body: Align(
@@ -563,7 +663,7 @@ class PlantListScreen extends ConsumerWidget {
                 ),
               ),
 
-              // 2. Filter Chips
+              // 2. Filter Chips + Sort (σε Mobile)
               SliverToBoxAdapter(
                 child: Align(
                   alignment: Alignment.centerLeft,
@@ -610,6 +710,83 @@ class PlantListScreen extends ConsumerWidget {
                                 .setFilter(PlantFilter.ok);
                           },
                         ),
+                        if (!isDesktop) ...[
+                          const SizedBox(width: 8),
+                          PopupMenuButton<PlantSort>(
+                            onSelected: (sort) {
+                              ref
+                                  .read(plantSortProvider.notifier)
+                                  .setSort(sort);
+                            },
+                            itemBuilder: (ctx) => [
+                              PopupMenuItem(
+                                value: PlantSort.needsWaterFirst,
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.water_drop,
+                                      size: 18,
+                                      color:
+                                          activeSort ==
+                                              PlantSort.needsWaterFirst
+                                          ? Theme.of(context)
+                                                .colorScheme
+                                                .primary
+                                          : Colors.grey,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(l10n.sortNeedsWater),
+                                  ],
+                                ),
+                              ),
+                              PopupMenuItem(
+                                value: PlantSort.nameAsc,
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.sort_by_alpha,
+                                      size: 18,
+                                      color: activeSort == PlantSort.nameAsc
+                                          ? Theme.of(context)
+                                                .colorScheme
+                                                .primary
+                                          : Colors.grey,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(l10n.sortName),
+                                  ],
+                                ),
+                              ),
+                              PopupMenuItem(
+                                value: PlantSort.recentlyWatered,
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.history,
+                                      size: 18,
+                                      color:
+                                          activeSort ==
+                                              PlantSort.recentlyWatered
+                                          ? Theme.of(context)
+                                                .colorScheme
+                                                .primary
+                                          : Colors.grey,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(l10n.sortRecent),
+                                  ],
+                                ),
+                              ),
+                            ],
+                            child: Chip(
+                              avatar: const Icon(Icons.sort, size: 16),
+                              label: Text(
+                                isGreek ? 'Ταξινόμηση' : 'Sort',
+                                style: const TextStyle(fontSize: 13),
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -676,12 +853,8 @@ class PlantListScreen extends ConsumerWidget {
                                 horizontal: 12,
                               ),
                             ),
-                            onPressed: () => _waterAllThirsty(
-                              context,
-                              ref,
-                              thirstyPlants,
-                              l10n,
-                            ),
+                            onPressed: () =>
+                                _waterAllThirsty(context, thirstyPlants, l10n),
                             icon: const Icon(Icons.done_all, size: 16),
                             label: Text(
                               isGreek
@@ -736,12 +909,8 @@ class PlantListScreen extends ConsumerWidget {
                           mainAxisSpacing: 14,
                         ),
                     delegate: SliverChildBuilderDelegate(
-                      (context, index) => _buildPlantGridCard(
-                        context,
-                        ref,
-                        plants[index],
-                        l10n,
-                      ),
+                      (context, index) =>
+                          _buildPlantGridCard(context, plants[index], l10n),
                       childCount: plants.length,
                     ),
                   ),
@@ -752,7 +921,7 @@ class PlantListScreen extends ConsumerWidget {
                   sliver: SliverList(
                     delegate: SliverChildBuilderDelegate(
                       (context, index) =>
-                          _buildPlantCard(context, ref, plants[index]),
+                          _buildPlantCard(context, plants[index]),
                       childCount: plants.length,
                     ),
                   ),
@@ -762,7 +931,7 @@ class PlantListScreen extends ConsumerWidget {
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openAddPlantModal(context, ref),
+        onPressed: () => _openAddPlantModal(context),
         icon: const Icon(Icons.add),
         label: Text(l10n.newPlant),
       ),
@@ -772,7 +941,6 @@ class PlantListScreen extends ConsumerWidget {
   /// Κάθετη Κάρτα για το Πλέγμα (Grid View)
   Widget _buildPlantGridCard(
     BuildContext context,
-    WidgetRef ref,
     Plant plant,
     AppLocalizations l10n,
   ) {
@@ -999,7 +1167,7 @@ class PlantListScreen extends ConsumerWidget {
                             padding: EdgeInsets.zero,
                             iconSize: 18,
                             onPressed: () =>
-                                _waterWithSnackbar(context, ref, plant, l10n),
+                                _waterWithSnackbar(context, plant, l10n),
                             icon: const Icon(Icons.water_drop_outlined),
                             tooltip: l10n.water,
                           ),
@@ -1017,7 +1185,7 @@ class PlantListScreen extends ConsumerWidget {
   }
 
   /// Οριζόντια Κάρτα για την Προβολή Λίστας (List View)
-  Widget _buildPlantCard(BuildContext context, WidgetRef ref, Plant plant) {
+  Widget _buildPlantCard(BuildContext context, Plant plant) {
     final needsWater = plant.needsWater;
     final imageProvider = ImageHelper.getImageProvider(plant.imageUrl);
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -1079,7 +1247,7 @@ class PlantListScreen extends ConsumerWidget {
       ),
       confirmDismiss: (direction) async {
         if (direction == DismissDirection.startToEnd) {
-          _waterWithSnackbar(context, ref, plant, l10n);
+          _waterWithSnackbar(context, plant, l10n);
           return false;
         }
 
@@ -1375,8 +1543,7 @@ class PlantListScreen extends ConsumerWidget {
                 ),
                 const SizedBox(width: 8),
                 IconButton.filledTonal(
-                  onPressed: () =>
-                      _waterWithSnackbar(context, ref, plant, l10n),
+                  onPressed: () => _waterWithSnackbar(context, plant, l10n),
                   icon: const Icon(Icons.water_drop_outlined),
                   tooltip: l10n.water,
                 ),

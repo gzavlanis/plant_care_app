@@ -12,17 +12,18 @@ import 'controllers/plant_controller.dart';
 import 'firebase_options.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'models/plant.dart';
+import 'screens/about_screen.dart';
 import 'screens/account_screen.dart';
 import 'screens/auth_screen.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/plant_detail_screen.dart';
 import 'screens/stats_screen.dart';
-import 'screens/about_screen.dart';
 import 'services/notification_service.dart';
 import 'services/weather_service.dart';
 import 'utils/image_helper.dart';
 import 'widgets/add_plant_sheet.dart';
 import 'widgets/animated_intro_overlay.dart';
+import 'widgets/quick_tour_sheet.dart';
 import 'widgets/weather_forecast_card.dart';
 
 // Provider για την επιλογή προβολής (false = Λίστα, true = Πλέγμα Καρτών)
@@ -251,12 +252,73 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
         ref.invalidate(weatherProvider);
       },
     );
+
+    // Εμφάνιση Γρήγορου Οδηγού στην 1η εκκίνηση, αφού ολοκληρωθεί το Intro Overlay
+    Future.delayed(const Duration(milliseconds: 3100), () {
+      if (mounted) {
+        QuickTourSheet.showIfFirstLaunch(context);
+      }
+    });
   }
 
   @override
   void dispose() {
     _lifecycleListener.dispose();
     super.dispose();
+  }
+
+  Future<void> _seedSamplePlants() async {
+    final now = DateTime.now();
+    final notifier = ref.read(plantListProvider.notifier);
+
+    final samples = [
+      Plant(
+        id: 'demo_pothos_${now.millisecondsSinceEpoch}',
+        name: 'Πόθος (Demo)',
+        species: 'Epipremnum aureum',
+        wateringIntervalDays: 7,
+        lastWatered: now.subtract(const Duration(days: 7)),
+        location: PlantLocation.livingRoom,
+        isSmartMode: true,
+        plantType: 'foliage_tropical',
+        potType: 'plastic',
+        potVolumeLiters: 4.0,
+        soilType: 'peat_heavy',
+        wateringsSinceLastFeed: 3,
+      ),
+      Plant(
+        id: 'demo_monstera_${now.millisecondsSinceEpoch + 1}',
+        name: 'Μονστέρα (Demo)',
+        species: 'Monstera deliciosa',
+        wateringIntervalDays: 8,
+        lastWatered: now.subtract(const Duration(days: 3)),
+        location: PlantLocation.livingRoom,
+        isSmartMode: true,
+        plantType: 'foliage_tropical',
+        potType: 'terracotta',
+        potVolumeLiters: 10.0,
+        soilType: 'standard_potting',
+        wateringsSinceLastFeed: 1,
+      ),
+      Plant(
+        id: 'demo_pancratium_${now.millisecondsSinceEpoch + 2}',
+        name: 'Κρινάκι της Θάλασσας (Demo)',
+        species: 'Pancratium maritimum',
+        wateringIntervalDays: 10,
+        lastWatered: now.subtract(const Duration(days: 5)),
+        location: PlantLocation.balconySouth,
+        isSmartMode: true,
+        plantType: 'bulb_geophyte',
+        potType: 'terracotta',
+        potVolumeLiters: 8.0,
+        soilType: 'sandy_coastal',
+        wateringsSinceLastFeed: 0,
+      ),
+    ];
+
+    for (final p in samples) {
+      await notifier.addPlant(p);
+    }
   }
 
   void _openAddPlantModal(BuildContext context) {
@@ -365,6 +427,7 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
   @override
   Widget build(BuildContext context) {
     ref.watch(weatherProvider);
+    final allPlants = ref.watch(plantListProvider);
     final plants = ref.watch(filteredPlantsProvider);
     final activeFilter = ref.watch(plantFilterProvider);
     final activeSort = ref.watch(plantSortProvider);
@@ -411,7 +474,7 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
         ),
         centerTitle: false,
         actions: [
-          // 1. Εναλλαγή Προβολής (πάντα ορατή για γρήγορο toggle)
+          // 1. Εναλλαγή Προβολής (Λίστα / Κάρτες Πλέγματος)
           IconButton(
             icon: Icon(
               isGridView ? Icons.view_list_outlined : Icons.grid_view_outlined,
@@ -424,7 +487,7 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
             },
           ),
 
-          // Σε Desktop/Tablet δείχνουμε απλωμένα Γλώσσα, Θέμα & Ταξινόμηση
+          // Σε Desktop/Tablet δείχνουμε απλωμένα Γλώσσα, Θέμα, Ταξινόμηση, Οδηγό & Πληροφορίες
           if (isDesktop) ...[
             TextButton(
               onPressed: () {
@@ -450,15 +513,6 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
               tooltip: isDark ? 'Light Mode' : 'Dark Mode',
               onPressed: () {
                 ref.read(themeModeProvider.notifier).toggleTheme();
-              },
-            ),
-            IconButton(
-              icon: const Icon(Icons.info_outline),
-              tooltip: isGreek ? 'Σχετικά με την εφαρμογή' : 'About App',
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const AboutScreen()),
-                );
               },
             ),
             PopupMenuButton<PlantSort>(
@@ -518,6 +572,20 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
                 ),
               ],
             ),
+            IconButton(
+              icon: const Icon(Icons.help_outline),
+              tooltip: isGreek ? 'Γρήγορος οδηγός' : 'Quick Tour',
+              onPressed: () => QuickTourSheet.show(context),
+            ),
+            IconButton(
+              icon: const Icon(Icons.info_outline),
+              tooltip: isGreek ? 'Σχετικά με την εφαρμογή' : 'About App',
+              onPressed: () {
+                Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const AboutScreen()));
+              },
+            ),
           ],
 
           // 2. Κουμπί Λογαριασμού / Cloud Sync
@@ -562,7 +630,7 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
             },
           ),
 
-          // 3. Σε Κινητά: Overflow Menu (⋮) για Θέμα & Γλώσσα
+          // 3. Σε Κινητά: Overflow Menu (⋮) για Θέμα, Γλώσσα, Οδηγό & Πληροφορίες
           if (!isDesktop)
             PopupMenuButton<String>(
               icon: const Icon(Icons.more_vert),
@@ -572,6 +640,8 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
                   ref.read(themeModeProvider.notifier).toggleTheme();
                 } else if (value == 'locale') {
                   ref.read(localeProvider.notifier).toggleLocale();
+                } else if (value == 'tour') {
+                  QuickTourSheet.show(context);
                 } else if (value == 'about') {
                   Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const AboutScreen()),
@@ -614,14 +684,22 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
                 ),
                 const PopupMenuDivider(),
                 PopupMenuItem(
+                  value: 'tour',
+                  child: Row(
+                    children: [
+                      const Icon(Icons.help_outline, size: 20),
+                      const SizedBox(width: 10),
+                      Text(isGreek ? 'Γρήγορος οδηγός' : 'Quick Tour'),
+                    ],
+                  ),
+                ),
+                PopupMenuItem(
                   value: 'about',
                   child: Row(
                     children: [
                       const Icon(Icons.info_outline, size: 20),
                       const SizedBox(width: 10),
-                      Text(
-                        isGreek ? 'Σχετικά με την εφαρμογή' : 'About App',
-                      ),
+                      Text(isGreek ? 'Σχετικά με την εφαρμογή' : 'About App'),
                     ],
                   ),
                 ),
@@ -872,8 +950,15 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
                   ),
                 ),
 
-              // 5. Λίστα ή Πλέγμα Φυτών
-              if (plants.isEmpty)
+              // 5. Λίστα, Πλέγμα ή Welcome Empty State
+              if (plants.isEmpty && allPlants.isEmpty)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                    child: _buildWelcomeEmptyState(context, isDark, isGreek),
+                  ),
+                )
+              else if (plants.isEmpty)
                 SliverFillRemaining(
                   hasScrollBody: false,
                   child: Center(
@@ -934,6 +1019,115 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
         onPressed: () => _openAddPlantModal(context),
         icon: const Icon(Icons.add),
         label: Text(l10n.newPlant),
+      ),
+    );
+  }
+
+  /// Κάρτα Καλωσορίσματος & Γρήγορης Εκκίνησης όταν δεν υπάρχουν ακόμα φυτά
+  Widget _buildWelcomeEmptyState(
+    BuildContext context,
+    bool isDark,
+    bool isGreek,
+  ) {
+    final primary = Theme.of(context).colorScheme.primary;
+
+    return Card(
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: BorderSide(
+          color: isDark ? Colors.grey.shade800 : Colors.green.shade200,
+        ),
+      ),
+      color: Theme.of(context).colorScheme.surface,
+      child: Padding(
+        padding: const EdgeInsets.all(22),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: primary.withValues(alpha: isDark ? 0.22 : 0.12),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Icon(Icons.eco_rounded, size: 30, color: primary),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isGreek
+                            ? 'Καλώς ήρθες στο Plant Tracker!'
+                            : 'Welcome to Plant Tracker!',
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        isGreek
+                            ? 'Ο προσωπικός σου βοηθός ποτίσματος & λίπανσης.'
+                            : 'Your smart watering & fertilizing assistant.',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: isDark
+                              ? Colors.grey.shade400
+                              : Colors.grey.shade600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            _WelcomeStepRow(
+              number: '1',
+              text: isGreek
+                  ? 'Καταχώρησε ένα φυτό (ή διάλεξε είδος από τη βοτανική λίστα).'
+                  : 'Add a plant (or pick a species from the botanical presets).',
+            ),
+            const SizedBox(height: 10),
+            _WelcomeStepRow(
+              number: '2',
+              text: isGreek
+                  ? 'Ρύθμισε τοποθεσία, γλάστρα & υπόστρωμα για αυτόματο υπολογισμό βάσει καιρού.'
+                  : 'Set location, pot & substrate for weather-aware scheduling.',
+            ),
+            const SizedBox(height: 10),
+            _WelcomeStepRow(
+              number: '3',
+              text: isGreek
+                  ? 'Λάβε πρωινές υπενθυμίσεις για πότισμα και λίπανση (NPK).'
+                  : 'Get morning reminders when watering or NPK feeding is due.',
+            ),
+            const SizedBox(height: 20),
+            FilledButton.icon(
+              onPressed: () => _openAddPlantModal(context),
+              icon: const Icon(Icons.add),
+              label: Text(
+                isGreek ? 'Πρόσθεσε το πρώτο σου φυτό' : 'Add your first plant',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: _seedSamplePlants,
+              icon: const Icon(Icons.auto_awesome, size: 18),
+              label: Text(
+                isGreek
+                    ? 'Δοκιμή με 3 έτοιμα φυτά (Demo)'
+                    : 'Try with 3 sample plants (Demo)',
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1552,6 +1746,53 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _WelcomeStepRow extends StatelessWidget {
+  final String number;
+  final String text;
+
+  const _WelcomeStepRow({required this.number, required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 22,
+          height: 22,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: primary.withValues(alpha: isDark ? 0.25 : 0.14),
+            shape: BoxShape.circle,
+          ),
+          child: Text(
+            number,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              color: primary,
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(
+              fontSize: 13,
+              height: 1.35,
+              color: isDark ? Colors.grey.shade300 : Colors.grey.shade800,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -10,6 +10,7 @@ import '../l10n/generated/app_localizations.dart';
 import '../models/plant.dart';
 import '../services/botanical_lookup_service.dart';
 import '../services/smart_watering_engine.dart';
+import '../services/weather_service.dart';
 import '../utils/image_helper.dart';
 
 class AddPlantSheet extends StatefulWidget {
@@ -43,6 +44,7 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
   late double _potVolumeLiters;
   late double _rootDepthMeters;
   late bool _hasMulch;
+  late bool _isSheltered;
   late bool _isDormant;
 
   List<String> _speciesSuggestions = [];
@@ -51,6 +53,11 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
   Timer? _debounceTimer;
 
   bool get _isEditing => widget.initialPlant != null;
+
+  bool get _isOutdoorSelected =>
+      _selectedLocation == PlantLocation.balconySouth ||
+      _selectedLocation == PlantLocation.balconyNorth ||
+      _selectedLocation == PlantLocation.garden;
 
   @override
   void initState() {
@@ -74,6 +81,7 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
     _potVolumeLiters = p?.potVolumeLiters ?? 4.0;
     _rootDepthMeters = p?.rootDepthMeters ?? 0.40;
     _hasMulch = p?.hasMulch ?? false;
+    _isSheltered = p?.isSheltered ?? false;
     _isDormant = p?.isDormant ?? false;
 
     _nameController.addListener(_onNameChanged);
@@ -85,20 +93,48 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
 
   int get _liveSmartPreviewDays {
     final base = int.tryParse(_intervalController.text.trim()) ?? 7;
-    return SmartWateringEngine.calculateNextIntervalDays(
+    final liveWeather = WeatherService.latestSnapshot;
+    final calculated = SmartWateringEngine.calculateNextIntervalDays(
       baseInterval: base > 0 ? base.toDouble() : 7.0,
       plantType: _plantType,
       plantingEnvironment: _plantingEnvironment,
       potType: _plantingEnvironment == 'in_ground' ? 'none_ground' : _potType,
       soilType: _soilType,
       locationType: _selectedLocation.smartLocationType,
-      meanEt0: MediterraneanClimateHelper.currentEt0(),
+      meanEt0: liveWeather?.meanEt0 ?? MediterraneanClimateHelper.currentEt0(),
       potVolumeLiters: _potVolumeLiters,
       rootDepthMeters: _rootDepthMeters,
-      dayLengthHours: MediterraneanClimateHelper.currentDayLength(),
+      dayLengthHours:
+          liveWeather?.todayDaylightHours ??
+          MediterraneanClimateHelper.currentDayLength(),
       hasMulch: _hasMulch,
       isDormant: _isDormant,
     );
+
+    int rainBonus = 0;
+    if (_isOutdoorSelected && !_isSheltered) {
+      final rainMm = liveWeather?.upcomingRainMm ?? 0.0;
+      if (rainMm >= 12.0) {
+        rainBonus = 2;
+      } else if (rainMm >= 6.0) {
+        rainBonus = 1;
+      }
+    }
+
+    return (calculated + rainBonus).clamp(1, 45);
+  }
+
+  void _applySpeciesPreset(String species) {
+    final preset = BotanicalLookupService.inferSmartDefaults(species);
+    if (preset == null) return;
+    setState(() {
+      _plantType = preset.plantType;
+      _soilType = preset.soilType;
+      _isDormant = preset.isDormantNow;
+      if (!_isEditing) {
+        _intervalController.text = preset.suggestedBaseInterval.toString();
+      }
+    });
   }
 
   void _onNameChanged() {
@@ -289,6 +325,7 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
       potVolumeLiters: _potVolumeLiters,
       rootDepthMeters: _rootDepthMeters,
       hasMulch: _hasMulch,
+      isSheltered: _isSheltered,
       isDormant: _isDormant,
       wateringsSinceLastFeed: widget.initialPlant?.wateringsSinceLastFeed ?? 0,
       lastFertilized: widget.initialPlant?.lastFertilized,
@@ -449,6 +486,7 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
                           _speciesSuggestions = [];
                         });
                         _ignoreSpeciesListener = false;
+                        _applySpeciesPreset(suggestion);
                       },
                     );
                   }).toList(),
@@ -543,7 +581,12 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
                   children: [
                     SwitchListTile(
                       value: _isSmartMode,
-                      onChanged: (val) => setState(() => _isSmartMode = val),
+                      onChanged: (val) {
+                        setState(() => _isSmartMode = val);
+                        if (val && _speciesController.text.trim().isNotEmpty) {
+                          _applySpeciesPreset(_speciesController.text.trim());
+                        }
+                      },
                       secondary: Icon(
                         Icons.auto_awesome,
                         color: Theme.of(context).colorScheme.primary,
@@ -613,8 +656,8 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
                                   Expanded(
                                     child: Text(
                                       isGreek
-                                          ? 'Υπολογισμένο διάστημα για αυτόν τον μήνα: $_liveSmartPreviewDays ημέρες'
-                                          : 'Calculated interval for this month: $_liveSmartPreviewDays days',
+                                          ? 'Υπολογισμένο διάστημα τώρα: $_liveSmartPreviewDays ημέρες'
+                                          : 'Calculated interval right now: $_liveSmartPreviewDays days',
                                       style: TextStyle(
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.bold,
@@ -912,7 +955,23 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
                                 ],
                               ),
 
-                            // 6. Κατάσταση Ληθάργου
+                            // 6. Προστασία από βροχή (για μπαλκόνι ή κήπο)
+                            if (_isOutdoorSelected)
+                              CheckboxListTile(
+                                dense: true,
+                                contentPadding: EdgeInsets.zero,
+                                value: _isSheltered,
+                                onChanged: (v) =>
+                                    setState(() => _isSheltered = v ?? false),
+                                title: Text(
+                                  isGreek
+                                      ? 'Υπό στέγαστρο (προστατευμένο από βροχή)'
+                                      : 'Under roof/awning (sheltered from rain)',
+                                  style: const TextStyle(fontSize: 13),
+                                ),
+                              ),
+
+                            // 7. Κατάσταση Ληθάργου
                             CheckboxListTile(
                               dense: true,
                               contentPadding: EdgeInsets.zero,

@@ -2,8 +2,8 @@
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/plant.dart';
@@ -163,11 +163,55 @@ class PlantNotifier extends Notifier<List<Plant>> {
       0,
     );
 
+    String notificationLabel = plant.name;
+    if (plant.isSmartMode) {
+      final nextFeedCheck = plant
+          .copyWith(wateringsSinceLastFeed: plant.wateringsSinceLastFeed + 1)
+          .evaluateFertilizer(isGreek: true);
+      if (nextFeedCheck.shouldFertilize) {
+        notificationLabel = '${plant.name} (+ Λίπανση / NPK)';
+      }
+    }
+
     NotificationService().schedulePlantWatering(
       notificationId: _getNotificationId(plant.id),
-      plantName: plant.name,
+      plantName: notificationLabel,
       scheduledDate: reminderDateTime,
     );
+  }
+
+  /// Αυτο-βαθμονόμηση baseInterval όταν υπάρχει συστηματική απόκλιση >= 2 ημερών
+  /// σε 2 συνεχόμενα ποτίσματα της ίδιας φοράς (νωρίτερα ή αργότερα).
+  int _computeCalibratedBaseInterval(Plant plant, DateTime now) {
+    if (!plant.isSmartMode) return plant.wateringIntervalDays;
+
+    final actualDays = now.difference(plant.lastWatered).inDays;
+    final predictedDays = plant.effectiveWateringInterval;
+
+    // Αγνοούμε αυθημερόν διπλά πατήματα (< 1 ημέρα) ή ακραίες απουσίες (> 2x πρόβλεψη)
+    if (actualDays < 1 || actualDays > predictedDays * 2) {
+      return plant.wateringIntervalDays;
+    }
+
+    final diff = actualDays - predictedDays;
+    if (diff.abs() < 2) {
+      return plant.wateringIntervalDays;
+    }
+
+    if (plant.wateringHistory.isNotEmpty) {
+      final prevInterval = plant.lastWatered
+          .difference(plant.wateringHistory.first)
+          .inDays;
+      final prevDiff = prevInterval - predictedDays;
+
+      if (diff <= -2 && prevDiff <= -1) {
+        return (plant.wateringIntervalDays - 1).clamp(2, 30);
+      } else if (diff >= 2 && prevDiff >= 1) {
+        return (plant.wateringIntervalDays + 1).clamp(2, 30);
+      }
+    }
+
+    return plant.wateringIntervalDays;
   }
 
   Future<void> addPlant(Plant plant) async {
@@ -208,11 +252,14 @@ class PlantNotifier extends Notifier<List<Plant>> {
 
   Future<void> waterPlant(String id) async {
     Plant? updated;
+    final now = DateTime.now();
+
     state = [
       for (final plant in state)
         if (plant.id == id)
           updated = plant.copyWith(
-            lastWatered: DateTime.now(),
+            wateringIntervalDays: _computeCalibratedBaseInterval(plant, now),
+            lastWatered: now,
             wateringHistory: [plant.lastWatered, ...plant.wateringHistory],
             wateringsSinceLastFeed: plant.wateringsSinceLastFeed + 1,
           )
@@ -308,6 +355,7 @@ class PlantNotifier extends Notifier<List<Plant>> {
       if (targetSet.contains(plant.id) && plant.needsWater) {
         previousSnapshots.add(plant);
         final watered = plant.copyWith(
+          wateringIntervalDays: _computeCalibratedBaseInterval(plant, now),
           lastWatered: now,
           wateringHistory: [now, ...plant.wateringHistory],
           wateringsSinceLastFeed: plant.wateringsSinceLastFeed + 1,

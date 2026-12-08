@@ -78,6 +78,7 @@ class Plant {
   final double potVolumeLiters;
   final double rootDepthMeters;
   final bool hasMulch;
+  final bool isSheltered;
   final bool isDormant;
   final int wateringsSinceLastFeed;
   final DateTime? lastFertilized;
@@ -99,6 +100,7 @@ class Plant {
     this.potVolumeLiters = 4.0,
     this.rootDepthMeters = 0.40,
     this.hasMulch = false,
+    this.isSheltered = false,
     this.isDormant = false,
     this.wateringsSinceLastFeed = 0,
     this.lastFertilized,
@@ -121,6 +123,7 @@ class Plant {
     double? potVolumeLiters,
     double? rootDepthMeters,
     bool? hasMulch,
+    bool? isSheltered,
     bool? isDormant,
     int? wateringsSinceLastFeed,
     DateTime? lastFertilized,
@@ -142,11 +145,27 @@ class Plant {
       potVolumeLiters: potVolumeLiters ?? this.potVolumeLiters,
       rootDepthMeters: rootDepthMeters ?? this.rootDepthMeters,
       hasMulch: hasMulch ?? this.hasMulch,
+      isSheltered: isSheltered ?? this.isSheltered,
       isDormant: isDormant ?? this.isDormant,
       wateringsSinceLastFeed:
           wateringsSinceLastFeed ?? this.wateringsSinceLastFeed,
       lastFertilized: lastFertilized ?? this.lastFertilized,
     );
+  }
+
+  /// Ελέγχει αν η τοποθεσία είναι εξωτερικός χώρος (μπαλκόνι ή κήπος)
+  bool get isOutdoorLocation =>
+      location == PlantLocation.garden ||
+      location == PlantLocation.balconySouth ||
+      location == PlantLocation.balconyNorth;
+
+  /// Υπολογίζει πίστωση ημερών λόγω επερχόμενης βροχής (μόνο για ακάλυπτα εξωτερικά φυτά)
+  int get rainwaterOffsetDays {
+    if (!isSmartMode || !isOutdoorLocation || isSheltered) return 0;
+    final rainMm = WeatherService.latestSnapshot?.upcomingRainMm ?? 0.0;
+    if (rainMm >= 12.0) return 2;
+    if (rainMm >= 6.0) return 1;
+    return 0;
   }
 
   /// Υπολογίζει το διάστημα με το Smart Engine ανεξάρτητα από το αν είναι ενεργό
@@ -170,9 +189,11 @@ class Plant {
     );
   }
 
-  /// Ενεργό διάστημα ποτίσματος (Χειροκίνητο ή Smart Engine)
-  int get effectiveWateringInterval =>
-      isSmartMode ? smartCalculatedInterval : wateringIntervalDays;
+  /// Ενεργό διάστημα ποτίσματος (Χειροκίνητο ή Smart Engine + Πίστωση Βροχής)
+  int get effectiveWateringInterval {
+    if (!isSmartMode) return wateringIntervalDays;
+    return (smartCalculatedInterval + rainwaterOffsetDays).clamp(1, 45);
+  }
 
   /// Αξιολόγηση λίπανσης βάσει SmartFertilizerEngine
   FertilizerDecision evaluateFertilizer({required bool isGreek}) {
@@ -251,6 +272,7 @@ class Plant {
       'potVolumeLiters': potVolumeLiters,
       'rootDepthMeters': rootDepthMeters,
       'hasMulch': hasMulch,
+      'isSheltered': isSheltered,
       'isDormant': isDormant,
       'wateringsSinceLastFeed': wateringsSinceLastFeed,
       'lastFertilized': lastFertilized?.toIso8601String(),
@@ -291,6 +313,7 @@ class Plant {
       potVolumeLiters: (map['potVolumeLiters'] as num?)?.toDouble() ?? 4.0,
       rootDepthMeters: (map['rootDepthMeters'] as num?)?.toDouble() ?? 0.40,
       hasMulch: (map['hasMulch'] as bool?) ?? false,
+      isSheltered: (map['isSheltered'] as bool?) ?? false,
       isDormant: (map['isDormant'] as bool?) ?? false,
       wateringsSinceLastFeed:
           (map['wateringsSinceLastFeed'] as num?)?.toInt() ?? 0,

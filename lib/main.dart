@@ -779,6 +779,10 @@ class PlantListScreen extends ConsumerWidget {
     final needsWater = plant.needsWater;
     final imageProvider = ImageHelper.getImageProvider(plant.imageUrl);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isGreek = Localizations.localeOf(context).languageCode == 'el';
+    final needsFeed =
+        plant.isSmartMode &&
+        plant.evaluateFertilizer(isGreek: isGreek).shouldFertilize;
 
     final statusColor = needsWater
         ? (isDark ? Colors.orange.shade300 : Colors.orange.shade800)
@@ -889,16 +893,32 @@ class PlantListScreen extends ConsumerWidget {
                       top: 8,
                       right: 8,
                       child: Container(
-                        padding: const EdgeInsets.all(4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: (isDark ? Colors.black : Colors.white)
-                              .withValues(alpha: 0.82),
-                          shape: BoxShape.circle,
+                              .withValues(alpha: 0.85),
+                          borderRadius: BorderRadius.circular(12),
                         ),
-                        child: Icon(
-                          Icons.auto_awesome,
-                          size: 13,
-                          color: Theme.of(context).colorScheme.primary,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.auto_awesome,
+                              size: 13,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                            if (needsFeed) ...[
+                              const SizedBox(width: 4),
+                              Icon(
+                                Icons.science_rounded,
+                                size: 13,
+                                color: Colors.amber.shade700,
+                              ),
+                            ],
+                          ],
                         ),
                       ),
                     ),
@@ -1002,6 +1022,10 @@ class PlantListScreen extends ConsumerWidget {
     final imageProvider = ImageHelper.getImageProvider(plant.imageUrl);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
+    final isGreek = Localizations.localeOf(context).languageCode == 'el';
+    final needsFeed =
+        plant.isSmartMode &&
+        plant.evaluateFertilizer(isGreek: isGreek).shouldFertilize;
 
     return Dismissible(
       key: Key('dismissible_${plant.id}'),
@@ -1163,6 +1187,52 @@ class PlantListScreen extends ConsumerWidget {
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
+                          if (needsFeed)
+                            Padding(
+                              padding: const EdgeInsets.only(left: 6),
+                              child: Tooltip(
+                                message: isGreek
+                                    ? 'Ώρα για λίπανση!'
+                                    : 'Fertilizer due!',
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: isDark
+                                        ? Colors.amber.shade900.withValues(
+                                            alpha: 0.4,
+                                          )
+                                        : Colors.amber.shade100,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.science_rounded,
+                                        size: 13,
+                                        color: isDark
+                                            ? Colors.amber.shade300
+                                            : Colors.amber.shade900,
+                                      ),
+                                      const SizedBox(width: 3),
+                                      Text(
+                                        'NPK',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.bold,
+                                          color: isDark
+                                              ? Colors.amber.shade200
+                                              : Colors.amber.shade900,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
                           if (plant.isSmartMode)
                             Padding(
                               padding: const EdgeInsets.only(left: 6),

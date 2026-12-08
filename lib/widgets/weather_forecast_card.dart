@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../controllers/plant_controller.dart';
 import '../services/weather_service.dart';
 
 class WeatherForecastCard extends ConsumerWidget {
@@ -23,7 +24,9 @@ class WeatherForecastCard extends ConsumerWidget {
     if (code == 0) return Colors.amber.shade600;
     if (code <= 3) return isDark ? Colors.blueGrey.shade300 : Colors.blueGrey;
     if (code <= 82) return Colors.blue.shade500;
-    return Colors.deepPurple.shade400;
+    return Icons.thunderstorm_rounded == _iconForWmoCode(code)
+        ? Colors.deepPurple.shade400
+        : Colors.blue.shade500;
   }
 
   String _dayShortName(DateTime date, bool isGreek) {
@@ -56,6 +59,7 @@ class WeatherForecastCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final weatherAsync = ref.watch(weatherProvider);
+    final plants = ref.watch(plantListProvider);
     final isGreek = Localizations.localeOf(context).languageCode == 'el';
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -79,6 +83,27 @@ class WeatherForecastCard extends ConsumerWidget {
         if (weather == null) return const SizedBox.shrink();
 
         final hasRainSoon = weather.upcomingRainMm >= 5.0;
+
+        // Έλεγχος ακραίων θερμοκρασιών στις επόμενες 48 ώρες
+        final next48h = weather.forecast6Days.take(2).toList();
+        final minTemp48h = next48h.isEmpty
+            ? weather.currentTemp
+            : next48h.map((d) => d.tempMin).reduce((a, b) => a < b ? a : b);
+        final maxTemp48h = next48h.isEmpty
+            ? weather.currentTemp
+            : next48h.map((d) => d.tempMax).reduce((a, b) => a > b ? a : b);
+
+        final hasFrostRisk = minTemp48h <= 2.0;
+        final hasHeatwaveRisk = maxTemp48h >= 35.0;
+
+        final vulnerableOutdoorCount = plants
+            .where(
+              (p) =>
+                  p.isOutdoorLocation &&
+                  (p.plantType == 'foliage_tropical' ||
+                      p.plantType == 'succulent_cactus'),
+            )
+            .length;
 
         return Card(
           elevation: 0,
@@ -119,11 +144,14 @@ class WeatherForecastCard extends ConsumerWidget {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
-                                  weather.location.name,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 15,
+                                Flexible(
+                                  child: Text(
+                                    weather.location.name,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 15,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                                 const SizedBox(width: 4),
@@ -166,38 +194,46 @@ class WeatherForecastCard extends ConsumerWidget {
                   ],
                 ),
 
-                // 2. Ειδοποίηση Βροχόπτωσης (αν αναμένεται >= 5mm)
+                // 2A. Alert Παγετού (<= 2°C)
+                if (hasFrostRisk) ...[
+                  const SizedBox(height: 10),
+                  _WeatherAlertBanner(
+                    icon: Icons.ac_unit_rounded,
+                    color: Colors.cyan,
+                    isDark: isDark,
+                    text: isGreek
+                        ? (vulnerableOutdoorCount > 0
+                              ? 'Κίνδυνος παγετού (${minTemp48h.round()}°C)! Έχεις $vulnerableOutdoorCount ευαίσθητα φυτά έξω — προστάτεψέ τα.'
+                              : 'Χαμηλές θερμοκρασίες (${minTemp48h.round()}°C) — έλεγξε τα ευαίσθητα φυτά μπαλκονιού.')
+                        : (vulnerableOutdoorCount > 0
+                              ? 'Frost risk (${minTemp48h.round()}°C)! You have $vulnerableOutdoorCount sensitive outdoor plants — protect them.'
+                              : 'Low temperatures (${minTemp48h.round()}°C) — check sensitive outdoor plants.'),
+                  ),
+                ],
+
+                // 2B. Alert Καύσωνα (>= 35°C)
+                if (hasHeatwaveRisk) ...[
+                  const SizedBox(height: 10),
+                  _WeatherAlertBanner(
+                    icon: Icons.local_fire_department_rounded,
+                    color: Colors.deepOrange,
+                    isDark: isDark,
+                    text: isGreek
+                        ? 'Καύσωνας (${maxTemp48h.round()}°C) — προτίμησε πρωινό πότισμα, σκίαση & παύση λίπανσης.'
+                        : 'Heatwave (${maxTemp48h.round()}°C) — water early morning, provide shade & pause fertilizing.',
+                  ),
+                ],
+
+                // 2C. Ειδοποίηση Βροχόπτωσης (>= 5mm)
                 if (hasRainSoon) ...[
                   const SizedBox(height: 10),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? Colors.blue.shade900.withValues(alpha: 0.35)
-                          : Colors.blue.shade100.withValues(alpha: 0.7),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.umbrella_rounded,
-                          size: 16,
-                          color: Colors.blue,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            isGreek
-                                ? 'Αναμένεται βροχή (~${weather.upcomingRainMm.toStringAsFixed(1)} mm) — έλεγξε τα εξωτερικά φυτά πριν ποτίσεις.'
-                                : 'Rain expected (~${weather.upcomingRainMm.toStringAsFixed(1)} mm) — check outdoor plants before watering.',
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                        ),
-                      ],
-                    ),
+                  _WeatherAlertBanner(
+                    icon: Icons.umbrella_rounded,
+                    color: Colors.blue,
+                    isDark: isDark,
+                    text: isGreek
+                        ? 'Αναμένεται βροχή (~${weather.upcomingRainMm.toStringAsFixed(1)} mm) — έλεγξε τα εξωτερικά φυτά πριν ποτίσεις.'
+                        : 'Rain expected (~${weather.upcomingRainMm.toStringAsFixed(1)} mm) — check outdoor plants before watering.',
                   ),
                 ],
 
@@ -266,6 +302,45 @@ class WeatherForecastCard extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _WeatherAlertBanner extends StatelessWidget {
+  final IconData icon;
+  final MaterialColor color;
+  final bool isDark;
+  final String text;
+
+  const _WeatherAlertBanner({
+    required this.icon,
+    required this.color,
+    required this.isDark,
+    required this.text,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: isDark
+            ? color.shade900.withValues(alpha: 0.35)
+            : color.shade100.withValues(alpha: 0.7),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 16, color: isDark ? color.shade300 : color.shade700),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

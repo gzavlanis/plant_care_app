@@ -1,6 +1,20 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
+class SmartPlantPreset {
+  final String plantType;
+  final String soilType;
+  final int suggestedBaseInterval;
+  final bool isDormantNow;
+
+  const SmartPlantPreset({
+    required this.plantType,
+    required this.soilType,
+    required this.suggestedBaseInterval,
+    this.isDormantNow = false,
+  });
+}
+
 class BotanicalLookupService {
   static final Dio _gbifDio = Dio(
     BaseOptions(
@@ -161,8 +175,9 @@ class BotanicalLookupService {
         );
 
         final wikiData = wikiResponse.data as Map<String, dynamic>;
-        final pages = (wikiData['query'] as Map<String, dynamic>?)?['pages']
-        as Map<String, dynamic>?;
+        final pages =
+            (wikiData['query'] as Map<String, dynamic>?)?['pages']
+                as Map<String, dynamic>?;
 
         if (pages != null) {
           for (final page in pages.values) {
@@ -170,7 +185,7 @@ class BotanicalLookupService {
             final langlinks = pageMap['langlinks'] as List<dynamic>?;
             if (langlinks != null && langlinks.isNotEmpty) {
               final enTitle =
-              (langlinks.first as Map<String, dynamic>)['*'] as String?;
+                  (langlinks.first as Map<String, dynamic>)['*'] as String?;
               if (enTitle != null && enTitle.isNotEmpty) {
                 final verified = await _verifyPlantInGbif(enTitle);
                 if (verified != null) {
@@ -216,10 +231,7 @@ class BotanicalLookupService {
     try {
       final response = await _gbifDio.get(
         '/species/suggest',
-        queryParameters: {
-          'q': clean,
-          'limit': 20, // Χωρίς περιορισμό rank ώστε να φέρνει τα πιο δημοφιλή πρώτα
-        },
+        queryParameters: {'q': clean, 'limit': 20},
       );
 
       final data = response.data as List<dynamic>;
@@ -229,8 +241,8 @@ class BotanicalLookupService {
         final map = item as Map<String, dynamic>;
         final kingdom = map['kingdom']?.toString().toLowerCase();
         final rank = map['rank']?.toString().toUpperCase();
-        final rawName =
-        (map['canonicalName'] ?? map['scientificName'])?.toString();
+        final rawName = (map['canonicalName'] ?? map['scientificName'])
+            ?.toString();
 
         // Κρατάμε μόνο φυτά (Plantae) και είδη (SPECIES) που ξεκινούν από το prefix
         if (kingdom == 'plantae' &&
@@ -255,15 +267,88 @@ class BotanicalLookupService {
     }
   }
 
+  /// 4. Αυτόματες προεπιλογές παραμέτρων Smart Engine βάσει επιστημονικού ονόματος
+  static SmartPlantPreset? inferSmartDefaults(String species) {
+    final s = species.trim().toLowerCase();
+    if (s.isEmpty) return null;
+
+    final month = DateTime.now().month;
+    final isSummer = month >= 6 && month <= 9;
+
+    // Επίγειες & επιφυτικές ορχιδέες
+    if (RegExp(
+      r'\b(orchis|himantoglossum|ophrys|serapias|anacamptis|phalaenopsis|dendrobium|cattleya)\b',
+    ).hasMatch(s)) {
+      final isTerrestrialMed = RegExp(
+        r'\b(orchis|himantoglossum|ophrys|serapias|anacamptis)\b',
+      ).hasMatch(s);
+      return SmartPlantPreset(
+        plantType: 'flowering_bulb',
+        soilType: 'bark_orchid',
+        suggestedBaseInterval: 7,
+        isDormantNow: isTerrestrialMed && isSummer,
+      );
+    }
+
+    // Μεσογειακοί βολβοί & γεώφυτα με θερινό λήθαργο
+    if (RegExp(
+      r'\b(pancratium|drimia|urginea|amaryllis|narcissus|anemone|cyclamen|ranunculus|freesia|tulipa|hippeastrum)\b',
+    ).hasMatch(s)) {
+      final hasSummerDormancy = RegExp(
+        r'\b(pancratium|drimia|urginea|amaryllis|anemone|cyclamen)\b',
+      ).hasMatch(s);
+      return SmartPlantPreset(
+        plantType: 'flowering_bulb',
+        soilType: s.contains('pancratium')
+            ? 'sandy_coastal'
+            : 'balanced_potting',
+        suggestedBaseInterval: 8,
+        isDormantNow: hasSummerDormancy && isSummer,
+      );
+    }
+
+    // Κωνοφόρα, ξυλώδη & Bonsai
+    if (RegExp(
+      r'\b(pinus|cupressus|juniperus|cedrus|picea|acer|olea|platanus|pistacia|citrus|bougainvillea|paeonia|ficus)\b',
+    ).hasMatch(s)) {
+      return const SmartPlantPreset(
+        plantType: 'woody_bonsai',
+        soilType: 'inorganic_succulent',
+        suggestedBaseInterval: 6,
+      );
+    }
+
+    // Παχύφυτα & Κάκτοι
+    if (RegExp(
+      r'\b(crassula|echeveria|aloe|haworthia|opuntia|sedum|agave|euphorbia|kalanchoe|sempervivum|mammillaria|dracaena|zamioculcas)\b',
+    ).hasMatch(s)) {
+      return const SmartPlantPreset(
+        plantType: 'succulent_cactus',
+        soilType: 'inorganic_succulent',
+        suggestedBaseInterval: 14,
+      );
+    }
+
+    // Τροπικά & Φυλλώδη
+    if (RegExp(
+      r'\b(monstera|epipremnum|scindapsus|philodendron|calathea|goeppertia|maranta|spathiphyllum|anthurium|coffea|plumeria|brighamia|persea|gardenia|rhododendron)\b',
+    ).hasMatch(s)) {
+      return const SmartPlantPreset(
+        plantType: 'foliage_tropical',
+        soilType: 'peat_heavy',
+        suggestedBaseInterval: 6,
+      );
+    }
+
+    return null;
+  }
+
   /// Βοηθητική μέθοδος επαλήθευσης φυτού στο GBIF
   static Future<String?> _verifyPlantInGbif(String name) async {
     try {
       final res = await _gbifDio.get(
         '/species/match',
-        queryParameters: {
-          'name': name,
-          'kingdom': 'Plantae',
-        },
+        queryParameters: {'name': name, 'kingdom': 'Plantae'},
       );
       final data = res.data as Map<String, dynamic>;
       if (data['matchType'] != 'NONE' && data['canonicalName'] != null) {

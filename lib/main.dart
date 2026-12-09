@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:country_flags/country_flags.dart';
 
 import 'controllers/auth_controller.dart';
 import 'controllers/plant_controller.dart';
@@ -64,7 +65,8 @@ class PlantTrackerApp extends ConsumerWidget {
     final locale = ref.watch(localeProvider);
 
     return MaterialApp(
-      title: 'Plant Tracker',
+      onGenerateTitle: (context) =>
+          AppLocalizations.of(context)?.appTitle ?? 'Plant Tracker',
       debugShowCheckedModeBanner: false,
       themeMode: themeMode,
       locale: locale,
@@ -243,6 +245,15 @@ class PlantListScreen extends ConsumerStatefulWidget {
 class _PlantListScreenState extends ConsumerState<PlantListScreen> {
   late final AppLifecycleListener _lifecycleListener;
 
+  static const _supportedLanguages = [
+    (code: 'en', countryCode: 'GB', label: 'English'),
+    (code: 'el', countryCode: 'GR', label: 'Ελληνικά'),
+    (code: 'fr', countryCode: 'FR', label: 'Français'),
+    (code: 'de', countryCode: 'DE', label: 'Deutsch'),
+    (code: 'it', countryCode: 'IT', label: 'Italiano'),
+    (code: 'es', countryCode: 'ES', label: 'Español'),
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -267,14 +278,98 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
     super.dispose();
   }
 
-  Future<void> _seedSamplePlants() async {
+  void _showLanguagePicker(BuildContext context, AppLocalizations l10n) {
+    final currentCode = ref.read(localeProvider).languageCode;
+    final isDesktop = MediaQuery.sizeOf(context).width >= 720;
+
+    Widget buildList(BuildContext ctx) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: _supportedLanguages.map((lang) {
+          final isSelected = lang.code == currentCode;
+          return ListTile(
+            leading: CountryFlag.fromCountryCode(
+              lang.countryCode,
+              theme: const ImageTheme(
+                width: 26,
+                height: 19,
+                shape: RoundedRectangle(4),
+              ),
+            ),
+            title: Text(
+              lang.label,
+              style: TextStyle(
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+              ),
+            ),
+            trailing: isSelected
+                ? Icon(Icons.check, color: Theme.of(ctx).colorScheme.primary)
+                : null,
+            onTap: () {
+              ref.read(localeProvider.notifier).setLocale(Locale(lang.code));
+              Navigator.of(ctx).pop();
+            },
+          );
+        }).toList(),
+      );
+    }
+
+    if (isDesktop) {
+      showDialog(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(l10n.languageTitle),
+          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+          content: SizedBox(width: 280, child: buildList(ctx)),
+        ),
+      );
+      return;
+    }
+
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 10,
+                ),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    l10n.languageTitle,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+              const Divider(height: 1),
+              buildList(ctx),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _seedSamplePlants(AppLocalizations l10n) async {
     final now = DateTime.now();
     final notifier = ref.read(plantListProvider.notifier);
 
     final samples = [
       Plant(
         id: 'demo_pothos_${now.millisecondsSinceEpoch}',
-        name: 'Πόθος (Demo)',
+        name: l10n.samplePothosName,
         species: 'Epipremnum aureum',
         wateringIntervalDays: 7,
         lastWatered: now.subtract(const Duration(days: 7)),
@@ -288,7 +383,7 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
       ),
       Plant(
         id: 'demo_monstera_${now.millisecondsSinceEpoch + 1}',
-        name: 'Μονστέρα (Demo)',
+        name: l10n.sampleMonsteraName,
         species: 'Monstera deliciosa',
         wateringIntervalDays: 8,
         lastWatered: now.subtract(const Duration(days: 3)),
@@ -297,18 +392,18 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
         plantType: 'foliage_tropical',
         potType: 'terracotta',
         potVolumeLiters: 10.0,
-        soilType: 'standard_potting',
+        soilType: 'balanced_potting',
         wateringsSinceLastFeed: 1,
       ),
       Plant(
         id: 'demo_pancratium_${now.millisecondsSinceEpoch + 2}',
-        name: 'Κρινάκι της Θάλασσας (Demo)',
+        name: l10n.sampleSeaDaffodilName,
         species: 'Pancratium maritimum',
         wateringIntervalDays: 10,
         lastWatered: now.subtract(const Duration(days: 5)),
         location: PlantLocation.balconySouth,
         isSmartMode: true,
-        plantType: 'bulb_geophyte',
+        plantType: 'flowering_bulb',
         potType: 'terracotta',
         potVolumeLiters: 8.0,
         soilType: 'sandy_coastal',
@@ -372,7 +467,7 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
     ScaffoldMessenger.of(context).clearSnackBars();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(l10n.plantWatered(plant.name)),
+        content: Text(l10n.plantWatered(plant.localizedName(context))),
         duration: const Duration(seconds: 4),
         action: SnackBarAction(
           label: l10n.undo,
@@ -403,15 +498,10 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
 
     if (!context.mounted || snapshots.isEmpty) return;
 
-    final isGreek = Localizations.localeOf(context).languageCode == 'el';
-    final message = isGreek
-        ? 'Ποτίστηκαν ${snapshots.length} φυτά!'
-        : 'Watered ${snapshots.length} plants!';
-
     ScaffoldMessenger.of(context).clearSnackBars();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Text(l10n.wateredMultipleSuccess(snapshots.length)),
         duration: const Duration(seconds: 5),
         action: SnackBarAction(
           label: l10n.undo,
@@ -437,7 +527,6 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
     final l10n = AppLocalizations.of(context)!;
     final isDesktop = MediaQuery.sizeOf(context).width >= 720;
     final thirstyPlants = plants.where((p) => p.needsWater).toList();
-    final isGreek = currentLocale.languageCode == 'el';
 
     return Scaffold(
       appBar: AppBar(
@@ -479,9 +568,7 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
             icon: Icon(
               isGridView ? Icons.view_list_outlined : Icons.grid_view_outlined,
             ),
-            tooltip: isGridView
-                ? (isGreek ? 'Προβολή Λίστας' : 'List View')
-                : (isGreek ? 'Προβολή Καρτών' : 'Grid View'),
+            tooltip: isGridView ? l10n.listViewTooltip : l10n.gridViewTooltip,
             onPressed: () {
               ref.read(plantGridViewProvider.notifier).toggle();
             },
@@ -489,35 +576,49 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
 
           // Σε Desktop/Tablet δείχνουμε απλωμένα Γλώσσα, Θέμα, Ταξινόμηση, Οδηγό & Πληροφορίες
           if (isDesktop) ...[
-            TextButton(
-              onPressed: () {
-                ref.read(localeProvider.notifier).toggleLocale();
+            Builder(
+              builder: (context) {
+                final currentLang = _supportedLanguages.firstWhere(
+                  (l) => l.code == currentLocale.languageCode,
+                  orElse: () => _supportedLanguages.first,
+                );
+                return TextButton.icon(
+                  onPressed: () => _showLanguagePicker(context, l10n),
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(52, 36),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                  icon: CountryFlag.fromCountryCode(
+                    currentLang.countryCode,
+                    theme: const ImageTheme(
+                      width: 20,
+                      height: 15,
+                      shape: RoundedRectangle(3),
+                    ),
+                  ),
+                  label: Text(
+                    currentLocale.languageCode.toUpperCase(),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                );
               },
-              style: TextButton.styleFrom(
-                minimumSize: const Size(36, 36),
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-              ),
-              child: Text(
-                currentLocale.languageCode.toUpperCase(),
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 13,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ),
             ),
             IconButton(
               icon: Icon(
                 isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
               ),
-              tooltip: isDark ? 'Light Mode' : 'Dark Mode',
+              tooltip: isDark ? l10n.lightModeTooltip : l10n.darkModeTooltip,
               onPressed: () {
                 ref.read(themeModeProvider.notifier).toggleTheme();
               },
             ),
             PopupMenuButton<PlantSort>(
               icon: const Icon(Icons.sort),
-              tooltip: 'Sort',
+              tooltip: l10n.sortTooltip,
               onSelected: (sort) {
                 ref.read(plantSortProvider.notifier).setSort(sort);
               },
@@ -574,12 +675,12 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
             ),
             IconButton(
               icon: const Icon(Icons.help_outline),
-              tooltip: isGreek ? 'Γρήγορος οδηγός' : 'Quick Tour',
+              tooltip: l10n.tourTitle,
               onPressed: () => QuickTourSheet.show(context),
             ),
             IconButton(
               icon: const Icon(Icons.info_outline),
-              tooltip: isGreek ? 'Σχετικά με την εφαρμογή' : 'About App',
+              tooltip: l10n.aboutTitle,
               onPressed: () {
                 Navigator.of(
                   context,
@@ -634,12 +735,12 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
           if (!isDesktop)
             PopupMenuButton<String>(
               icon: const Icon(Icons.more_vert),
-              tooltip: isGreek ? 'Περισσότερα' : 'More',
+              tooltip: l10n.moreTooltip,
               onSelected: (value) {
                 if (value == 'theme') {
                   ref.read(themeModeProvider.notifier).toggleTheme();
                 } else if (value == 'locale') {
-                  ref.read(localeProvider.notifier).toggleLocale();
+                  _showLanguagePicker(context, l10n);
                 } else if (value == 'tour') {
                   QuickTourSheet.show(context);
                 } else if (value == 'about') {
@@ -660,11 +761,7 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
                         size: 20,
                       ),
                       const SizedBox(width: 10),
-                      Text(
-                        isDark
-                            ? (isGreek ? 'Φωτεινό θέμα' : 'Light mode')
-                            : (isGreek ? 'Σκούρο θέμα' : 'Dark mode'),
-                      ),
+                      Text(isDark ? l10n.lightModeMenu : l10n.darkModeMenu),
                     ],
                   ),
                 ),
@@ -672,12 +769,22 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
                   value: 'locale',
                   child: Row(
                     children: [
-                      const Icon(Icons.language, size: 20),
+                      CountryFlag.fromCountryCode(
+                        _supportedLanguages
+                            .firstWhere(
+                              (l) => l.code == currentLocale.languageCode,
+                              orElse: () => _supportedLanguages.first,
+                            )
+                            .countryCode,
+                        theme: const ImageTheme(
+                          width: 20,
+                          height: 15,
+                          shape: RoundedRectangle(3),
+                        ),
+                      ),
                       const SizedBox(width: 10),
                       Text(
-                        isGreek
-                            ? 'Γλώσσα: Ελληνικά → EN'
-                            : 'Language: English → EL',
+                        '${l10n.languageMenu} (${currentLocale.languageCode.toUpperCase()})',
                       ),
                     ],
                   ),
@@ -689,7 +796,7 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
                     children: [
                       const Icon(Icons.help_outline, size: 20),
                       const SizedBox(width: 10),
-                      Text(isGreek ? 'Γρήγορος οδηγός' : 'Quick Tour'),
+                      Text(l10n.tourTitle),
                     ],
                   ),
                 ),
@@ -699,7 +806,7 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
                     children: [
                       const Icon(Icons.info_outline, size: 20),
                       const SizedBox(width: 10),
-                      Text(isGreek ? 'Σχετικά με την εφαρμογή' : 'About App'),
+                      Text(l10n.aboutTitle),
                     ],
                   ),
                 ),
@@ -859,7 +966,7 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
                             child: Chip(
                               avatar: const Icon(Icons.sort, size: 16),
                               label: Text(
-                                isGreek ? 'Ταξινόμηση' : 'Sort',
+                                l10n.sortTooltip,
                                 style: const TextStyle(fontSize: 13),
                               ),
                             ),
@@ -912,9 +1019,7 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              isGreek
-                                  ? '${thirstyPlants.length} ${thirstyPlants.length == 1 ? 'φυτό χρειάζεται' : 'φυτά χρειάζονται'} πότισμα'
-                                  : '${thirstyPlants.length} ${thirstyPlants.length == 1 ? 'plant needs' : 'plants need'} water',
+                              l10n.thirstyCountText(thirstyPlants.length),
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
@@ -935,9 +1040,7 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
                                 _waterAllThirsty(context, thirstyPlants, l10n),
                             icon: const Icon(Icons.done_all, size: 16),
                             label: Text(
-                              isGreek
-                                  ? 'Πότισμα όλων (${thirstyPlants.length})'
-                                  : 'Water all (${thirstyPlants.length})',
+                              l10n.waterAllBtn(thirstyPlants.length),
                               style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
@@ -955,7 +1058,7 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
-                    child: _buildWelcomeEmptyState(context, isDark, isGreek),
+                    child: _buildWelcomeEmptyState(context, isDark, l10n),
                   ),
                 )
               else if (plants.isEmpty)
@@ -1027,7 +1130,7 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
   Widget _buildWelcomeEmptyState(
     BuildContext context,
     bool isDark,
-    bool isGreek,
+    AppLocalizations l10n,
   ) {
     final primary = Theme.of(context).colorScheme.primary;
 
@@ -1061,9 +1164,7 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isGreek
-                            ? 'Καλώς ήρθες στο Plant Tracker!'
-                            : 'Welcome to Plant Tracker!',
+                        l10n.welcomeTitle,
                         style: const TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.bold,
@@ -1071,9 +1172,7 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        isGreek
-                            ? 'Ο προσωπικός σου βοηθός ποτίσματος & λίπανσης.'
-                            : 'Your smart watering & fertilizing assistant.',
+                        l10n.welcomeSubtitle,
                         style: TextStyle(
                           fontSize: 12.5,
                           color: isDark
@@ -1087,44 +1186,25 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
               ],
             ),
             const SizedBox(height: 18),
-            _WelcomeStepRow(
-              number: '1',
-              text: isGreek
-                  ? 'Καταχώρησε ένα φυτό (ή διάλεξε είδος από τη βοτανική λίστα).'
-                  : 'Add a plant (or pick a species from the botanical presets).',
-            ),
+            _WelcomeStepRow(number: '1', text: l10n.welcomeStep1),
             const SizedBox(height: 10),
-            _WelcomeStepRow(
-              number: '2',
-              text: isGreek
-                  ? 'Ρύθμισε τοποθεσία, γλάστρα & υπόστρωμα για αυτόματο υπολογισμό βάσει καιρού.'
-                  : 'Set location, pot & substrate for weather-aware scheduling.',
-            ),
+            _WelcomeStepRow(number: '2', text: l10n.welcomeStep2),
             const SizedBox(height: 10),
-            _WelcomeStepRow(
-              number: '3',
-              text: isGreek
-                  ? 'Λάβε πρωινές υπενθυμίσεις για πότισμα και λίπανση (NPK).'
-                  : 'Get morning reminders when watering or NPK feeding is due.',
-            ),
+            _WelcomeStepRow(number: '3', text: l10n.welcomeStep3),
             const SizedBox(height: 20),
             FilledButton.icon(
               onPressed: () => _openAddPlantModal(context),
               icon: const Icon(Icons.add),
               label: Text(
-                isGreek ? 'Πρόσθεσε το πρώτο σου φυτό' : 'Add your first plant',
+                l10n.welcomeAddFirstBtn,
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
-              onPressed: _seedSamplePlants,
+              onPressed: () => _seedSamplePlants(l10n),
               icon: const Icon(Icons.auto_awesome, size: 18),
-              label: Text(
-                isGreek
-                    ? 'Δοκιμή με 3 έτοιμα φυτά (Demo)'
-                    : 'Try with 3 sample plants (Demo)',
-              ),
+              label: Text(l10n.welcomeTryDemoBtn),
             ),
           ],
         ),
@@ -1141,10 +1221,10 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
     final needsWater = plant.needsWater;
     final imageProvider = ImageHelper.getImageProvider(plant.imageUrl);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isGreek = Localizations.localeOf(context).languageCode == 'el';
+    final langCode = Localizations.localeOf(context).languageCode;
     final needsFeed =
         plant.isSmartMode &&
-        plant.evaluateFertilizer(isGreek: isGreek).shouldFertilize;
+        plant.evaluateFertilizer(languageCode: langCode).shouldFertilize;
 
     final statusColor = needsWater
         ? (isDark ? Colors.orange.shade300 : Colors.orange.shade800)
@@ -1384,10 +1464,10 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
     final imageProvider = ImageHelper.getImageProvider(plant.imageUrl);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
-    final isGreek = Localizations.localeOf(context).languageCode == 'el';
+    final langCode = Localizations.localeOf(context).languageCode;
     final needsFeed =
         plant.isSmartMode &&
-        plant.evaluateFertilizer(isGreek: isGreek).shouldFertilize;
+        plant.evaluateFertilizer(languageCode: langCode).shouldFertilize;
 
     return Dismissible(
       key: Key('dismissible_${plant.id}'),
@@ -1454,7 +1534,7 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
             context: context,
             builder: (ctx) => AlertDialog(
               title: Text(l10n.deletePlant),
-              content: Text(l10n.confirmDelete(plant.name)),
+              content: Text(l10n.confirmDelete(plant.localizedName(context))),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop(false),
@@ -1553,9 +1633,7 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
                             Padding(
                               padding: const EdgeInsets.only(left: 6),
                               child: Tooltip(
-                                message: isGreek
-                                    ? 'Ώρα για λίπανση!'
-                                    : 'Fertilizer due!',
+                                message: l10n.fertilizerDueTooltip,
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 6,

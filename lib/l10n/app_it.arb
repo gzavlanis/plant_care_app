@@ -1,0 +1,426 @@
+{
+  "@@locale": "it",
+  "appTitle": "Plant Tracker",
+  "myPlants": "Piante",
+  "searchHint": "Cerca per nome o specie...",
+  "filterAll": "Tutte",
+  "filterThirsty": "Assetate 💧",
+  "filterOk": "In salute 🌿",
+  "noPlantsFound": "Nessuna pianta trovata.",
+  "newPlant": "Nuova pianta",
+  "editPlant": "Modifica pianta",
+  "addPlant": "Aggiungi pianta",
+  "savePlant": "Salva pianta",
+  "updatePlant": "Aggiorna pianta",
+  "deletePlant": "Elimina pianta",
+  "confirmDelete": "Sei sicuro di voler eliminare \"{name}\"?",
+  "@confirmDelete": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cancel": "Annulla",
+  "delete": "Elimina",
+  "water": "Annaffia",
+  "undo": "ANNULLA",
+  "plantWatered": "La pianta \"{name}\" è stata annaffiata! 💧",
+  "@plantWatered": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "needsWater": "Ha bisogno d'acqua!",
+  "nextWateringIn": "Prossima annaffiatura tra {days} giorni",
+  "@nextWateringIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "navPlants": "Piante",
+  "navStats": "Statistiche",
+  "sortNeedsWater": "Più assetate prima",
+  "sortName": "Alfabetico (A-Z)",
+  "sortRecent": "Annaffiate di recente",
+  "statsTitle": "Statistiche di cura",
+  "statsTotal": "Totale",
+  "statsThirsty": "Assetate",
+  "statsAvgInterval": "Intervallo medio",
+  "hydrationState": "Stato di idratazione",
+  "plantsByLocation": "Piante per posizione",
+  "locBalconySouth": "Balcone Sud",
+  "locBalconyNorth": "Balcone Nord",
+  "locLivingRoom": "Soggiorno",
+  "locOffice": "Ufficio",
+  "locBedroom": "Camera da letto",
+  "locGarden": "Giardino",
+  "plantHelichrysum": "Elicriso",
+  "plantBlackPine": "Pino nero",
+  "navCalendar": "Calendario",
+  "calendarTitle": "Calendario irrigazione",
+  "calendarWatered": "Annaffiata",
+  "calendarDue": "Da annaffiare",
+  "calendarUpcoming": "Programmata",
+  "calendarNoEvents": "Nessuna irrigazione prevista per questo giorno.",
+  "calendarToday": "Oggi",
+  "accountTitle": "Gestione account",
+  "accountPhotoUpdated": "Foto profilo aggiornata!",
+  "accountPhotoError": "Errore durante l'aggiornamento della foto: {error}",
+  "@accountPhotoError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "accountChooseGallery": "Scegli dalla galleria",
+  "accountTakePhoto": "Scatta foto",
+  "accountRemovePhoto": "Rimuovi foto",
+  "accountDetailsSaved": "Dettagli salvati!",
+  "accountSaveError": "Errore durante il salvataggio: {error}",
+  "@accountSaveError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "accountChangePasswordTitle": "Cambia password",
+  "accountCurrentPassword": "Password attuale",
+  "accountRequiredField": "Campo obbligatorio",
+  "accountNewPasswordHint": "Nuova password (min. 6 caratteri)",
+  "accountMinChars": "Almeno 6 caratteri",
+  "accountSave": "Salva",
+  "accountPasswordChanged": "Password modificata con successo!",
+  "accountWrongCurrentPassword": "Password attuale non corretta.",
+  "accountPasswordChangeError": "Errore durante la modifica della password.",
+  "accountDeleteTitle": "Eliminazione definitiva dell'account",
+  "accountDeleteWarning": "Questa azione è irreversibile. Il tuo account e tutte le piante salvate nel cloud verranno eliminati definitivamente.",
+  "accountConfirmPassword": "Conferma la tua password",
+  "accountEnterPassword": "Inserisci la tua password",
+  "accountDeletedSuccess": "Il tuo account è stato eliminato definitivamente.",
+  "accountWrongPassword": "Password non corretta.",
+  "accountDeleteFailed": "Impossibile eliminare l'account.",
+  "accountDeleteConfirmBtn": "Elimina definitivamente",
+  "accountDefaultUser": "Utente Plant Tracker",
+  "accountPersonalInfo": "Informazioni personali",
+  "accountDisplayName": "Nome visualizzato",
+  "accountEmailLabel": "E-mail dell'account",
+  "accountSaveChanges": "Salva modifiche",
+  "accountLogout": "Disconnetti",
+  "accountLogoutSubtitle": "Torna alla modalità ospite locale",
+  "accountDeleteBtn": "Elimina account",
+  "authTitle": "Account e sincronizzazione",
+  "authConnectedAccount": "Account connesso",
+  "authCreateAccountTitle": "Crea account",
+  "authSignInTitle": "Accedi al tuo account",
+  "authCreateAccountSubtitle": "Salva le tue piante e la cronologia delle annaffiature nel cloud per accedervi da qualsiasi dispositivo.",
+  "authSignInSubtitle": "Accedi per ripristinare le tue piante salvate.",
+  "authDisplayNameOptional": "Nome visualizzato (facoltativo)",
+  "authEmailLabel": "E-mail",
+  "authInvalidEmail": "Inserisci un indirizzo e-mail valido.",
+  "authPasswordLabel": "Password",
+  "authPasswordMinChars": "Almeno 6 caratteri.",
+  "authForgotPassword": "Password dimenticata?",
+  "authResetEmailSent": "E-mail di reimpostazione password inviata a {email}.",
+  "@authResetEmailSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authEnterEmailFirst": "Inserisci prima la tua e-mail.",
+  "authRegisterAndSyncBtn": "Registrati e sincronizza",
+  "authSignInBtn": "Accedi",
+  "authHaveAccountSignIn": "Hai già un account? Accedi",
+  "authNewUserCreateAccount": "Nuovo utente? Crea un account",
+  "authRegisterSuccess": "Account creato e piante sincronizzate!",
+  "authSignInSuccess": "Accesso effettuato con successo!",
+  "authErrorEmailInUse": "Questa e-mail è già in uso. Prova ad accedere.",
+  "authErrorInvalidEmail": "Indirizzo e-mail non valido.",
+  "authErrorWeakPassword": "La password deve contenere almeno 6 caratteri.",
+  "authErrorInvalidCredential": "E-mail o password non corretti.",
+  "authErrorGeneric": "Si è verificato un errore di autenticazione.",
+  "languageTitle": "Lingua",
+  "notificationFertilizerTag": "(+ Concime / NPK)",
+  "aboutTitle": "Informazioni sull'app",
+  "aboutSubtitle": "Gestione intelligente di irrigazione, concimazione e microclima per piante da interno, balcone e giardino.",
+  "aboutKeyFeatures": "Funzionalità principali",
+  "aboutFeatureSmartTitle": "Smart Watering Engine",
+  "aboutFeatureSmartDesc": "Calcola gli intervalli di irrigazione usando evapotraspirazione (ET₀), ore di luce, materiale/volume del vaso, substrato e dormienza stagionale.",
+  "aboutFeatureWeatherTitle": "Meteo in tempo reale e compensazione pioggia",
+  "aboutFeatureWeatherDesc": "Adatta automaticamente gli intervalli per le piante esterne non riparate in caso di pioggia prevista e avvisa in caso di gelo o ondate di calore.",
+  "aboutFeatureFertilizerTitle": "Guida intelligente alla concimazione (NPK)",
+  "aboutFeatureFertilizerDesc": "Monitora i cicli di nutrizione per categoria di pianta e sospende la concimazione durante la dormienza o il caldo estremo.",
+  "aboutFeatureCalibrationTitle": "Calibrazione adattiva e ricerca botanica",
+  "aboutFeatureCalibrationDesc": "Affina gli intervalli di base dalla cronologia delle annaffiature e precompila i parametri in base alla specie botanica.",
+  "aboutFeatureSyncTitle": "Sincronizzazione ibrida (Offline + Cloud)",
+  "aboutFeatureSyncDesc": "Cache locale istantanea offline con sincronizzazione cloud multi-dispositivo facoltativa.",
+  "aboutHowSmartWorks": "Come funziona lo Smart Engine",
+  "aboutOpenSourceLicenses": "Licenze open source",
+  "detailFertilizerRecorded": "Concimazione registrata per {name}",
+  "@detailFertilizerRecorded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "detailSmartCareTitle": "Smart Care Engine",
+  "detailHowItWorks": "Come funziona?",
+  "detailSmartSuggestion": "In base alla stagione e all'esposizione, si consiglia di annaffiare ogni {suggested} giorni (invece di {base}).",
+  "@detailSmartSuggestion": {
+    "placeholders": {
+      "suggested": {
+        "type": "int"
+      },
+      "base": {
+        "type": "int"
+      }
+    }
+  },
+  "detailEnableSmartMode": "Attiva modalità Smart",
+  "detailFertilizerAdvisorTitle": "Consulente concimazione",
+  "detailMarkFertilized": "Segna come concimata",
+  "detailStatusNeedsWater": "Ha bisogno d'acqua ora",
+  "detailStatusGood": "Idratazione ottimale",
+  "detailStatusOverdue": "La data prevista per l'annaffiatura è passata.",
+  "detailStatusNextIn": "Prossima annaffiatura tra {days} giorni.",
+  "@detailStatusNextIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "detailCareInfoTitle": "Informazioni di cura",
+  "detailFrequency": "Frequenza",
+  "detailFrequencySmart": "✨ Ogni {effective} giorni (base: {base})",
+  "@detailFrequencySmart": {
+    "placeholders": {
+      "effective": {
+        "type": "int"
+      },
+      "base": {
+        "type": "int"
+      }
+    }
+  },
+  "detailFrequencyManual": "Ogni {days} giorni",
+  "@detailFrequencyManual": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "detailLastWatered": "Ultima annaffiatura",
+  "detailLocation": "Posizione",
+  "detailHistoryTitle": "Cronologia annaffiature",
+  "detailNoHistory": "Nessuna registrazione precedente.",
+  "detailRecordNumber": "Registrazione #{number}",
+  "@detailRecordNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "detailMarkWateredToday": "Segna come annaffiata oggi",
+  "statsDaysShort": "g",
+  "notifChannelImmediateName": "Promemoria irrigazione",
+  "notifChannelImmediateDesc": "Notifiche quando una pianta ha bisogno di acqua",
+  "notifChannelScheduledName": "Irrigazioni programmate",
+  "notifChannelScheduledDesc": "Promemoria automatici in base al programma di irrigazione",
+  "notifTitleWatering": "Ora di annaffiare! 💧",
+  "notifBodyScheduled": "La tua pianta \"{name}\" ha bisogno di acqua oggi.",
+  "@notifBodyScheduled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "smartInfoTitle": "Smart Care Engine",
+  "smartInfoSeasonTitle": "Si adatta a stagione e luce solare",
+  "smartInfoSeasonBody": "Calcola le ore di luce e l'evaporazione mensile, diradando automaticamente le annaffiature in inverno e aumentandole in estate.",
+  "smartInfoPotTitle": "Considera vaso e substrato",
+  "smartInfoPotBody": "Sa che i vasi in terracotta al sole o la corteccia per orchidee si asciugano molto più velocemente rispetto ai vasi in plastica con terriccio ricco di torba.",
+  "smartInfoFertTitle": "Consigli intelligenti per la concimazione",
+  "smartInfoFertBody": "Monitora i cicli di irrigazione, suggerisce rapporti NPK e diluizioni adeguati e sospende la concimazione durante le ondate di calore (>33°C) o la dormienza.",
+  "smartInfoFooter": "Il tuo intervallo di base personalizzato rimane sempre il punto di riferimento e puoi tornare alla programmazione manuale in qualsiasi momento.",
+  "smartInfoGotIt": "Ho capito",
+  "formCommonNameLabel": "Nome comune (es. Pothos)",
+  "formCommonNameRequired": "Inserisci un nome.",
+  "formSpeciesLabel": "Specie / Nome botanico",
+  "formBaseIntervalLabel": "Intervallo di base di riferimento (giorni)",
+  "formManualIntervalLabel": "Frequenza di irrigazione (giorni)",
+  "formIntervalRequired": "Inserisci i giorni.",
+  "formIntervalInvalid": "Inserisci un numero valido (> 0).",
+  "formLocationTitle": "Posizione della pianta",
+  "formSmartEngineTitle": "Smart Care Engine",
+  "formSmartEngineSubtitle": "Regola dinamicamente i giorni di irrigazione in base a stagione, vaso e terreno e monitora il fabbisogno di concime.",
+  "formSmartPreviewDays": "Intervallo calcolato ora: {days} giorni",
+  "@formSmartPreviewDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "formPlantCategoryLabel": "Categoria pianta",
+  "plantTypeStandard": "Standard / Mediterranea",
+  "plantTypeTropical": "Tropicale / Fogliame",
+  "plantTypeSucculent": "Succulenta / Cactus",
+  "plantTypeBulb": "Bulbosa da fiore",
+  "plantTypeWoody": "Legnosa / Conifera / Bonsai",
+  "envPot": "In vaso",
+  "envGround": "In piena terra",
+  "formPotMaterialLabel": "Materiale del vaso",
+  "potPlastic": "Plastica",
+  "potTerracotta": "Terracotta",
+  "potGlazedCeramic": "Ceramica smaltata",
+  "potFabric": "Vaso in tessuto",
+  "formSoilLabel": "Terriccio / Substrato",
+  "soilBalanced": "Terriccio universale bilanciato",
+  "soilInorganic": "Minerale / Drenante (Succulente)",
+  "soilBarkOrchid": "Corteccia di pino (Orchidee)",
+  "soilPeatHeavy": "Ricco di torba (Trattiene umidità)",
+  "soilSandyCoastal": "Sabbioso / Costiero",
+  "soilClayHeavy": "Argilloso / Pesante",
+  "soilRockyChalky": "Roccioso / Calcareo",
+  "formPotVolume": "Volume vaso: {volume} L",
+  "@formPotVolume": {
+    "placeholders": {
+      "volume": {
+        "type": "String"
+      }
+    }
+  },
+  "formRootDepth": "Profondità radici: {cm} cm",
+  "@formRootDepth": {
+    "placeholders": {
+      "cm": {
+        "type": "int"
+      }
+    }
+  },
+  "formMulchLabel": "Pacciamatura superficiale applicata",
+  "formShelteredLabel": "Sotto tettoia / tenda (riparata dalla pioggia)",
+  "formDormantLabel": "La pianta è attualmente in dormienza",
+  "tourTitle": "Guida rapida",
+  "tourStep1Title": "1. Aggiungi le tue piante",
+  "tourStep1Desc": "Tocca \"Nuova pianta\" in basso a destra. Inserisci un nome o una specie e l'app suggerirà automaticamente substrato e intervalli di irrigazione.",
+  "tourStep2Title": "2. Irrigazione rapida e gesti",
+  "tourStep2Desc": "Tocca l'icona della goccia su una scheda (o scorri verso destra nella vista elenco) per registrare l'annaffiatura. Scorri verso sinistra per eliminare.",
+  "tourStep3Title": "3. Smart Engine e concimazione (NPK)",
+  "tourStep3Desc": "Il motore intelligente considera il meteo locale (ET₀, pioggia, gelo), il materiale del vaso e mostra un badge \"NPK\" quando è il momento di concimare.",
+  "tourStep4Title": "4. Offline-First e Cloud opzionale",
+  "tourStep4Desc": "Nessun account richiesto per iniziare! Quando vuoi, tocca l'icona del profilo in alto a destra per sincronizzare i tuoi dispositivi.",
+  "tourBack": "Indietro",
+  "tourSkip": "Salta",
+  "tourNext": "Avanti",
+  "tourStart": "Iniziamo!",
+  "weatherMetricsLine": "Umidità {humidity}% • Vento {wind} km/h • ET₀ {et0} mm",
+  "@weatherMetricsLine": {
+    "placeholders": {
+      "humidity": {
+        "type": "int"
+      },
+      "wind": {
+        "type": "int"
+      },
+      "et0": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherRefresh": "Aggiorna",
+  "weatherFrostAlertSensitive": "Rischio gelo ({temp}°C)! Hai {count} piante esterne sensibili — proteggile.",
+  "@weatherFrostAlertSensitive": {
+    "placeholders": {
+      "temp": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weatherFrostAlertGeneral": "Temperature basse ({temp}°C) — controlla le piante esterne sensibili.",
+  "@weatherFrostAlertGeneral": {
+    "placeholders": {
+      "temp": {
+        "type": "int"
+      }
+    }
+  },
+  "weatherHeatwaveAlert": "Ondata di calore ({temp}°C) — annaffia al mattino presto, ombreggia e sospendi il concime.",
+  "@weatherHeatwaveAlert": {
+    "placeholders": {
+      "temp": {
+        "type": "int"
+      }
+    }
+  },
+  "weatherRainAlert": "Pioggia prevista (~{rain} mm) — controlla le piante esterne prima di annaffiare.",
+  "@weatherRainAlert": {
+    "placeholders": {
+      "rain": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherSelectLocation": "Seleziona località",
+  "weatherSearchCityHint": "Cerca città (es. Roma, Milano, Atene)...",
+  "samplePothosName": "Pothos (Demo)",
+  "sampleMonsteraName": "Monstera (Demo)",
+  "sampleSeaDaffodilName": "Giglio di mare (Demo)",
+  "wateredMultipleSuccess": "{count} piante annaffiate!",
+  "@wateredMultipleSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listViewTooltip": "Vista elenco",
+  "gridViewTooltip": "Vista griglia",
+  "lightModeTooltip": "Modalità chiara",
+  "darkModeTooltip": "Modalità scura",
+  "sortTooltip": "Ordina",
+  "moreTooltip": "Altro",
+  "lightModeMenu": "Modalità chiara",
+  "darkModeMenu": "Modalità scura",
+  "languageMenu": "Lingua",
+  "thirstyCountText": "{count, plural, =1{1 pianta ha bisogno d'acqua} other{{count} piante hanno bisogno d'acqua}}",
+  "@thirstyCountText": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "waterAllBtn": "Annaffia tutte ({count})",
+  "@waterAllBtn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "welcomeTitle": "Benvenuto su Plant Tracker!",
+  "welcomeSubtitle": "Il tuo assistente intelligente per irrigazione e concimazione.",
+  "welcomeStep1": "Aggiungi una pianta (o scegli una specie dai modelli botanici).",
+  "welcomeStep2": "Imposta posizione, vaso e substrato per una programmazione basata sul meteo.",
+  "welcomeStep3": "Ricevi promemoria mattutini quando è il momento di annaffiare o concimare (NPK).",
+  "welcomeAddFirstBtn": "Aggiungi la tua prima pianta",
+  "welcomeTryDemoBtn": "Prova con 3 piante di esempio (Demo)",
+  "fertilizerDueTooltip": "Concimazione consigliata!"
+}

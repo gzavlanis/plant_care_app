@@ -160,12 +160,18 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
       return;
     }
 
+    final langCode = mounted
+        ? Localizations.localeOf(context).languageCode
+        : 'en';
     setState(() {
       _isSearchingSpecies = true;
     });
 
     _debounceTimer = Timer(const Duration(milliseconds: 450), () async {
-      final onlineMatches = await BotanicalLookupService.searchOnline(query);
+      final onlineMatches = await BotanicalLookupService.searchOnline(
+        query,
+        languageCode: langCode,
+      );
       if (!mounted) return;
       if (_nameController.text.trim() == query) {
         setState(() {
@@ -339,7 +345,6 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final l10n = AppLocalizations.of(context)!;
-    final isGreek = Localizations.localeOf(context).languageCode == 'el';
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final imageProvider = ImageHelper.getImageProvider(_currentImageSource);
 
@@ -423,17 +428,13 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
               TextFormField(
                 controller: _nameController,
                 decoration: InputDecoration(
-                  labelText: isGreek
-                      ? 'Κοινό Όνομα (π.χ. Πόθος)'
-                      : 'Common Name (e.g. Pothos)',
+                  labelText: l10n.formCommonNameLabel,
                   prefixIcon: const Icon(Icons.badge_outlined),
                   border: const OutlineInputBorder(),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return isGreek
-                        ? 'Παρακαλώ συμπληρώστε όνομα.'
-                        : 'Please enter a name.';
+                    return l10n.formCommonNameRequired;
                   }
                   return null;
                 },
@@ -442,9 +443,7 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
               TextFormField(
                 controller: _speciesController,
                 decoration: InputDecoration(
-                  labelText: isGreek
-                      ? 'Είδος / Βοτανικό όνομα'
-                      : 'Species / Botanical name',
+                  labelText: l10n.formSpeciesLabel,
                   prefixIcon: const Icon(Icons.local_florist_outlined),
                   suffixIcon: _isSearchingSpecies
                       ? const Padding(
@@ -498,31 +497,25 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
                   labelText: _isSmartMode
-                      ? (isGreek
-                            ? 'Βασική συχνότητα αναφοράς (ημέρες)'
-                            : 'Base reference interval (days)')
-                      : (isGreek
-                            ? 'Συχνότητα ποτίσματος (ημέρες)'
-                            : 'Watering frequency (days)'),
+                      ? l10n.formBaseIntervalLabel
+                      : l10n.formManualIntervalLabel,
                   prefixIcon: const Icon(Icons.water_drop_outlined),
                   border: const OutlineInputBorder(),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return isGreek ? 'Συμπληρώστε ημέρες.' : 'Enter days.';
+                    return l10n.formIntervalRequired;
                   }
                   final number = int.tryParse(value);
                   if (number == null || number <= 0) {
-                    return isGreek
-                        ? 'Δώστε έγκυρο αριθμό (> 0).'
-                        : 'Enter a valid number (> 0).';
+                    return l10n.formIntervalInvalid;
                   }
                   return null;
                 },
               ),
               const SizedBox(height: 16),
               Text(
-                isGreek ? 'Τοποθεσία Φυτού' : 'Plant Location',
+                l10n.formLocationTitle,
                 style: const TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
@@ -595,9 +588,7 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
                         children: [
                           Expanded(
                             child: Text(
-                              isGreek
-                                  ? 'Έξυπνη Φροντίδα (Smart Engine)'
-                                  : 'Smart Care Engine',
+                              l10n.formSmartEngineTitle,
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14.5,
@@ -609,18 +600,14 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(),
                             icon: const Icon(Icons.help_outline, size: 19),
-                            tooltip: isGreek
-                                ? 'Πώς λειτουργεί;'
-                                : 'How does it work?',
+                            tooltip: l10n.detailHowItWorks,
                             onPressed: () =>
                                 SmartWateringEngine.showInfoSheet(context),
                           ),
                         ],
                       ),
                       subtitle: Text(
-                        isGreek
-                            ? 'Προσαρμόζει δυναμικά τις ημέρες ποτίσματος ανά εποχή, γλάστρα & υπόστρωμα και υπολογίζει πότε χρειάζεται λίπανση.'
-                            : 'Dynamically adjusts watering days by season, pot & soil, and tracks fertilizer needs.',
+                        l10n.formSmartEngineSubtitle,
                         style: const TextStyle(fontSize: 12),
                       ),
                     ),
@@ -655,9 +642,9 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
-                                      isGreek
-                                          ? 'Υπολογισμένο διάστημα τώρα: $_liveSmartPreviewDays ημέρες'
-                                          : 'Calculated interval right now: $_liveSmartPreviewDays days',
+                                      l10n.formSmartPreviewDays(
+                                        _liveSmartPreviewDays,
+                                      ),
                                       style: TextStyle(
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.bold,
@@ -676,52 +663,30 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
                             DropdownButtonFormField<String>(
                               value: _plantType,
                               decoration: InputDecoration(
-                                labelText: isGreek
-                                    ? 'Κατηγορία Φυτού'
-                                    : 'Plant Category',
+                                labelText: l10n.formPlantCategoryLabel,
                                 border: const OutlineInputBorder(),
                                 isDense: true,
                               ),
                               items: [
                                 DropdownMenuItem(
                                   value: 'standard_houseplant',
-                                  child: Text(
-                                    isGreek
-                                        ? 'Καλλωπιστικό / Μεσογειακό'
-                                        : 'Standard / Mediterranean',
-                                  ),
+                                  child: Text(l10n.plantTypeStandard),
                                 ),
                                 DropdownMenuItem(
                                   value: 'foliage_tropical',
-                                  child: Text(
-                                    isGreek
-                                        ? 'Τροπικό / Φυλλώδες'
-                                        : 'Tropical / Foliage',
-                                  ),
+                                  child: Text(l10n.plantTypeTropical),
                                 ),
                                 DropdownMenuItem(
                                   value: 'succulent_cactus',
-                                  child: Text(
-                                    isGreek
-                                        ? 'Παχύφυτο / Κάκτος'
-                                        : 'Succulent / Cactus',
-                                  ),
+                                  child: Text(l10n.plantTypeSucculent),
                                 ),
                                 DropdownMenuItem(
                                   value: 'flowering_bulb',
-                                  child: Text(
-                                    isGreek
-                                        ? 'Βολβώδες / Ανθοφόρο'
-                                        : 'Flowering Bulb',
-                                  ),
+                                  child: Text(l10n.plantTypeBulb),
                                 ),
                                 DropdownMenuItem(
                                   value: 'woody_bonsai',
-                                  child: Text(
-                                    isGreek
-                                        ? 'Ξυλώδες / Κωνοφόρο / Bonsai'
-                                        : 'Woody / Conifer / Bonsai',
-                                  ),
+                                  child: Text(l10n.plantTypeWoody),
                                 ),
                               ],
                               onChanged: (v) {
@@ -739,16 +704,12 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
                                     Icons.local_florist_outlined,
                                     size: 16,
                                   ),
-                                  label: Text(
-                                    isGreek ? 'Σε Γλάστρα' : 'In Pot',
-                                  ),
+                                  label: Text(l10n.envPot),
                                 ),
                                 ButtonSegment(
                                   value: 'in_ground',
                                   icon: const Icon(Icons.grass, size: 16),
-                                  label: Text(
-                                    isGreek ? 'Σε Έδαφος' : 'In Ground',
-                                  ),
+                                  label: Text(l10n.envGround),
                                 ),
                               ],
                               selected: {_plantingEnvironment},
@@ -765,42 +726,26 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
                               DropdownButtonFormField<String>(
                                 value: _potType,
                                 decoration: InputDecoration(
-                                  labelText: isGreek
-                                      ? 'Υλικό Γλάστρας'
-                                      : 'Pot Material',
+                                  labelText: l10n.formPotMaterialLabel,
                                   border: const OutlineInputBorder(),
                                   isDense: true,
                                 ),
                                 items: [
                                   DropdownMenuItem(
                                     value: 'plastic',
-                                    child: Text(
-                                      isGreek ? 'Πλαστική' : 'Plastic',
-                                    ),
+                                    child: Text(l10n.potPlastic),
                                   ),
                                   DropdownMenuItem(
                                     value: 'terracotta',
-                                    child: Text(
-                                      isGreek
-                                          ? 'Πήλινη (Terracotta)'
-                                          : 'Terracotta (Clay)',
-                                    ),
+                                    child: Text(l10n.potTerracotta),
                                   ),
                                   DropdownMenuItem(
                                     value: 'glazed_ceramic',
-                                    child: Text(
-                                      isGreek
-                                          ? 'Εφυαλωμένη Κεραμική'
-                                          : 'Glazed Ceramic',
-                                    ),
+                                    child: Text(l10n.potGlazedCeramic),
                                   ),
                                   DropdownMenuItem(
                                     value: 'fabric',
-                                    child: Text(
-                                      isGreek
-                                          ? 'Υφασμάτινη (Fabric)'
-                                          : 'Fabric Pot',
-                                    ),
+                                    child: Text(l10n.potFabric),
                                   ),
                                 ],
                                 onChanged: (v) {
@@ -814,66 +759,38 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
                             DropdownButtonFormField<String>(
                               value: _soilType,
                               decoration: InputDecoration(
-                                labelText: isGreek
-                                    ? 'Υπόστρωμα / Χώμα'
-                                    : 'Soil / Substrate',
+                                labelText: l10n.formSoilLabel,
                                 border: const OutlineInputBorder(),
                                 isDense: true,
                               ),
                               items: [
                                 DropdownMenuItem(
                                   value: 'balanced_potting',
-                                  child: Text(
-                                    isGreek
-                                        ? 'Γενικής χρήσης (Ισορροπημένο)'
-                                        : 'Balanced Potting Mix',
-                                  ),
+                                  child: Text(l10n.soilBalanced),
                                 ),
                                 DropdownMenuItem(
                                   value: 'inorganic_succulent',
-                                  child: Text(
-                                    isGreek
-                                        ? 'Ανόργανο / Ελαφρόπετρα-Περλίτης'
-                                        : 'Gritty / Inorganic Succulent',
-                                  ),
+                                  child: Text(l10n.soilInorganic),
                                 ),
                                 DropdownMenuItem(
                                   value: 'bark_orchid',
-                                  child: Text(
-                                    isGreek
-                                        ? 'Φλοιός πεύκου (Ορχιδέες)'
-                                        : 'Pine Bark (Orchids)',
-                                  ),
+                                  child: Text(l10n.soilBarkOrchid),
                                 ),
                                 DropdownMenuItem(
                                   value: 'peat_heavy',
-                                  child: Text(
-                                    isGreek
-                                        ? 'Πλούσιο σε τύρφη'
-                                        : 'Peat-Heavy (Moisture retaining)',
-                                  ),
+                                  child: Text(l10n.soilPeatHeavy),
                                 ),
                                 DropdownMenuItem(
                                   value: 'sandy_coastal',
-                                  child: Text(
-                                    isGreek
-                                        ? 'Αμμώδες / Παράκτιο'
-                                        : 'Sandy / Coastal',
-                                  ),
+                                  child: Text(l10n.soilSandyCoastal),
                                 ),
                                 DropdownMenuItem(
                                   value: 'clay_heavy',
-                                  child: Text(
-                                    isGreek ? 'Αργιλώδες / Βαρύ' : 'Heavy Clay',
-                                  ),
+                                  child: Text(l10n.soilClayHeavy),
                                 ),
                                 DropdownMenuItem(
                                   value: 'rocky_chalky',
-                                  child: Text(
-                                    isGreek
-                                        ? 'Πετρώδες / Ασβεστολιθικό'
-                                        : 'Rocky / Chalky',
-                                  ),
+                                  child: Text(l10n.soilRockyChalky),
                                 ),
                               ],
                               onChanged: (v) {
@@ -888,9 +805,9 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
                                 children: [
                                   Expanded(
                                     child: Text(
-                                      isGreek
-                                          ? 'Όγκος γλάστρας: ${_potVolumeLiters.toStringAsFixed(1)} L'
-                                          : 'Pot volume: ${_potVolumeLiters.toStringAsFixed(1)} L',
+                                      l10n.formPotVolume(
+                                        _potVolumeLiters.toStringAsFixed(1),
+                                      ),
                                       style: const TextStyle(fontSize: 12.5),
                                     ),
                                   ),
@@ -914,9 +831,9 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
                                     children: [
                                       Expanded(
                                         child: Text(
-                                          isGreek
-                                              ? 'Βάθος ρίζας: ${(_rootDepthMeters * 100).round()} cm'
-                                              : 'Root depth: ${(_rootDepthMeters * 100).round()} cm',
+                                          l10n.formRootDepth(
+                                            (_rootDepthMeters * 100).round(),
+                                          ),
                                           style: const TextStyle(
                                             fontSize: 12.5,
                                           ),
@@ -946,9 +863,7 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
                                     onChanged: (v) =>
                                         setState(() => _hasMulch = v ?? false),
                                     title: Text(
-                                      isGreek
-                                          ? 'Εδαφοκάλυψη (Mulch / Φλοιός)'
-                                          : 'Surface Mulch applied',
+                                      l10n.formMulchLabel,
                                       style: const TextStyle(fontSize: 13),
                                     ),
                                   ),
@@ -964,9 +879,7 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
                                 onChanged: (v) =>
                                     setState(() => _isSheltered = v ?? false),
                                 title: Text(
-                                  isGreek
-                                      ? 'Υπό στέγαστρο (προστατευμένο από βροχή)'
-                                      : 'Under roof/awning (sheltered from rain)',
+                                  l10n.formShelteredLabel,
                                   style: const TextStyle(fontSize: 13),
                                 ),
                               ),
@@ -979,9 +892,7 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
                               onChanged: (v) =>
                                   setState(() => _isDormant = v ?? false),
                               title: Text(
-                                isGreek
-                                    ? 'Το φυτό βρίσκεται σε λήθαργο'
-                                    : 'Plant is currently dormant',
+                                l10n.formDormantLabel,
                                 style: const TextStyle(fontSize: 13),
                               ),
                             ),

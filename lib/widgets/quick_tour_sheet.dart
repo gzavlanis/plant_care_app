@@ -2,6 +2,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/generated/app_localizations.dart';
+
 class QuickTourSheet extends StatefulWidget {
   const QuickTourSheet({super.key});
 
@@ -56,7 +58,7 @@ class _QuickTourSheetState extends State<QuickTourSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final isGreek = Localizations.localeOf(context).languageCode == 'el';
+    final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final primary = Theme.of(context).colorScheme.primary;
 
@@ -64,40 +66,26 @@ class _QuickTourSheetState extends State<QuickTourSheet> {
       (
         icon: Icons.add_circle_outline_rounded,
         color: Colors.green,
-        title: isGreek ? '1. Πρόσθεσε τα φυτά σου' : '1. Add Your Plants',
-        desc: isGreek
-            ? 'Πάτησε «Νέο Φυτό» κάτω δεξιά. Γράψε το όνομα ή το είδος και η εφαρμογή θα σου προτείνει αυτόματα υπόστρωμα και συχνότητα ποτίσματος.'
-            : 'Tap "New Plant" at the bottom right. Enter a name or species and the app will auto-suggest substrate and watering intervals.',
+        title: l10n.tourStep1Title,
+        desc: l10n.tourStep1Desc,
       ),
       (
         icon: Icons.water_drop_rounded,
         color: Colors.blue,
-        title: isGreek
-            ? '2. Γρήγορο Πότισμα & Χειρονομίες'
-            : '2. Quick Watering & Gestures',
-        desc: isGreek
-            ? 'Πάτησε το εικονίδιο της σταγόνας σε κάθε κάρτα (ή σύρε δεξιά στη λίστα) για να καταγράψεις πότισμα. Σύρε αριστερά για διαγραφή.'
-            : 'Tap the water drop icon on any card (or swipe right in list view) to log watering. Swipe left to delete.',
+        title: l10n.tourStep2Title,
+        desc: l10n.tourStep2Desc,
       ),
       (
         icon: Icons.auto_awesome,
         color: Colors.amber.shade700,
-        title: isGreek
-            ? '3. Smart Engine & Λίπανση (NPK)'
-            : '3. Smart Engine & Fertilizing (NPK)',
-        desc: isGreek
-            ? 'Ο έξυπνος αλγόριθμος υπολογίζει τον καιρό (ET₀, βροχή, παγετό), το υλικό της γλάστρας και εμφανίζει badge «NPK» όταν έρθει η ώρα για λίπασμα.'
-            : 'The smart engine factors in local weather (ET₀, rain, frost), pot material, and shows an "NPK" badge when fertilizer is due.',
+        title: l10n.tourStep3Title,
+        desc: l10n.tourStep3Desc,
       ),
       (
         icon: Icons.cloud_sync_outlined,
         color: Colors.indigo,
-        title: isGreek
-            ? '4. Λειτουργία Offline & Προαιρετικό Cloud'
-            : '4. Offline-First & Optional Cloud',
-        desc: isGreek
-            ? 'Δεν χρειάζεσαι λογαριασμό για να ξεκινήσεις! Όποτε θελήσεις, πάτησε το εικονίδιο προφίλ πάνω δεξιά για συγχρονισμό σε άλλες συσκευές.'
-            : 'No account required to start! Whenever you want, tap the profile icon at the top right to sync across devices.',
+        title: l10n.tourStep4Title,
+        desc: l10n.tourStep4Desc,
       ),
     ];
 
@@ -113,7 +101,7 @@ class _QuickTourSheetState extends State<QuickTourSheet> {
             Row(
               children: [
                 Text(
-                  isGreek ? 'Γρήγορος Οδηγός' : 'Quick Tour',
+                  l10n.tourTitle,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -204,12 +192,12 @@ class _QuickTourSheetState extends State<QuickTourSheet> {
                 if (_step > 0)
                   TextButton(
                     onPressed: () => setState(() => _step--),
-                    child: Text(isGreek ? 'Πίσω' : 'Back'),
+                    child: Text(l10n.tourBack),
                   )
                 else
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: Text(isGreek ? 'Παράλειψη' : 'Skip'),
+                    child: Text(l10n.tourSkip),
                   ),
                 const Spacer(),
                 FilledButton(
@@ -220,11 +208,7 @@ class _QuickTourSheetState extends State<QuickTourSheet> {
                       setState(() => _step++);
                     }
                   },
-                  child: Text(
-                    isLast
-                        ? (isGreek ? 'Ξεκινάμε!' : 'Got it!')
-                        : (isGreek ? 'Επόμενο' : 'Next'),
-                  ),
+                  child: Text(isLast ? l10n.tourStart : l10n.tourNext),
                 ),
               ],
             ),

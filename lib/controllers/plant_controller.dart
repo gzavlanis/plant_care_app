@@ -150,6 +150,7 @@ class PlantNotifier extends Notifier<List<Plant>> {
   int _getNotificationId(String plantId) => plantId.hashCode.abs();
 
   // Helper για προγραμματισμό ειδοποίησης στις 09:00 π.μ. την ημέρα λήξης
+  // Helper για προγραμματισμό ειδοποίησης στις 09:00 π.μ. την ημέρα λήξης
   void _scheduleNotificationForPlant(Plant plant) {
     final nextWateringDate = plant.lastWatered.add(
       Duration(days: plant.effectiveWateringInterval),
@@ -163,13 +164,23 @@ class PlantNotifier extends Notifier<List<Plant>> {
       0,
     );
 
+    final lang = ref.read(localeProvider).languageCode;
     String notificationLabel = plant.name;
+
     if (plant.isSmartMode) {
       final nextFeedCheck = plant
           .copyWith(wateringsSinceLastFeed: plant.wateringsSinceLastFeed + 1)
-          .evaluateFertilizer(isGreek: true);
+          .evaluateFertilizer(languageCode: lang);
       if (nextFeedCheck.shouldFertilize) {
-        notificationLabel = '${plant.name} (+ Λίπανση / NPK)';
+        final fertTag = switch (lang) {
+          'el' => '(+ Λίπανση / NPK)',
+          'fr' => '(+ Engrais / NPK)',
+          'de' => '(+ Dünger / NPK)',
+          'it' => '(+ Concime / NPK)',
+          'es' => '(+ Fertilizante / NPK)',
+          _ => '(+ Fertilizer / NPK)',
+        };
+        notificationLabel = '${plant.name} $fertTag';
       }
     }
 
@@ -177,6 +188,7 @@ class PlantNotifier extends Notifier<List<Plant>> {
       notificationId: _getNotificationId(plant.id),
       plantName: notificationLabel,
       scheduledDate: reminderDateTime,
+      languageCode: lang,
     );
   }
 
@@ -502,20 +514,30 @@ final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
   ThemeModeNotifier.new,
 );
 
-// Locale State Management (Εναλλαγή EL <-> EN)
+// Locale State Management (6 γλώσσες + auto-detect γλώσσας συσκευής)
 class LocaleNotifier extends Notifier<Locale> {
   static const _localePrefKey = 'user_locale_code';
+  static const supportedCodes = ['en', 'el', 'fr', 'de', 'it', 'es'];
 
   @override
   Locale build() {
     _loadLocale();
-    return const Locale('el');
+    return _detectDeviceLocale();
+  }
+
+  Locale _detectDeviceLocale() {
+    final deviceCode =
+        WidgetsBinding.instance.platformDispatcher.locale.languageCode;
+    if (supportedCodes.contains(deviceCode)) {
+      return Locale(deviceCode);
+    }
+    return const Locale('en');
   }
 
   Future<void> _loadLocale() async {
     final prefs = await SharedPreferences.getInstance();
     final code = prefs.getString(_localePrefKey);
-    if (code != null) {
+    if (code != null && supportedCodes.contains(code)) {
       state = Locale(code);
     }
   }
@@ -527,11 +549,10 @@ class LocaleNotifier extends Notifier<Locale> {
   }
 
   Future<void> toggleLocale() async {
-    if (state.languageCode == 'el') {
-      await setLocale(const Locale('en'));
-    } else {
-      await setLocale(const Locale('el'));
-    }
+    final nextIndex =
+        (supportedCodes.indexOf(state.languageCode) + 1) %
+        supportedCodes.length;
+    await setLocale(Locale(supportedCodes[nextIndex]));
   }
 }
 

@@ -1,0 +1,426 @@
+{
+  "@@locale": "de",
+  "appTitle": "Plant Tracker",
+  "myPlants": "Pflanzen",
+  "searchHint": "Nach Name oder Art suchen...",
+  "filterAll": "Alle",
+  "filterThirsty": "Durstig 💧",
+  "filterOk": "Gesund 🌿",
+  "noPlantsFound": "Keine Pflanzen gefunden.",
+  "newPlant": "Neue Pflanze",
+  "editPlant": "Pflanze bearbeiten",
+  "addPlant": "Pflanze hinzufügen",
+  "savePlant": "Pflanze speichern",
+  "updatePlant": "Pflanze aktualisieren",
+  "deletePlant": "Pflanze löschen",
+  "confirmDelete": "Möchten Sie „{name}“ wirklich löschen?",
+  "@confirmDelete": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cancel": "Abbrechen",
+  "delete": "Löschen",
+  "water": "Gießen",
+  "undo": "RÜCKGÄNGIG",
+  "plantWatered": "Pflanze „{name}“ wurde gegossen! 💧",
+  "@plantWatered": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "needsWater": "Braucht Wasser!",
+  "nextWateringIn": "Nächstes Gießen in {days} Tagen",
+  "@nextWateringIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "navPlants": "Pflanzen",
+  "navStats": "Statistiken",
+  "sortNeedsWater": "Durstigste zuerst",
+  "sortName": "Alphabetisch (A-Z)",
+  "sortRecent": "Zuletzt gegossen",
+  "statsTitle": "Pflegestatistiken",
+  "statsTotal": "Gesamt",
+  "statsThirsty": "Durstig",
+  "statsAvgInterval": "Ø Intervall",
+  "hydrationState": "Bewässerungsstatus",
+  "plantsByLocation": "Pflanzen nach Standort",
+  "locBalconySouth": "Südbalkon",
+  "locBalconyNorth": "Nordbalkon",
+  "locLivingRoom": "Wohnzimmer",
+  "locOffice": "Büro",
+  "locBedroom": "Schlafzimmer",
+  "locGarden": "Garten",
+  "plantHelichrysum": "Italienische Strohblume",
+  "plantBlackPine": "Schwarzkiefer",
+  "navCalendar": "Kalender",
+  "calendarTitle": "Gießkalender",
+  "calendarWatered": "Gegossen",
+  "calendarDue": "Braucht Wasser",
+  "calendarUpcoming": "Geplant",
+  "calendarNoEvents": "Keine Gießtermine an diesem Tag.",
+  "calendarToday": "Heute",
+  "accountTitle": "Kontoverwaltung",
+  "accountPhotoUpdated": "Profilbild aktualisiert!",
+  "accountPhotoError": "Fehler beim Aktualisieren des Fotos: {error}",
+  "@accountPhotoError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "accountChooseGallery": "Aus Galerie wählen",
+  "accountTakePhoto": "Foto aufnehmen",
+  "accountRemovePhoto": "Foto entfernen",
+  "accountDetailsSaved": "Daten gespeichert!",
+  "accountSaveError": "Fehler beim Speichern: {error}",
+  "@accountSaveError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "accountChangePasswordTitle": "Passwort ändern",
+  "accountCurrentPassword": "Aktuelles Passwort",
+  "accountRequiredField": "Pflichtfeld",
+  "accountNewPasswordHint": "Neues Passwort (mind. 6 Zeichen)",
+  "accountMinChars": "Mindestens 6 Zeichen",
+  "accountSave": "Speichern",
+  "accountPasswordChanged": "Passwort erfolgreich geändert!",
+  "accountWrongCurrentPassword": "Aktuelles Passwort ist falsch.",
+  "accountPasswordChangeError": "Fehler beim Ändern des Passworts.",
+  "accountDeleteTitle": "Konto dauerhaft löschen",
+  "accountDeleteWarning": "Diese Aktion kann nicht rückgängig gemacht werden. Ihr Konto und alle in der Cloud gespeicherten Pflanzen werden dauerhaft gelöscht.",
+  "accountConfirmPassword": "Passwort bestätigen",
+  "accountEnterPassword": "Passwort eingeben",
+  "accountDeletedSuccess": "Ihr Konto wurde dauerhaft gelöscht.",
+  "accountWrongPassword": "Falsches Passwort.",
+  "accountDeleteFailed": "Konto konnte nicht gelöscht werden.",
+  "accountDeleteConfirmBtn": "Dauerhaft löschen",
+  "accountDefaultUser": "Plant Tracker Nutzer",
+  "accountPersonalInfo": "Persönliche Daten",
+  "accountDisplayName": "Anzeigename",
+  "accountEmailLabel": "Konto-E-Mail",
+  "accountSaveChanges": "Änderungen speichern",
+  "accountLogout": "Abmelden",
+  "accountLogoutSubtitle": "Zum lokalen Gastmodus zurückkehren",
+  "accountDeleteBtn": "Konto löschen",
+  "authTitle": "Konto & Synchronisierung",
+  "authConnectedAccount": "Verbundenes Konto",
+  "authCreateAccountTitle": "Konto erstellen",
+  "authSignInTitle": "Beim Konto anmelden",
+  "authCreateAccountSubtitle": "Speichern Sie Ihre Pflanzen und Ihren Gießverlauf in der Cloud, um von jedem Gerät darauf zuzugreifen.",
+  "authSignInSubtitle": "Melden Sie sich an, um Ihre gespeicherten Pflanzen wiederherzustellen.",
+  "authDisplayNameOptional": "Anzeigename (optional)",
+  "authEmailLabel": "E-Mail",
+  "authInvalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
+  "authPasswordLabel": "Passwort",
+  "authPasswordMinChars": "Mindestens 6 Zeichen.",
+  "authForgotPassword": "Passwort vergessen?",
+  "authResetEmailSent": "E-Mail zum Zurücksetzen des Passworts an {email} gesendet.",
+  "@authResetEmailSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authEnterEmailFirst": "Bitte geben Sie zuerst Ihre E-Mail-Adresse ein.",
+  "authRegisterAndSyncBtn": "Registrieren & Synchronisieren",
+  "authSignInBtn": "Anmelden",
+  "authHaveAccountSignIn": "Bereits ein Konto vorhanden? Anmelden",
+  "authNewUserCreateAccount": "Neuer Benutzer? Konto erstellen",
+  "authRegisterSuccess": "Konto erstellt und Pflanzen synchronisiert!",
+  "authSignInSuccess": "Erfolgreich angemeldet!",
+  "authErrorEmailInUse": "Diese E-Mail-Adresse wird bereits verwendet. Versuchen Sie sich anzumelden.",
+  "authErrorInvalidEmail": "Ungültige E-Mail-Adresse.",
+  "authErrorWeakPassword": "Das Passwort muss mindestens 6 Zeichen lang sein.",
+  "authErrorInvalidCredential": "Falsche E-Mail-Adresse oder falsches Passwort.",
+  "authErrorGeneric": "Ein Authentifizierungsfehler ist aufgetreten.",
+  "languageTitle": "Sprache",
+  "notificationFertilizerTag": "(+ Dünger / NPK)",
+  "aboutTitle": "Über die App",
+  "aboutSubtitle": "Intelligente Bewässerungs-, Dünge- und Mikroklimaverwaltung für Zimmer-, Balkon- und Gartenpflanzen.",
+  "aboutKeyFeatures": "Hauptfunktionen",
+  "aboutFeatureSmartTitle": "Smart Watering Engine",
+  "aboutFeatureSmartDesc": "Berechnet Gießintervalle anhand von Evapotranspiration (ET₀), Tageslichtdauer, Topfmaterial/-volumen, Substrat und saisonaler Ruhephase.",
+  "aboutFeatureWeatherTitle": "Live-Wetter & Regen-Anpassung",
+  "aboutFeatureWeatherDesc": "Passt Intervalle für ungeschützte Außenpflanzen bei angekündigtem Regen automatisch an und warnt vor Frost oder Hitzewellen.",
+  "aboutFeatureFertilizerTitle": "Intelligenter Dünge-Assistent (NPK)",
+  "aboutFeatureFertilizerDesc": "Verfolgt Düngezyklen je Pflanzenkategorie und pausiert die Düngung während der Ruhephase oder extremer Hitze.",
+  "aboutFeatureCalibrationTitle": "Adaptive Kalibrierung & Botanik-Suche",
+  "aboutFeatureCalibrationDesc": "Verfeinert Basisintervalle anhand Ihres Gießverlaufs und füllt Voreinstellungen nach botanischer Art automatisch aus.",
+  "aboutFeatureSyncTitle": "Hybride Synchronisierung (Offline + Cloud)",
+  "aboutFeatureSyncDesc": "Sofortiger lokaler Offline-Speicher mit optionaler geräteübergreifender Cloud-Synchronisierung.",
+  "aboutHowSmartWorks": "So funktioniert die Smart Engine",
+  "aboutOpenSourceLicenses": "Open-Source-Lizenzen",
+  "detailFertilizerRecorded": "Düngung für {name} protokolliert",
+  "@detailFertilizerRecorded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "detailSmartCareTitle": "Smart Care Engine",
+  "detailHowItWorks": "Wie funktioniert das?",
+  "detailSmartSuggestion": "Basierend auf Jahreszeit und Standort wird ein Gießen alle {suggested} Tage empfohlen (statt {base}).",
+  "@detailSmartSuggestion": {
+    "placeholders": {
+      "suggested": {
+        "type": "int"
+      },
+      "base": {
+        "type": "int"
+      }
+    }
+  },
+  "detailEnableSmartMode": "Smart-Modus aktivieren",
+  "detailFertilizerAdvisorTitle": "Düngeberater",
+  "detailMarkFertilized": "Als gedüngt markieren",
+  "detailStatusNeedsWater": "Braucht jetzt Wasser",
+  "detailStatusGood": "Bewässerung ist optimal",
+  "detailStatusOverdue": "Der geplante Gießtermin ist überschritten.",
+  "detailStatusNextIn": "Nächstes Gießen in {days} Tagen.",
+  "@detailStatusNextIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "detailCareInfoTitle": "Pflegeinformationen",
+  "detailFrequency": "Häufigkeit",
+  "detailFrequencySmart": "✨ Alle {effective} Tage (Basis: {base})",
+  "@detailFrequencySmart": {
+    "placeholders": {
+      "effective": {
+        "type": "int"
+      },
+      "base": {
+        "type": "int"
+      }
+    }
+  },
+  "detailFrequencyManual": "Alle {days} Tage",
+  "@detailFrequencyManual": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "detailLastWatered": "Zuletzt gegossen",
+  "detailLocation": "Standort",
+  "detailHistoryTitle": "Gießverlauf",
+  "detailNoHistory": "Keine früheren Gießeinträge vorhanden.",
+  "detailRecordNumber": "Eintrag #{number}",
+  "@detailRecordNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "detailMarkWateredToday": "Heute als gegossen markieren",
+  "statsDaysShort": "T.",
+  "notifChannelImmediateName": "Gießerinnerungen",
+  "notifChannelImmediateDesc": "Benachrichtigungen, wenn eine Pflanze Wasser braucht",
+  "notifChannelScheduledName": "Geplante Bewässerungen",
+  "notifChannelScheduledDesc": "Automatische Erinnerungen nach Bewässerungsplan",
+  "notifTitleWatering": "Zeit zum Gießen! 💧",
+  "notifBodyScheduled": "Deine Pflanze „{name}“ braucht heute Wasser.",
+  "@notifBodyScheduled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "smartInfoTitle": "Smart Care Engine",
+  "smartInfoSeasonTitle": "Passt sich Jahreszeit & Tageslicht an",
+  "smartInfoSeasonBody": "Berechnet Tageslichtstunden und monatliche Verdunstung, vergrößert die Abstände im Winter automatisch und verkürzt sie im Sommer.",
+  "smartInfoPotTitle": "Berücksichtigt Topf & Substrat",
+  "smartInfoPotBody": "Weiß, dass Tontöpfe in der Sonne oder Orchideenrinde viel schneller austrocknen als Kunststofftöpfe mit torfhaltiger Erde.",
+  "smartInfoFertTitle": "Intelligente Düngeempfehlungen",
+  "smartInfoFertBody": "Verfolgt Gießzyklen, schlägt passende NPK-Verhältnisse und Verdünnungen vor und pausiert bei Hitzewellen (>33°C) oder Ruhephase.",
+  "smartInfoFooter": "Ihr eigenes Basisintervall bleibt stets der Ankerpunkt, und Sie können jederzeit zum manuellen Zeitplan zurückkehren.",
+  "smartInfoGotIt": "Verstanden",
+  "formCommonNameLabel": "Gebräuchlicher Name (z. B. Efeutute)",
+  "formCommonNameRequired": "Bitte geben Sie einen Namen ein.",
+  "formSpeciesLabel": "Art / Botanischer Name",
+  "formBaseIntervalLabel": "Basis-Referenzintervall (Tage)",
+  "formManualIntervalLabel": "Gießhäufigkeit (Tage)",
+  "formIntervalRequired": "Tage eingeben.",
+  "formIntervalInvalid": "Gültige Zahl eingeben (> 0).",
+  "formLocationTitle": "Standort der Pflanze",
+  "formSmartEngineTitle": "Smart Care Engine",
+  "formSmartEngineSubtitle": "Passt Gießtage dynamisch an Jahreszeit, Topf & Substrat an und verfolgt den Düngebedarf.",
+  "formSmartPreviewDays": "Aktuell berechnetes Intervall: {days} Tage",
+  "@formSmartPreviewDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "formPlantCategoryLabel": "Pflanzenkategorie",
+  "plantTypeStandard": "Standard / Mediterran",
+  "plantTypeTropical": "Tropisch / Blattpflanze",
+  "plantTypeSucculent": "Sukkulente / Kaktus",
+  "plantTypeBulb": "Blütenzwiebel",
+  "plantTypeWoody": "Gehölz / Konifere / Bonsai",
+  "envPot": "Im Topf",
+  "envGround": "Im Freiland",
+  "formPotMaterialLabel": "Topfmaterial",
+  "potPlastic": "Kunststoff",
+  "potTerracotta": "Terrakotta (Ton)",
+  "potGlazedCeramic": "Glasierte Keramik",
+  "potFabric": "Stofftopf",
+  "formSoilLabel": "Erde / Substrat",
+  "soilBalanced": "Ausgewogene Blumenerde",
+  "soilInorganic": "Mineralisch / Durchlässig (Sukkulenten)",
+  "soilBarkOrchid": "Kiefernrinde (Orchideen)",
+  "soilPeatHeavy": "Torfhaltig (Feuchtigkeitsspeichernd)",
+  "soilSandyCoastal": "Sandig / Küstennah",
+  "soilClayHeavy": "Lehmig / Schwer",
+  "soilRockyChalky": "Steinig / Kalkhaltig",
+  "formPotVolume": "Topfvolumen: {volume} L",
+  "@formPotVolume": {
+    "placeholders": {
+      "volume": {
+        "type": "String"
+      }
+    }
+  },
+  "formRootDepth": "Wurzeltiefe: {cm} cm",
+  "@formRootDepth": {
+    "placeholders": {
+      "cm": {
+        "type": "int"
+      }
+    }
+  },
+  "formMulchLabel": "Mulchschicht aufgetragen",
+  "formShelteredLabel": "Überdacht / Markise (regengeschützt)",
+  "formDormantLabel": "Pflanze befindet sich in Ruhephase",
+  "tourTitle": "Kurzanleitung",
+  "tourStep1Title": "1. Pflanzen hinzufügen",
+  "tourStep1Desc": "Tippen Sie unten rechts auf „Neue Pflanze“. Geben Sie einen Namen oder eine Art ein und die App schlägt automatisch Substrat und Gießintervalle vor.",
+  "tourStep2Title": "2. Schnelles Gießen & Gesten",
+  "tourStep2Desc": "Tippen Sie auf das Wassertropfen-Symbol einer Karte (oder wischen Sie in der Listenansicht nach rechts), um das Gießen zu erfassen. Nach links wischen zum Löschen.",
+  "tourStep3Title": "3. Smart Engine & Düngung (NPK)",
+  "tourStep3Desc": "Die Smart Engine berücksichtigt lokales Wetter (ET₀, Regen, Frost), Topfmaterial und zeigt ein „NPK“-Abzeichen, wenn Dünger fällig ist.",
+  "tourStep4Title": "4. Offline-First & optionale Cloud",
+  "tourStep4Desc": "Kein Konto nötig zum Starten! Tippen Sie jederzeit oben rechts auf das Profilsymbol, um Ihre Geräte zu synchronisieren.",
+  "tourBack": "Zurück",
+  "tourSkip": "Überspringen",
+  "tourNext": "Weiter",
+  "tourStart": "Los geht's!",
+  "weatherMetricsLine": "Luftfeuchtigkeit {humidity}% • Wind {wind} km/h • ET₀ {et0} mm",
+  "@weatherMetricsLine": {
+    "placeholders": {
+      "humidity": {
+        "type": "int"
+      },
+      "wind": {
+        "type": "int"
+      },
+      "et0": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherRefresh": "Aktualisieren",
+  "weatherFrostAlertSensitive": "Frostgefahr ({temp}°C)! Sie haben {count} empfindliche Außenpflanzen — bitte schützen.",
+  "@weatherFrostAlertSensitive": {
+    "placeholders": {
+      "temp": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weatherFrostAlertGeneral": "Niedrige Temperaturen ({temp}°C) — empfindliche Außenpflanzen prüfen.",
+  "@weatherFrostAlertGeneral": {
+    "placeholders": {
+      "temp": {
+        "type": "int"
+      }
+    }
+  },
+  "weatherHeatwaveAlert": "Hitzewelle ({temp}°C) — früh morgens gießen, schattieren & Düngung pausieren.",
+  "@weatherHeatwaveAlert": {
+    "placeholders": {
+      "temp": {
+        "type": "int"
+      }
+    }
+  },
+  "weatherRainAlert": "Regen erwartet (~{rain} mm) — Außenpflanzen vor dem Gießen prüfen.",
+  "@weatherRainAlert": {
+    "placeholders": {
+      "rain": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherSelectLocation": "Standort wählen",
+  "weatherSearchCityHint": "Stadt suchen (z. B. Berlin, München, Athen)...",
+  "samplePothosName": "Efeutute (Demo)",
+  "sampleMonsteraName": "Monstera (Demo)",
+  "sampleSeaDaffodilName": "Strandlilie (Demo)",
+  "wateredMultipleSuccess": "{count} Pflanzen gegossen!",
+  "@wateredMultipleSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listViewTooltip": "Listenansicht",
+  "gridViewTooltip": "Rasteransicht",
+  "lightModeTooltip": "Heller Modus",
+  "darkModeTooltip": "Dunkler Modus",
+  "sortTooltip": "Sortieren",
+  "moreTooltip": "Mehr",
+  "lightModeMenu": "Heller Modus",
+  "darkModeMenu": "Dunkler Modus",
+  "languageMenu": "Sprache",
+  "thirstyCountText": "{count, plural, =1{1 Pflanze braucht Wasser} other{{count} Pflanzen brauchen Wasser}}",
+  "@thirstyCountText": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "waterAllBtn": "Alle gießen ({count})",
+  "@waterAllBtn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "welcomeTitle": "Willkommen bei Plant Tracker!",
+  "welcomeSubtitle": "Ihr intelligenter Gieß- und Düngeassistent.",
+  "welcomeStep1": "Pflanze hinzufügen (oder eine Art aus den botanischen Voreinstellungen wählen).",
+  "welcomeStep2": "Standort, Topf & Substrat für wetterangepasste Pflege festlegen.",
+  "welcomeStep3": "Morgendliche Erinnerungen erhalten, wenn Gießen oder NPK-Düngung fällig ist.",
+  "welcomeAddFirstBtn": "Erste Pflanze hinzufügen",
+  "welcomeTryDemoBtn": "Mit 3 Beispielpflanzen testen (Demo)",
+  "fertilizerDueTooltip": "Düngung fällig!"
+}

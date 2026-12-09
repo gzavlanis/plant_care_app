@@ -24,24 +24,14 @@ class BotanicalLookupService {
     ),
   );
 
-  static final Dio _wikiDio = Dio(
-    BaseOptions(
-      baseUrl: 'https://el.wikipedia.org/w',
-      connectTimeout: const Duration(seconds: 5),
-      receiveTimeout: const Duration(seconds: 5),
-      headers: {'User-Agent': 'PlantTrackerApp/1.0'},
-    ),
-  );
-
   // In-memory cache για να μην ξαναγίνονται κλήσεις για το ίδιο query
   static final Map<String, List<String>> _apiCache = {};
 
-  // Τοπικό λεξικό (Ελληνικά & Αγγλικά κοινά ονόματα - 0ms)
+  // Πολυγλωσσικό τοπικό λεξικό (EL, EN, FR, DE, IT, ES κοινά ονόματα - 0ms)
   static final Map<String, List<String>> _localDictionary = {
+    // Ελληνικά
     'ποθος': ['Epipremnum aureum', 'Scindapsus pictus'],
-    'pothos': ['Epipremnum aureum', 'Scindapsus pictus'],
     'μονστερα': ['Monstera deliciosa', 'Monstera adansonii'],
-    'monstera': ['Monstera deliciosa', 'Monstera adansonii'],
     'ελιχρυσος': ['Helichrysum italicum', 'Helichrysum stoechas'],
     'μαυρη πευκη': ['Pinus thunbergii'],
     'πευκο': ['Pinus pinaster', 'Pinus halepensis', 'Pinus thunbergii'],
@@ -80,6 +70,80 @@ class BotanicalLookupService {
     'ιβισκος': ['Hibiscus rosa-sinensis'],
     'βουκαμβιλια': ['Bougainvillea spectabilis'],
     'γιασεμι': ['Jasminum officinale', 'Trachelospermum jasminoides'],
+
+    // English / International
+    'pothos': ['Epipremnum aureum', 'Scindapsus pictus'],
+    'monstera': ['Monstera deliciosa', 'Monstera adansonii'],
+    'swiss cheese plant': ['Monstera deliciosa'],
+    'snake plant': ['Dracaena trifasciata'],
+    'zz plant': ['Zamioculcas zamiifolia'],
+    'peace lily': ['Spathiphyllum wallisii'],
+    'fiddle leaf fig': ['Ficus lyrata'],
+    'rubber plant': ['Ficus elastica'],
+    'orchid': ['Phalaenopsis'],
+    'lavender': ['Lavandula angustifolia'],
+    'rosemary': ['Salvia rosmarinus'],
+    'basil': ['Ocimum basilicum'],
+    'lemon tree': ['Citrus limon'],
+    'olive tree': ['Olea europaea'],
+    'bougainvillea': ['Bougainvillea spectabilis'],
+    'jasmine': ['Jasminum officinale'],
+    'hibiscus': ['Hibiscus rosa-sinensis'],
+    'cyclamen': ['Cyclamen persicum'],
+    'avocado': ['Persea americana'],
+    'coffee plant': ['Coffea arabica'],
+
+    // Français (FR)
+    'lavande': ['Lavandula angustifolia'],
+    'romarin': ['Salvia rosmarinus'],
+    'basilic': ['Ocimum basilicum'],
+    'citronnier': ['Citrus limon'],
+    'olivier': ['Olea europaea'],
+    'orchidee': ['Phalaenopsis'],
+    'fleur de lune': ['Spathiphyllum wallisii'],
+    'langue de belle-mere': ['Dracaena trifasciata'],
+    'caoutchouc': ['Ficus elastica'],
+    'jasmin': ['Jasminum officinale'],
+    'bougainvillier': ['Bougainvillea spectabilis'],
+
+    // Deutsch (DE)
+    'efeutute': ['Epipremnum aureum'],
+    'fensterblatt': ['Monstera deliciosa'],
+    'bogenhanf': ['Dracaena trifasciata'],
+    'glucksfeder': ['Zamioculcas zamiifolia'],
+    'einblatt': ['Spathiphyllum wallisii'],
+    'geigenfeige': ['Ficus lyrata'],
+    'gummibaum': ['Ficus elastica'],
+    'lavendel': ['Lavandula angustifolia'],
+    'rosmarin': ['Salvia rosmarinus'],
+    'basilikum': ['Ocimum basilicum'],
+    'zitronenbaum': ['Citrus limon'],
+    'olivenbaum': ['Olea europaea'],
+
+    // Italiano (IT)
+    'lavanda': ['Lavandula angustifolia'],
+    'rosmarino': ['Salvia rosmarinus'],
+    'basilico': ['Ocimum basilicum'],
+    'limone': ['Citrus limon'],
+    'ulivo': ['Olea europaea'],
+    'orchidea': ['Phalaenopsis'],
+    'spatifillo': ['Spathiphyllum wallisii'],
+    'lingua di suocera': ['Dracaena trifasciata'],
+    'gelsomino': ['Jasminum officinale'],
+    'ciclamino': ['Cyclamen persicum'],
+
+    // Español (ES)
+    'poto': ['Epipremnum aureum'],
+    'costilla de adan': ['Monstera deliciosa'],
+    'lengua de suegra': ['Dracaena trifasciata'],
+    'espatifilo': ['Spathiphyllum wallisii'],
+    'albahaca': ['Ocimum basilicum'],
+    'romero': ['Salvia rosmarinus'],
+    'limonero': ['Citrus limon'],
+    'olivo': ['Olea europaea'],
+    'orquidea': ['Phalaenopsis'],
+    'jazmin': ['Jasminum officinale'],
+    'buganvilla': ['Bougainvillea spectabilis'],
   };
 
   static String _normalize(String input) {
@@ -96,11 +160,19 @@ class BotanicalLookupService {
         .replaceAll('ϊ', 'ι')
         .replaceAll('ϋ', 'υ')
         .replaceAll('ΐ', 'ι')
-        .replaceAll('ΰ', 'υ');
-  }
-
-  static bool _containsGreek(String text) {
-    return RegExp(r'[\u0370-\u03FF]').hasMatch(text);
+        .replaceAll('ΰ', 'υ')
+        .replaceAll('é', 'e')
+        .replaceAll('è', 'e')
+        .replaceAll('ê', 'e')
+        .replaceAll('à', 'a')
+        .replaceAll('á', 'a')
+        .replaceAll('ä', 'a')
+        .replaceAll('í', 'i')
+        .replaceAll('ó', 'o')
+        .replaceAll('ö', 'o')
+        .replaceAll('ú', 'u')
+        .replaceAll('ü', 'u')
+        .replaceAll('ñ', 'n');
   }
 
   /// 1. Άμεση αναζήτηση στο τοπικό λεξικό (Offline)
@@ -121,12 +193,15 @@ class BotanicalLookupService {
     return matches.toList();
   }
 
-  /// 2. Online αναζήτηση από το πεδίο "Κοινό Όνομα" (Ελληνικά & Αγγλικά)
-  static Future<List<String>> searchOnline(String query) async {
+  /// 2. Online αναζήτηση από το πεδίο "Κοινό Όνομα" (Υποστηρίζει όλες τις γλώσσες μέσω GBIF + Wikipedia)
+  static Future<List<String>> searchOnline(
+    String query, {
+    String languageCode = 'en',
+  }) async {
     final clean = query.trim();
     if (clean.length < 3) return [];
 
-    final cacheKey = 'common_${clean.toLowerCase()}';
+    final cacheKey = 'common_${languageCode}_${clean.toLowerCase()}';
     if (_apiCache.containsKey(cacheKey) && _apiCache[cacheKey]!.isNotEmpty) {
       return _apiCache[cacheKey]!;
     }
@@ -157,11 +232,20 @@ class BotanicalLookupService {
       }
     } catch (_) {}
 
-    // Β. Αν είναι στα Ελληνικά και το GBIF δεν έδωσε αποτελέσματα,
-    // ψάχνουμε στην Ελληνική Wikipedia -> Αγγλικός τίτλος -> Επαλήθευση στο GBIF
-    if (results.isEmpty && _containsGreek(clean)) {
+    // Β. Αν το GBIF δεν έδωσε αποτελέσματα και η γλώσσα δεν είναι Αγγλικά,
+    // ψάχνουμε στην τοπική Wikipedia (el, fr, de, it, es) -> Αγγλικός τίτλος -> Επαλήθευση στο GBIF
+    if (results.isEmpty && languageCode != 'en') {
       try {
-        final wikiResponse = await _wikiDio.get(
+        final wikiDio = Dio(
+          BaseOptions(
+            baseUrl: 'https://$languageCode.wikipedia.org/w',
+            connectTimeout: const Duration(seconds: 5),
+            receiveTimeout: const Duration(seconds: 5),
+            headers: {'User-Agent': 'PlantTrackerApp/1.2'},
+          ),
+        );
+
+        final wikiResponse = await wikiDio.get(
           '/api.php',
           queryParameters: {
             'action': 'query',
@@ -212,7 +296,6 @@ class BotanicalLookupService {
 
     final lowerClean = clean.toLowerCase();
 
-    // Πρώτα ελέγχουμε τοπικά όσα αρχίζουν από αυτό το γένος (π.χ. "pinus")
     final localGenusMatches = <String>{};
     for (final list in _localDictionary.values) {
       for (final scientific in list) {
@@ -227,7 +310,6 @@ class BotanicalLookupService {
       return {...localGenusMatches, ..._apiCache[cacheKey]!}.take(5).toList();
     }
 
-    // Online αναζήτηση στο GBIF με rank=SPECIES για καθαρά είδη φυτών
     try {
       final response = await _gbifDio.get(
         '/species/suggest',
@@ -244,7 +326,6 @@ class BotanicalLookupService {
         final rawName = (map['canonicalName'] ?? map['scientificName'])
             ?.toString();
 
-        // Κρατάμε μόνο φυτά (Plantae) και είδη (SPECIES) που ξεκινούν από το prefix
         if (kingdom == 'plantae' &&
             rank == 'SPECIES' &&
             rawName != null &&

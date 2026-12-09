@@ -16,7 +16,9 @@
   "confirmDelete": "Θέλεις σίγουρα να διαγράψεις το φυτό \"{name}\";",
   "@confirmDelete": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "cancel": "Άκυρο",
@@ -26,14 +28,18 @@
   "plantWatered": "Το φυτό \"{name}\" ποτίστηκε! 💧",
   "@plantWatered": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "needsWater": "Χρειάζεται πότισμα!",
   "nextWateringIn": "Επόμενο σε {days} μέρες",
   "@nextWateringIn": {
     "placeholders": {
-      "days": { "type": "int" }
+      "days": {
+        "type": "int"
+      }
     }
   },
   "navPlants": "Φυτά",
@@ -62,79 +68,329 @@
   "calendarUpcoming": "Προγραμματισμένο",
   "calendarNoEvents": "Κανένα πότισμα για αυτή την ημέρα.",
   "calendarToday": "Σήμερα",
-
   "accountTitle": "Διαχείριση Λογαριασμού",
-    "accountPhotoUpdated": "Η φωτογραφία προφίλ ενημερώθηκε!",
-    "accountPhotoError": "Σφάλμα ενημέρωσης φωτογραφίας: {error}",
-    "@accountPhotoError": {
-      "placeholders": {
-        "error": { "type": "String" }
+  "accountPhotoUpdated": "Η φωτογραφία προφίλ ενημερώθηκε!",
+  "accountPhotoError": "Σφάλμα ενημέρωσης φωτογραφίας: {error}",
+  "@accountPhotoError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
       }
-    },
-    "accountChooseGallery": "Επιλογή από τη Συλλογή",
-    "accountTakePhoto": "Λήψη Φωτογραφίας",
-    "accountRemovePhoto": "Αφαίρεση Φωτογραφίας",
-    "accountDetailsSaved": "Τα στοιχεία αποθηκεύτηκαν!",
-    "accountSaveError": "Σφάλμα αποθήκευσης: {error}",
-    "@accountSaveError": {
-      "placeholders": {
-        "error": { "type": "String" }
+    }
+  },
+  "accountChooseGallery": "Επιλογή από τη Συλλογή",
+  "accountTakePhoto": "Λήψη Φωτογραφίας",
+  "accountRemovePhoto": "Αφαίρεση Φωτογραφίας",
+  "accountDetailsSaved": "Τα στοιχεία αποθηκεύτηκαν!",
+  "accountSaveError": "Σφάλμα αποθήκευσης: {error}",
+  "@accountSaveError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
       }
-    },
-    "accountChangePasswordTitle": "Αλλαγή Κωδικού Πρόσβασης",
-    "accountCurrentPassword": "Τρέχων κωδικός",
-    "accountRequiredField": "Υποχρεωτικό πεδίο",
-    "accountNewPasswordHint": "Νέος κωδικός (τουλ. 6 χαρακτήρες)",
-    "accountMinChars": "Τουλάχιστον 6 χαρακτήρες",
-    "accountSave": "Αποθήκευση",
-    "accountPasswordChanged": "Ο κωδικός πρόσβασης άλλαξε επιτυχώς!",
-    "accountWrongCurrentPassword": "Λάθος τρέχων κωδικός.",
-    "accountPasswordChangeError": "Σφάλμα αλλαγής κωδικού.",
-    "accountDeleteTitle": "Οριστική Διαγραφή Λογαριασμού",
-    "accountDeleteWarning": "Η ενέργεια αυτή είναι μη αναστρέψιμη. Θα διαγραφούν μόνιμα ο λογαριασμός σας και όλα τα αποθηκευμένα φυτά από το cloud.",
-    "accountConfirmPassword": "Επιβεβαιώστε τον κωδικό σας",
-    "accountEnterPassword": "Εισάγετε τον κωδικό σας",
-    "accountDeletedSuccess": "Ο λογαριασμός σας διαγράφηκε οριστικά.",
-    "accountWrongPassword": "Λάθος κωδικός πρόσβασης.",
-    "accountDeleteFailed": "Αποτυχία διαγραφής λογαριασμού.",
-    "accountDeleteConfirmBtn": "Οριστική Διαγραφή",
-    "accountDefaultUser": "Χρήστης Plant Tracker",
-    "accountPersonalInfo": "Προσωπικά Στοιχεία",
-    "accountDisplayName": "Όνομα Εμφάνισης",
-    "accountEmailLabel": "Email Λογαριασμού",
-    "accountSaveChanges": "Αποθήκευση Αλλαγών",
-    "accountLogout": "Αποσύνδεση",
-    "accountLogoutSubtitle": "Επιστροφή σε τοπική λειτουργία επισκέπτη",
-    "accountDeleteBtn": "Διαγραφή Λογαριασμού",
-
-    "authTitle": "Λογαριασμός & Συγχρονισμός",
-      "authConnectedAccount": "Συνδεδεμένος Λογαριασμός",
-      "authCreateAccountTitle": "Δημιουργία Λογαριασμού",
-      "authSignInTitle": "Σύνδεση στον Λογαριασμό σας",
-      "authCreateAccountSubtitle": "Αποθηκεύστε τα φυτά και το ιστορικό ποτίσματος στο cloud ώστε να έχετε πρόσβαση από κάθε συσκευή.",
-      "authSignInSubtitle": "Συνδεθείτε για να ανακτήσετε τα αποθηκευμένα φυτά σας.",
-      "authDisplayNameOptional": "Όνομα Εμφάνισης (προαιρετικό)",
-      "authEmailLabel": "Email",
-      "authInvalidEmail": "Εισάγετε έγκυρο email.",
-      "authPasswordLabel": "Κωδικός πρόσβασης",
-      "authPasswordMinChars": "Τουλάχιστον 6 χαρακτήρες.",
-      "authForgotPassword": "Ξεχάσατε τον κωδικό σας;",
-      "authResetEmailSent": "Στάλθηκε email επαναφοράς κωδικού στο {email}.",
-      "@authResetEmailSent": {
-        "placeholders": {
-          "email": { "type": "String" }
-        }
+    }
+  },
+  "accountChangePasswordTitle": "Αλλαγή Κωδικού Πρόσβασης",
+  "accountCurrentPassword": "Τρέχων κωδικός",
+  "accountRequiredField": "Υποχρεωτικό πεδίο",
+  "accountNewPasswordHint": "Νέος κωδικός (τουλ. 6 χαρακτήρες)",
+  "accountMinChars": "Τουλάχιστον 6 χαρακτήρες",
+  "accountSave": "Αποθήκευση",
+  "accountPasswordChanged": "Ο κωδικός πρόσβασης άλλαξε επιτυχώς!",
+  "accountWrongCurrentPassword": "Λάθος τρέχων κωδικός.",
+  "accountPasswordChangeError": "Σφάλμα αλλαγής κωδικού.",
+  "accountDeleteTitle": "Οριστική Διαγραφή Λογαριασμού",
+  "accountDeleteWarning": "Η ενέργεια αυτή είναι μη αναστρέψιμη. Θα διαγραφούν μόνιμα ο λογαριασμός σας και όλα τα αποθηκευμένα φυτά από το cloud.",
+  "accountConfirmPassword": "Επιβεβαιώστε τον κωδικό σας",
+  "accountEnterPassword": "Εισάγετε τον κωδικό σας",
+  "accountDeletedSuccess": "Ο λογαριασμός σας διαγράφηκε οριστικά.",
+  "accountWrongPassword": "Λάθος κωδικός πρόσβασης.",
+  "accountDeleteFailed": "Αποτυχία διαγραφής λογαριασμού.",
+  "accountDeleteConfirmBtn": "Οριστική Διαγραφή",
+  "accountDefaultUser": "Χρήστης Plant Tracker",
+  "accountPersonalInfo": "Προσωπικά Στοιχεία",
+  "accountDisplayName": "Όνομα Εμφάνισης",
+  "accountEmailLabel": "Email Λογαριασμού",
+  "accountSaveChanges": "Αποθήκευση Αλλαγών",
+  "accountLogout": "Αποσύνδεση",
+  "accountLogoutSubtitle": "Επιστροφή σε τοπική λειτουργία επισκέπτη",
+  "accountDeleteBtn": "Διαγραφή Λογαριασμού",
+  "authTitle": "Λογαριασμός & Συγχρονισμός",
+  "authConnectedAccount": "Συνδεδεμένος Λογαριασμός",
+  "authCreateAccountTitle": "Δημιουργία Λογαριασμού",
+  "authSignInTitle": "Σύνδεση στον Λογαριασμό σας",
+  "authCreateAccountSubtitle": "Αποθηκεύστε τα φυτά και το ιστορικό ποτίσματος στο cloud ώστε να έχετε πρόσβαση από κάθε συσκευή.",
+  "authSignInSubtitle": "Συνδεθείτε για να ανακτήσετε τα αποθηκευμένα φυτά σας.",
+  "authDisplayNameOptional": "Όνομα Εμφάνισης (προαιρετικό)",
+  "authEmailLabel": "Email",
+  "authInvalidEmail": "Εισάγετε έγκυρο email.",
+  "authPasswordLabel": "Κωδικός πρόσβασης",
+  "authPasswordMinChars": "Τουλάχιστον 6 χαρακτήρες.",
+  "authForgotPassword": "Ξεχάσατε τον κωδικό σας;",
+  "authResetEmailSent": "Στάλθηκε email επαναφοράς κωδικού στο {email}.",
+  "@authResetEmailSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authEnterEmailFirst": "Συμπληρώστε πρώτα το email σας.",
+  "authRegisterAndSyncBtn": "Εγγραφή & Συγχρονισμός",
+  "authSignInBtn": "Σύνδεση",
+  "authHaveAccountSignIn": "Έχετε ήδη λογαριασμό; Σύνδεση",
+  "authNewUserCreateAccount": "Νέος χρήστης; Δημιουργία λογαριασμού",
+  "authRegisterSuccess": "Ο λογαριασμός δημιουργήθηκε και τα φυτά σας συγχρονίστηκαν!",
+  "authSignInSuccess": "Επιτυχής σύνδεση!",
+  "authErrorEmailInUse": "Αυτό το email χρησιμοποιείται ήδη. Δοκιμάστε Σύνδεση.",
+  "authErrorInvalidEmail": "Μη έγκυρη διεύθυνση email.",
+  "authErrorWeakPassword": "Ο κωδικός πρέπει να έχει τουλάχιστον 6 χαρακτήρες.",
+  "authErrorInvalidCredential": "Λάθος email ή κωδικός πρόσβασης.",
+  "authErrorGeneric": "Προέκυψε σφάλμα αυθεντικοποίησης.",
+  "languageTitle": "Γλώσσα",
+  "notificationFertilizerTag": "(+ Fertilizer / NPK)",
+  "aboutTitle": "Σχετικά με την εφαρμογή",
+  "aboutSubtitle": "Έξυπνη διαχείριση ποτίσματος, λίπανσης και μικροκλίματος για φυτά εσωτερικού χώρου, μπαλκονιού και κήπου.",
+  "aboutKeyFeatures": "Βασικές Δυνατότητες",
+  "aboutFeatureSmartTitle": "Smart Watering Engine",
+  "aboutFeatureSmartDesc": "Υπολογίζει τις ημέρες ποτίσματος βάσει εξατμισοδιαπνοής (ET₀), διάρκειας ημέρας, υλικού/όγκου γλάστρας, υποστρώματος και εποχικού ληθάργου.",
+  "aboutFeatureWeatherTitle": "Live Καιρός & Πίστωση Βροχής",
+  "aboutFeatureWeatherDesc": "Προσαρμόζει αυτόματα το πρόγραμμα για ακάλυπτα εξωτερικά φυτά όταν προβλέπεται βροχή και προειδοποιεί για παγετό ή καύσωνα.",
+  "aboutFeatureFertilizerTitle": "Έξυπνος Οδηγός Λίπανσης (NPK)",
+  "aboutFeatureFertilizerDesc": "Ειδοποιεί πότε απαιτείται λίπανση ανά κατηγορία φυτού και παγώνει τη λίπανση σε λήθαργο ή ακραία ζέστη.",
+  "aboutFeatureCalibrationTitle": "Αυτο-βαθμονόμηση & Βοτανική Βάση",
+  "aboutFeatureCalibrationDesc": "Βελτιώνει σταδιακά τη βασική συχνότητα από το ιστορικό ποτισμάτων σου και προσυμπληρώνει παραμέτρους ανά επιστημονικό είδος.",
+  "aboutFeatureSyncTitle": "Υβριδικός Συγχρονισμός (Offline + Cloud)",
+  "aboutFeatureSyncDesc": "Άμεση τοπική αποθήκευση χωρίς καθυστέρηση και προαιρετικός συγχρονισμός σε πολλές συσκευές μέσω λογαριασμού.",
+  "aboutHowSmartWorks": "Πώς λειτουργεί το Smart Engine",
+  "aboutOpenSourceLicenses": "Άδειες Ανοιχτού Κώδικα",
+  "detailFertilizerRecorded": "Καταγράφηκε η λίπανση για: {name}",
+  "@detailFertilizerRecorded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "detailSmartCareTitle": "Έξυπνη Φροντίδα",
+  "detailHowItWorks": "Πώς λειτουργεί;",
+  "detailSmartSuggestion": "Με βάση την εποχή και τη θέση του, προτείνεται πότισμα κάθε {suggested} ημέρες (αντί για {base}).",
+  "@detailSmartSuggestion": {
+    "placeholders": {
+      "suggested": {
+        "type": "int"
       },
-      "authEnterEmailFirst": "Συμπληρώστε πρώτα το email σας.",
-      "authRegisterAndSyncBtn": "Εγγραφή & Συγχρονισμός",
-      "authSignInBtn": "Σύνδεση",
-      "authHaveAccountSignIn": "Έχετε ήδη λογαριασμό; Σύνδεση",
-      "authNewUserCreateAccount": "Νέος χρήστης; Δημιουργία λογαριασμού",
-      "authRegisterSuccess": "Ο λογαριασμός δημιουργήθηκε και τα φυτά σας συγχρονίστηκαν!",
-      "authSignInSuccess": "Επιτυχής σύνδεση!",
-      "authErrorEmailInUse": "Αυτό το email χρησιμοποιείται ήδη. Δοκιμάστε Σύνδεση.",
-      "authErrorInvalidEmail": "Μη έγκυρη διεύθυνση email.",
-      "authErrorWeakPassword": "Ο κωδικός πρέπει να έχει τουλάχιστον 6 χαρακτήρες.",
-      "authErrorInvalidCredential": "Λάθος email ή κωδικός πρόσβασης.",
-      "authErrorGeneric": "Προέκυψε σφάλμα αυθεντικοποίησης."
+      "base": {
+        "type": "int"
+      }
+    }
+  },
+  "detailEnableSmartMode": "Ενεργοποίηση",
+  "detailFertilizerAdvisorTitle": "Σύσταση Λίπανσης",
+  "detailMarkFertilized": "Καταγραφή Λίπανσης",
+  "detailStatusNeedsWater": "Χρειάζεται άμεσα πότισμα",
+  "detailStatusGood": "Εντάξει με το νερό",
+  "detailStatusOverdue": "Έχει περάσει η προθεσμία ποτίσματος.",
+  "detailStatusNextIn": "Επόμενο πότισμα σε {days} ημέρες.",
+  "@detailStatusNextIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "detailCareInfoTitle": "Πληροφορίες Φροντίδας",
+  "detailFrequency": "Συχνότητα",
+  "detailFrequencySmart": "✨ Κάθε {effective} ημέρες (βάση: {base})",
+  "@detailFrequencySmart": {
+    "placeholders": {
+      "effective": {
+        "type": "int"
+      },
+      "base": {
+        "type": "int"
+      }
+    }
+  },
+  "detailFrequencyManual": "Κάθε {days} ημέρες",
+  "@detailFrequencyManual": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "detailLastWatered": "Τελευταίο Πότισμα",
+  "detailLocation": "Τοποθεσία",
+  "detailHistoryTitle": "Ιστορικό Ποτισμάτων",
+  "detailNoHistory": "Δεν υπάρχουν παλαιότερες καταγραφές.",
+  "detailRecordNumber": "Καταγραφή #{number}",
+  "@detailRecordNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "detailMarkWateredToday": "Σημείωση ως Ποτισμένο Σήμερα",
+  "statsDaysShort": "ημ",
+  "notifChannelImmediateName": "Υπενθυμίσεις Ποτίσματος",
+  "notifChannelImmediateDesc": "Ειδοποιήσεις όταν κάποιο φυτό χρειάζεται πότισμα",
+  "notifChannelScheduledName": "Προγραμματισμένα Ποτίσματα",
+  "notifChannelScheduledDesc": "Αυτόματες υπενθυμίσεις βάσει συχνότητας ποτίσματος",
+  "notifTitleWatering": "Ώρα για Πότισμα! 💧",
+  "notifBodyScheduled": "Το φυτό \"{name}\" χρειάζεται νερό σήμερα.",
+  "@notifBodyScheduled": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "smartInfoTitle": "Έξυπνο Μοντέλο Φροντίδας",
+  "smartInfoSeasonTitle": "Προσαρμόζεται στην εποχή & το φως",
+  "smartInfoSeasonBody": "Υπολογίζει τη διάρκεια της ημέρας και την εξάτμιση κάθε μήνα, αραιώνοντας αυτόματα τα ποτίσματα τον χειμώνα και αυξάνοντάς τα το καλοκαίρι.",
+  "smartInfoPotTitle": "Λαμβάνει υπόψη γλάστρα & υπόστρωμα",
+  "smartInfoPotBody": "Ξέρει ότι μια πήλινη γλάστρα στον ήλιο ή ο φλοιός ορχιδέας στεγνώνουν πολύ πιο γρήγορα από μια πλαστική γλάστρα με τύρφη.",
+  "smartInfoFertTitle": "Έξυπνες προτάσεις λίπανσης",
+  "smartInfoFertBody": "Μετράει τα ποτίσματα, προτείνει κατάλληλο τύπο NPK και αραίωση, και μπλοκάρει τη λίπανση σε καύσωνα (>33°C) ή λήθαργο.",
+  "smartInfoFooter": "Η δική σου βασική συχνότητα παραμένει πάντα το σημείο αναφοράς και μπορείς να επιστρέψεις σε χειροκίνητο πρόγραμμα ανά πάσα στιγμή.",
+  "smartInfoGotIt": "Κατάλαβα",
+  "formCommonNameLabel": "Κοινό Όνομα (π.χ. Πόθος)",
+  "formCommonNameRequired": "Παρακαλώ συμπληρώστε όνομα.",
+  "formSpeciesLabel": "Είδος / Βοτανικό όνομα",
+  "formBaseIntervalLabel": "Βασική συχνότητα αναφοράς (ημέρες)",
+  "formManualIntervalLabel": "Συχνότητα ποτίσματος (ημέρες)",
+  "formIntervalRequired": "Συμπληρώστε ημέρες.",
+  "formIntervalInvalid": "Δώστε έγκυρο αριθμό (> 0).",
+  "formLocationTitle": "Τοποθεσία Φυτού",
+  "formSmartEngineTitle": "Έξυπνη Φροντίδα (Smart Engine)",
+  "formSmartEngineSubtitle": "Προσαρμόζει δυναμικά τις ημέρες ποτίσματος ανά εποχή, γλάστρα & υπόστρωμα και υπολογίζει πότε χρειάζεται λίπανση.",
+  "formSmartPreviewDays": "Υπολογισμένο διάστημα τώρα: {days} ημέρες",
+  "@formSmartPreviewDays": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "formPlantCategoryLabel": "Κατηγορία Φυτού",
+  "plantTypeStandard": "Καλλωπιστικό / Μεσογειακό",
+  "plantTypeTropical": "Τροπικό / Φυλλώδες",
+  "plantTypeSucculent": "Παχύφυτο / Κάκτος",
+  "plantTypeBulb": "Βολβώδες / Ανθοφόρο",
+  "plantTypeWoody": "Ξυλώδες / Κωνοφόρο / Bonsai",
+  "envPot": "Σε Γλάστρα",
+  "envGround": "Σε Έδαφος",
+  "formPotMaterialLabel": "Υλικό Γλάστρας",
+  "potPlastic": "Πλαστική",
+  "potTerracotta": "Πήλινη (Terracotta)",
+  "potGlazedCeramic": "Εφυαλωμένη Κεραμική",
+  "potFabric": "Υφασμάτινη (Fabric)",
+  "formSoilLabel": "Υπόστρωμα / Χώμα",
+  "soilBalanced": "Γενικής χρήσης (Ισορροπημένο)",
+  "soilInorganic": "Ανόργανο / Ελαφρόπετρα-Περλίτης",
+  "soilBarkOrchid": "Φλοιός πεύκου (Ορχιδέες)",
+  "soilPeatHeavy": "Πλούσιο σε τύρφη",
+  "soilSandyCoastal": "Αμμώδες / Παράκτιο",
+  "soilClayHeavy": "Αργιλώδες / Βαρύ",
+  "soilRockyChalky": "Πετρώδες / Ασβεστολιθικό",
+  "formPotVolume": "Όγκος γλάστρας: {volume} L",
+  "@formPotVolume": {
+    "placeholders": {
+      "volume": { "type": "String" }
+    }
+  },
+  "formRootDepth": "Βάθος ρίζας: {cm} cm",
+  "@formRootDepth": {
+    "placeholders": {
+      "cm": { "type": "int" }
+    }
+  },
+  "formMulchLabel": "Εδαφοκάλυψη (Mulch / Φλοιός)",
+  "formShelteredLabel": "Υπό στέγαστρο (προστατευμένο από βροχή)",
+  "formDormantLabel": "Το φυτό βρίσκεται σε λήθαργο",
+  "tourTitle": "Γρήγορος Οδηγός",
+  "tourStep1Title": "1. Πρόσθεσε τα φυτά σου",
+  "tourStep1Desc": "Πάτησε «Νέο Φυτό» κάτω δεξιά. Γράψε το όνομα ή το είδος και η εφαρμογή θα σου προτείνει αυτόματα υπόστρωμα και συχνότητα ποτίσματος.",
+  "tourStep2Title": "2. Γρήγορο Πότισμα & Χειρονομίες",
+  "tourStep2Desc": "Πάτησε το εικονίδιο της σταγόνας σε κάθε κάρτα (ή σύρε δεξιά στη λίστα) για να καταγράψεις πότισμα. Σύρε αριστερά για διαγραφή.",
+  "tourStep3Title": "3. Smart Engine & Λίπανση (NPK)",
+  "tourStep3Desc": "Ο έξυπνος αλγόριθμος υπολογίζει τον καιρό (ET₀, βροχή, παγετό), το υλικό της γλάστρας και εμφανίζει badge «NPK» όταν έρθει η ώρα για λίπασμα.",
+  "tourStep4Title": "4. Λειτουργία Offline & Προαιρετικό Cloud",
+  "tourStep4Desc": "Δεν χρειάζεσαι λογαριασμό για να ξεκινήσεις! Όποτε θελήσεις, πάτησε το εικονίδιο προφίλ πάνω δεξιά για συγχρονισμό σε άλλες συσκευές.",
+  "tourBack": "Πίσω",
+  "tourSkip": "Παράλειψη",
+  "tourNext": "Επόμενο",
+  "tourStart": "Ξεκινάμε!",
+  "weatherMetricsLine": "Υγρασία {humidity}% • Άνεμος {wind} km/h • ET₀ {et0} mm",
+  "@weatherMetricsLine": {
+    "placeholders": {
+      "humidity": { "type": "int" },
+      "wind": { "type": "int" },
+      "et0": { "type": "String" }
+    }
+  },
+  "weatherRefresh": "Ανανέωση",
+  "weatherFrostAlertSensitive": "Κίνδυνος παγετού ({temp}°C)! Έχεις {count} ευαίσθητα φυτά έξω — προστάτεψέ τα.",
+  "@weatherFrostAlertSensitive": {
+    "placeholders": {
+      "temp": { "type": "int" },
+      "count": { "type": "int" }
+    }
+  },
+  "weatherFrostAlertGeneral": "Χαμηλές θερμοκρασίες ({temp}°C) — έλεγξε τα ευαίσθητα φυτά μπαλκονιού.",
+  "@weatherFrostAlertGeneral": {
+    "placeholders": {
+      "temp": { "type": "int" }
+    }
+  },
+  "weatherHeatwaveAlert": "Καύσωνας ({temp}°C) — προτίμησε πρωινό πότισμα, σκίαση & παύση λίπανσης.",
+  "@weatherHeatwaveAlert": {
+    "placeholders": {
+      "temp": { "type": "int" }
+    }
+  },
+  "weatherRainAlert": "Αναμένεται βροχή (~{rain} mm) — έλεγξε τα εξωτερικά φυτά πριν ποτίσεις.",
+  "@weatherRainAlert": {
+    "placeholders": {
+      "rain": { "type": "String" }
+    }
+  },
+  "weatherSelectLocation": "Επιλογή Τοποθεσίας",
+  "weatherSearchCityHint": "Αναζήτηση πόλης (π.χ. Ηλιούπολη, Ρέθυμνο)...",
+  "samplePothosName": "Πόθος (Demo)",
+  "sampleMonsteraName": "Μονστέρα (Demo)",
+  "sampleSeaDaffodilName": "Κρινάκι της Θάλασσας (Demo)",
+  "wateredMultipleSuccess": "Ποτίστηκαν {count} φυτά!",
+  "@wateredMultipleSuccess": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "listViewTooltip": "Προβολή Λίστας",
+  "gridViewTooltip": "Προβολή Καρτών",
+  "lightModeTooltip": "Φωτεινό θέμα",
+  "darkModeTooltip": "Σκούρο θέμα",
+  "sortTooltip": "Ταξινόμηση",
+  "moreTooltip": "Περισσότερα",
+  "lightModeMenu": "Φωτεινό θέμα",
+  "darkModeMenu": "Σκούρο θέμα",
+  "languageMenu": "Γλώσσα",
+  "thirstyCountText": "{count, plural, =1{1 φυτό χρειάζεται πότισμα} other{{count} φυτά χρειάζονται πότισμα}}",
+  "@thirstyCountText": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "waterAllBtn": "Πότισμα όλων ({count})",
+  "@waterAllBtn": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "welcomeTitle": "Καλώς ήρθες στο Plant Tracker!",
+  "welcomeSubtitle": "Ο προσωπικός σου βοηθός ποτίσματος & λίπανσης.",
+  "welcomeStep1": "Καταχώρησε ένα φυτό (ή διάλεξε είδος από τη βοτανική λίστα).",
+  "welcomeStep2": "Ρύθμισε τοποθεσία, γλάστρα & υπόστρωμα για αυτόματο υπολογισμό βάσει καιρού.",
+  "welcomeStep3": "Λάβε πρωινές υπενθυμίσεις για πότισμα και λίπανση (NPK).",
+  "welcomeAddFirstBtn": "Πρόσθεσε το πρώτο σου φυτό",
+  "welcomeTryDemoBtn": "Δοκιμή με 3 έτοιμα φυτά (Demo)",
+  "fertilizerDueTooltip": "Ώρα για λίπανση!"
 }

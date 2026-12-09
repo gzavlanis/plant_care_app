@@ -2,9 +2,11 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../controllers/plant_controller.dart';
+import '../l10n/generated/app_localizations.dart';
 import '../services/weather_service.dart';
 
 class WeatherForecastCard extends ConsumerWidget {
@@ -29,17 +31,18 @@ class WeatherForecastCard extends ConsumerWidget {
         : Colors.blue.shade500;
   }
 
-  String _dayShortName(DateTime date, bool isGreek) {
+  String _dayShortName(DateTime date, AppLocalizations l10n, String langCode) {
     final now = DateTime.now();
     if (date.day == now.day && date.month == now.month) {
-      return isGreek ? 'Σήμερα' : 'Today';
+      return l10n.calendarToday;
     }
-    const grDays = ['Δευ', 'Τρί', 'Τετ', 'Πέμ', 'Παρ', 'Σάβ', 'Κυρ'];
-    const enDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    return isGreek ? grDays[date.weekday - 1] : enDays[date.weekday - 1];
+    final formatted = DateFormat.E(langCode).format(date);
+    return formatted.isNotEmpty
+        ? formatted[0].toUpperCase() + formatted.substring(1)
+        : formatted;
   }
 
-  void _openCityPicker(BuildContext context, WidgetRef ref, bool isGreek) {
+  void _openCityPicker(BuildContext context, WidgetRef ref, String langCode) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -47,7 +50,7 @@ class WeatherForecastCard extends ConsumerWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) => _CityPickerSheet(
-        isGreek: isGreek,
+        languageCode: langCode,
         onSelected: (loc) {
           ref.read(weatherProvider.notifier).changeLocation(loc);
           Navigator.of(ctx).pop();
@@ -60,7 +63,8 @@ class WeatherForecastCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final weatherAsync = ref.watch(weatherProvider);
     final plants = ref.watch(plantListProvider);
-    final isGreek = Localizations.localeOf(context).languageCode == 'el';
+    final l10n = AppLocalizations.of(context)!;
+    final langCode = Localizations.localeOf(context).languageCode;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return weatherAsync.when(
@@ -139,7 +143,8 @@ class WeatherForecastCard extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           InkWell(
-                            onTap: () => _openCityPicker(context, ref, isGreek),
+                            onTap: () =>
+                                _openCityPicker(context, ref, langCode),
                             borderRadius: BorderRadius.circular(8),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -164,9 +169,11 @@ class WeatherForecastCard extends ConsumerWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            isGreek
-                                ? 'Υγρασία ${weather.currentHumidity}% • Άνεμος ${weather.currentWindKmh.round()} km/h • ET₀ ${weather.meanEt0.toStringAsFixed(1)} mm'
-                                : 'Humidity ${weather.currentHumidity}% • Wind ${weather.currentWindKmh.round()} km/h • ET₀ ${weather.meanEt0.toStringAsFixed(1)} mm',
+                            l10n.weatherMetricsLine(
+                              weather.currentHumidity,
+                              weather.currentWindKmh.round(),
+                              weather.meanEt0.toStringAsFixed(1),
+                            ),
                             style: TextStyle(
                               fontSize: 11.5,
                               color: isDark
@@ -187,7 +194,7 @@ class WeatherForecastCard extends ConsumerWidget {
                     IconButton(
                       visualDensity: VisualDensity.compact,
                       icon: const Icon(Icons.refresh, size: 19),
-                      tooltip: isGreek ? 'Ανανέωση' : 'Refresh',
+                      tooltip: l10n.weatherRefresh,
                       onPressed: () =>
                           ref.read(weatherProvider.notifier).refresh(),
                     ),
@@ -201,13 +208,12 @@ class WeatherForecastCard extends ConsumerWidget {
                     icon: Icons.ac_unit_rounded,
                     color: Colors.cyan,
                     isDark: isDark,
-                    text: isGreek
-                        ? (vulnerableOutdoorCount > 0
-                              ? 'Κίνδυνος παγετού (${minTemp48h.round()}°C)! Έχεις $vulnerableOutdoorCount ευαίσθητα φυτά έξω — προστάτεψέ τα.'
-                              : 'Χαμηλές θερμοκρασίες (${minTemp48h.round()}°C) — έλεγξε τα ευαίσθητα φυτά μπαλκονιού.')
-                        : (vulnerableOutdoorCount > 0
-                              ? 'Frost risk (${minTemp48h.round()}°C)! You have $vulnerableOutdoorCount sensitive outdoor plants — protect them.'
-                              : 'Low temperatures (${minTemp48h.round()}°C) — check sensitive outdoor plants.'),
+                    text: vulnerableOutdoorCount > 0
+                        ? l10n.weatherFrostAlertSensitive(
+                            minTemp48h.round(),
+                            vulnerableOutdoorCount,
+                          )
+                        : l10n.weatherFrostAlertGeneral(minTemp48h.round()),
                   ),
                 ],
 
@@ -218,9 +224,7 @@ class WeatherForecastCard extends ConsumerWidget {
                     icon: Icons.local_fire_department_rounded,
                     color: Colors.deepOrange,
                     isDark: isDark,
-                    text: isGreek
-                        ? 'Καύσωνας (${maxTemp48h.round()}°C) — προτίμησε πρωινό πότισμα, σκίαση & παύση λίπανσης.'
-                        : 'Heatwave (${maxTemp48h.round()}°C) — water early morning, provide shade & pause fertilizing.',
+                    text: l10n.weatherHeatwaveAlert(maxTemp48h.round()),
                   ),
                 ],
 
@@ -231,9 +235,9 @@ class WeatherForecastCard extends ConsumerWidget {
                     icon: Icons.umbrella_rounded,
                     color: Colors.blue,
                     isDark: isDark,
-                    text: isGreek
-                        ? 'Αναμένεται βροχή (~${weather.upcomingRainMm.toStringAsFixed(1)} mm) — έλεγξε τα εξωτερικά φυτά πριν ποτίσεις.'
-                        : 'Rain expected (~${weather.upcomingRainMm.toStringAsFixed(1)} mm) — check outdoor plants before watering.',
+                    text: l10n.weatherRainAlert(
+                      weather.upcomingRainMm.toStringAsFixed(1),
+                    ),
                   ),
                 ],
 
@@ -249,7 +253,7 @@ class WeatherForecastCard extends ConsumerWidget {
                       child: Column(
                         children: [
                           Text(
-                            _dayShortName(day.date, isGreek),
+                            _dayShortName(day.date, l10n, langCode),
                             style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
@@ -346,10 +350,13 @@ class _WeatherAlertBanner extends StatelessWidget {
 }
 
 class _CityPickerSheet extends StatefulWidget {
-  final bool isGreek;
+  final String languageCode;
   final ValueChanged<SavedLocation> onSelected;
 
-  const _CityPickerSheet({required this.isGreek, required this.onSelected});
+  const _CityPickerSheet({
+    required this.languageCode,
+    required this.onSelected,
+  });
 
   @override
   State<_CityPickerSheet> createState() => _CityPickerSheetState();
@@ -369,7 +376,10 @@ class _CityPickerSheetState extends State<_CityPickerSheet> {
     }
     setState(() => _loading = true);
     _debounce = Timer(const Duration(milliseconds: 400), () async {
-      final matches = await WeatherService.searchCities(val);
+      final matches = await WeatherService.searchCities(
+        val,
+        languageCode: widget.languageCode,
+      );
       if (!mounted) return;
       setState(() {
         _results = matches;
@@ -387,7 +397,10 @@ class _CityPickerSheetState extends State<_CityPickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final bottom = MediaQuery.of(context).viewInsets.bottom;
+    final presets = WeatherService.presetCitiesFor(widget.languageCode);
+
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 20, 20, bottom + 20),
       child: Column(
@@ -395,7 +408,7 @@ class _CityPickerSheetState extends State<_CityPickerSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            widget.isGreek ? 'Επιλογή Τοποθεσίας' : 'Select Location',
+            l10n.weatherSelectLocation,
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 12),
@@ -403,9 +416,7 @@ class _CityPickerSheetState extends State<_CityPickerSheet> {
             controller: _searchCtrl,
             onChanged: _onSearch,
             decoration: InputDecoration(
-              hintText: widget.isGreek
-                  ? 'Αναζήτηση πόλης (π.χ. Ηλιούπολη, Ρέθυμνο)...'
-                  : 'Search city (e.g. Athens, Rethymno)...',
+              hintText: l10n.weatherSearchCityHint,
               prefixIcon: const Icon(Icons.search),
               border: const OutlineInputBorder(),
             ),
@@ -428,7 +439,7 @@ class _CityPickerSheetState extends State<_CityPickerSheet> {
             Wrap(
               spacing: 8,
               runSpacing: 6,
-              children: WeatherService.presetGreekCities.map((city) {
+              children: presets.map((city) {
                 return ActionChip(
                   avatar: const Icon(Icons.location_city, size: 16),
                   label: Text(city.name),

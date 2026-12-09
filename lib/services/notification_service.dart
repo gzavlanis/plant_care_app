@@ -12,7 +12,7 @@ class NotificationService {
   NotificationService._internal();
 
   final FlutterLocalNotificationsPlugin _notificationsPlugin =
-  FlutterLocalNotificationsPlugin();
+      FlutterLocalNotificationsPlugin();
 
   bool get _supportsScheduledNotifications {
     if (kIsWeb) return false;
@@ -24,22 +24,23 @@ class NotificationService {
     tz.initializeTimeZones();
 
     const AndroidInitializationSettings androidSettings =
-    AndroidInitializationSettings('@mipmap/ic_launcher');
+        AndroidInitializationSettings('@mipmap/ic_launcher');
 
     const InitializationSettings initSettings = InitializationSettings(
       android: androidSettings,
-      linux: LinuxInitializationSettings(defaultActionName: 'Open notification'),
+      linux: LinuxInitializationSettings(
+        defaultActionName: 'Open notification',
+      ),
     );
 
-    await _notificationsPlugin.initialize(
-      settings: initSettings,
-    );
+    await _notificationsPlugin.initialize(settings: initSettings);
 
     // 2. Αίτημα άδειας για Android 13+
     if (!kIsWeb && Platform.isAndroid) {
       final androidImplementation = _notificationsPlugin
           .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+            AndroidFlutterLocalNotificationsPlugin
+          >();
 
       if (androidImplementation != null) {
         await androidImplementation.requestNotificationsPermission();
@@ -48,25 +49,95 @@ class NotificationService {
     }
   }
 
+  ({
+    String immediateChannelName,
+    String immediateChannelDesc,
+    String scheduledChannelName,
+    String scheduledChannelDesc,
+    String title,
+    String Function(String plantName) body,
+  })
+  _stringsFor(String languageCode) {
+    return switch (languageCode) {
+      'el' => (
+        immediateChannelName: 'Υπενθυμίσεις Ποτίσματος',
+        immediateChannelDesc:
+            'Ειδοποιήσεις όταν κάποιο φυτό χρειάζεται πότισμα',
+        scheduledChannelName: 'Προγραμματισμένα Ποτίσματα',
+        scheduledChannelDesc:
+            'Αυτόματες υπενθυμίσεις βάσει συχνότητας ποτίσματος',
+        title: 'Ώρα για Πότισμα! 💧',
+        body: (name) => 'Το φυτό "$name" χρειάζεται νερό σήμερα.',
+      ),
+      'fr' => (
+        immediateChannelName: 'Rappels d’arrosage',
+        immediateChannelDesc: 'Notifications lorsqu’une plante a besoin d’eau',
+        scheduledChannelName: 'Arrosages programmés',
+        scheduledChannelDesc:
+            'Rappels automatiques selon le calendrier d’arrosage',
+        title: 'Heure d’arroser ! 💧',
+        body: (name) => 'Votre plante « $name » a besoin d’eau aujourd’hui.',
+      ),
+      'de' => (
+        immediateChannelName: 'Gießerinnerungen',
+        immediateChannelDesc:
+            'Benachrichtigungen, wenn eine Pflanze Wasser braucht',
+        scheduledChannelName: 'Geplante Bewässerungen',
+        scheduledChannelDesc: 'Automatische Erinnerungen nach Bewässerungsplan',
+        title: 'Zeit zum Gießen! 💧',
+        body: (name) => 'Deine Pflanze „$name“ braucht heute Wasser.',
+      ),
+      'it' => (
+        immediateChannelName: 'Promemoria irrigazione',
+        immediateChannelDesc: 'Notifiche quando una pianta ha bisogno di acqua',
+        scheduledChannelName: 'Irrigazioni programmate',
+        scheduledChannelDesc:
+            'Promemoria automatici in base al programma di irrigazione',
+        title: 'Ora di annaffiare! 💧',
+        body: (name) => 'La tua pianta "$name" ha bisogno di acqua oggi.',
+      ),
+      'es' => (
+        immediateChannelName: 'Recordatorios de riego',
+        immediateChannelDesc: 'Notificaciones cuando una planta necesita agua',
+        scheduledChannelName: 'Riegos programados',
+        scheduledChannelDesc:
+            'Recordatorios automáticos según el calendario de riego',
+        title: '¡Hora de regar! 💧',
+        body: (name) => 'Tu planta "$name" necesita agua hoy.',
+      ),
+      _ => (
+        immediateChannelName: 'Watering Reminders',
+        immediateChannelDesc: 'Notifications when a plant needs watering',
+        scheduledChannelName: 'Scheduled Waterings',
+        scheduledChannelDesc: 'Automatic reminders based on watering schedule',
+        title: 'Time to Water! 💧',
+        body: (name) => 'Your plant "$name" needs water today.',
+      ),
+    };
+  }
+
   // Άμεση ειδοποίηση (π.χ. δοκιμή)
   Future<void> showWateringNotification({
     required int id,
     required String plantName,
     required String message,
+    String languageCode = 'en',
   }) async {
-    const AndroidNotificationDetails androidDetails =
-    AndroidNotificationDetails(
-      'plant_watering_channel',
-      'Υπενθυμίσεις Ποτίσματος',
-      channelDescription: 'Ειδοποιήσεις όταν κάποιο φυτό χρειάζεται πότισμα',
-      importance: Importance.max,
-      priority: Priority.high,
-      icon: '@mipmap/ic_launcher',
-    );
+    final s = _stringsFor(languageCode);
+
+    final AndroidNotificationDetails androidDetails =
+        AndroidNotificationDetails(
+          'plant_watering_channel',
+          s.immediateChannelName,
+          channelDescription: s.immediateChannelDesc,
+          importance: Importance.max,
+          priority: Priority.high,
+          icon: '@mipmap/ic_launcher',
+        );
 
     const LinuxNotificationDetails linuxDetails = LinuxNotificationDetails();
 
-    const NotificationDetails details = NotificationDetails(
+    final NotificationDetails details = NotificationDetails(
       android: androidDetails,
       linux: linuxDetails,
     );
@@ -74,7 +145,7 @@ class NotificationService {
     try {
       await _notificationsPlugin.show(
         id: id,
-        title: 'Ώρα για Πότισμα! 💧',
+        title: s.title,
         body: '$plantName: $message',
         notificationDetails: details,
       );
@@ -88,6 +159,7 @@ class NotificationService {
     required int notificationId,
     required String plantName,
     required DateTime scheduledDate,
+    String languageCode = 'en',
   }) async {
     // Το zonedSchedule δεν υποστηρίζεται σε Linux / Windows / Web
     if (!_supportsScheduledNotifications) return;
@@ -95,28 +167,31 @@ class NotificationService {
     // Αν η ημερομηνία έχει ήδη παρέλθει, δεν προγραμματίζουμε
     if (scheduledDate.isBefore(DateTime.now())) return;
 
-    final tz.TZDateTime tzScheduledDate =
-    tz.TZDateTime.from(scheduledDate, tz.local);
-
-    const AndroidNotificationDetails androidDetails =
-    AndroidNotificationDetails(
-      'plant_scheduled_channel',
-      'Προγραμματισμένα Ποτίσματα',
-      channelDescription: 'Αυτόματες υπενθυμίσεις βάσει συχνότητας ποτίσματος',
-      importance: Importance.max,
-      priority: Priority.high,
-      icon: '@mipmap/ic_launcher',
+    final s = _stringsFor(languageCode);
+    final tz.TZDateTime tzScheduledDate = tz.TZDateTime.from(
+      scheduledDate,
+      tz.local,
     );
 
-    const NotificationDetails details = NotificationDetails(
+    final AndroidNotificationDetails androidDetails =
+        AndroidNotificationDetails(
+          'plant_scheduled_channel',
+          s.scheduledChannelName,
+          channelDescription: s.scheduledChannelDesc,
+          importance: Importance.max,
+          priority: Priority.high,
+          icon: '@mipmap/ic_launcher',
+        );
+
+    final NotificationDetails details = NotificationDetails(
       android: androidDetails,
     );
 
     try {
       await _notificationsPlugin.zonedSchedule(
         id: notificationId,
-        title: 'Ώρα για Πότισμα! 💧',
-        body: 'Το φυτό "$plantName" χρειάζεται νερό σήμερα.',
+        title: s.title,
+        body: s.body(plantName),
         scheduledDate: tzScheduledDate,
         notificationDetails: details,
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,

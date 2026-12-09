@@ -1,6 +1,7 @@
 // lib/screens/about_screen.dart
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/generated/app_localizations.dart';
 import '../services/smart_watering_engine.dart';
 
 class AboutScreen extends StatelessWidget {
@@ -8,14 +9,14 @@ class AboutScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isGreek = Localizations.localeOf(context).languageCode == 'el';
+    final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final primary = Theme.of(context).colorScheme.primary;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          isGreek ? 'Σχετικά με την εφαρμογή' : 'About App',
+          l10n.aboutTitle,
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
@@ -72,9 +73,9 @@ class AboutScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 14),
-                      const Text(
-                        'Plant Tracker',
-                        style: TextStyle(
+                      Text(
+                        l10n.appTitle,
+                        style: const TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.w800,
                           letterSpacing: -0.4,
@@ -82,7 +83,7 @@ class AboutScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Smart Botanical Care • v1.1.0',
+                        'Smart Botanical Care • v1.2.0',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -91,9 +92,7 @@ class AboutScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        isGreek
-                            ? 'Έξυπνη διαχείριση ποτίσματος, λίπανσης και μικροκλίματος για φυτά εσωτερικού χώρου, μπαλκονιού και κήπου.'
-                            : 'Smart watering, fertilizing, and microclimate management for indoor, balcony, and garden plants.',
+                        l10n.aboutSubtitle,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 13.5,
@@ -111,7 +110,7 @@ class AboutScreen extends StatelessWidget {
 
               // 2. Βασικά Χαρακτηριστικά
               Text(
-                isGreek ? 'Βασικές Δυνατότητες' : 'Key Features',
+                l10n.aboutKeyFeatures,
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -121,52 +120,32 @@ class AboutScreen extends StatelessWidget {
               _FeatureTile(
                 icon: Icons.auto_awesome,
                 color: Colors.green,
-                title: isGreek
-                    ? 'Smart Watering Engine'
-                    : 'Smart Watering Engine',
-                subtitle: isGreek
-                    ? 'Υπολογίζει τις ημέρες ποτίσματος βάσει εξατμισοδιαπνοής (ET₀), διάρκειας ημέρας, υλικού/όγκου γλάστρας, υποστρώματος και εποχικού ληθάργου.'
-                    : 'Calculates watering intervals using evapotranspiration (ET₀), daylight hours, pot material/volume, substrate, and seasonal dormancy.',
+                title: l10n.aboutFeatureSmartTitle,
+                subtitle: l10n.aboutFeatureSmartDesc,
               ),
               _FeatureTile(
                 icon: Icons.umbrella_rounded,
                 color: Colors.blue,
-                title: isGreek
-                    ? 'Live Καιρός & Πίστωση Βροχής'
-                    : 'Live Weather & Rainwater Offset',
-                subtitle: isGreek
-                    ? 'Προσαρμόζει αυτόματα το πρόγραμμα για ακάλυπτα εξωτερικά φυτά όταν προβλέπεται βροχή και προειδοποιεί για παγετό ή καύσωνα.'
-                    : 'Automatically offsets intervals for unsheltered outdoor plants on forecasted rain and alerts for frost or heatwaves.',
+                title: l10n.aboutFeatureWeatherTitle,
+                subtitle: l10n.aboutFeatureWeatherDesc,
               ),
               _FeatureTile(
                 icon: Icons.science_rounded,
                 color: Colors.amber.shade700,
-                title: isGreek
-                    ? 'Έξυπνος Οδηγός Λίπανσης (NPK)'
-                    : 'Smart Fertilizer Engine (NPK)',
-                subtitle: isGreek
-                    ? 'Ειδοποιεί πότε απαιτείται λίπανση ανά κατηγορία φυτού και παγώνει τη λίπανση σε λήθαργο ή ακραία ζέστη.'
-                    : 'Tracks feeding cycles per plant category and pauses fertilizing during dormancy or extreme heat.',
+                title: l10n.aboutFeatureFertilizerTitle,
+                subtitle: l10n.aboutFeatureFertilizerDesc,
               ),
               _FeatureTile(
                 icon: Icons.tune_rounded,
                 color: Colors.teal,
-                title: isGreek
-                    ? 'Αυτο-βαθμονόμηση & Βοτανική Βάση'
-                    : 'Adaptive Calibration & Botanical Lookup',
-                subtitle: isGreek
-                    ? 'Βελτιώνει σταδιακά τη βασική συχνότητα από το ιστορικό ποτισμάτων σου και προσυμπληρώνει παραμέτρους ανά επιστημονικό είδος.'
-                    : 'Refines base intervals from your watering history and auto-fills presets from botanical species.',
+                title: l10n.aboutFeatureCalibrationTitle,
+                subtitle: l10n.aboutFeatureCalibrationDesc,
               ),
               _FeatureTile(
                 icon: Icons.cloud_sync_outlined,
                 color: Colors.indigo,
-                title: isGreek
-                    ? 'Υβριδικός Συγχρονισμός (Offline + Cloud)'
-                    : 'Hybrid Sync (Offline + Cloud)',
-                subtitle: isGreek
-                    ? 'Άμεση τοπική αποθήκευση χωρίς καθυστέρηση και προαιρετικός συγχρονισμός σε πολλές συσκευές μέσω λογαριασμού.'
-                    : 'Instant offline-first local cache with optional multi-device cloud synchronization.',
+                title: l10n.aboutFeatureSyncTitle,
+                subtitle: l10n.aboutFeatureSyncDesc,
               ),
               const SizedBox(height: 16),
 
@@ -184,9 +163,7 @@ class AboutScreen extends StatelessWidget {
                     ListTile(
                       leading: Icon(Icons.menu_book_outlined, color: primary),
                       title: Text(
-                        isGreek
-                            ? 'Πώς λειτουργεί το Smart Engine'
-                            : 'How Smart Engine Works',
+                        l10n.aboutHowSmartWorks,
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                       trailing: const Icon(Icons.chevron_right),
@@ -196,16 +173,14 @@ class AboutScreen extends StatelessWidget {
                     ListTile(
                       leading: const Icon(Icons.description_outlined),
                       title: Text(
-                        isGreek
-                            ? 'Άδειες Ανοιχτού Κώδικα'
-                            : 'Open Source Licenses',
+                        l10n.aboutOpenSourceLicenses,
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => showLicensePage(
                         context: context,
-                        applicationName: 'Plant Tracker',
-                        applicationVersion: '1.1.0',
+                        applicationName: l10n.appTitle,
+                        applicationVersion: '1.2.0',
                       ),
                     ),
                   ],

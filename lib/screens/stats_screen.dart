@@ -13,7 +13,6 @@ class StatsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final plants = ref.watch(plantListProvider);
-    final locale = ref.watch(localeProvider);
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isDesktop = MediaQuery.sizeOf(context).width >= 720;
@@ -44,7 +43,7 @@ class StatsScreen extends ConsumerWidget {
     (plants.fold<int>(0, (sum, p) => sum + p.wateringIntervalDays) /
         totalPlants)
         .toStringAsFixed(1);
-    final daysSuffix = locale.languageCode == 'el' ? 'ημ.' : 'd';
+    final daysSuffix = l10n.statsDaysShort;
 
     final locationCounts = <PlantLocation, int>{};
     for (final loc in PlantLocation.values) {

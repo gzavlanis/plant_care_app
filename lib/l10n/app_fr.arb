@@ -1,0 +1,426 @@
+{
+  "@@locale": "fr",
+  "appTitle": "Plant Tracker",
+  "myPlants": "Plantes",
+  "searchHint": "Rechercher par nom ou espèce...",
+  "filterAll": "Toutes",
+  "filterThirsty": "Assoiffées 💧",
+  "filterOk": "En forme 🌿",
+  "noPlantsFound": "Aucune plante trouvée.",
+  "newPlant": "Nouvelle plante",
+  "editPlant": "Modifier la plante",
+  "addPlant": "Ajouter une plante",
+  "savePlant": "Enregistrer",
+  "updatePlant": "Mettre à jour",
+  "deletePlant": "Supprimer la plante",
+  "confirmDelete": "Voulez-vous vraiment supprimer « {name} » ?",
+  "@confirmDelete": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cancel": "Annuler",
+  "delete": "Supprimer",
+  "water": "Arroser",
+  "undo": "ANNULER",
+  "plantWatered": "La plante « {name} » a été arrosée ! 💧",
+  "@plantWatered": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "needsWater": "Besoin d'eau !",
+  "nextWateringIn": "Prochain arrosage dans {days} jours",
+  "@nextWateringIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "navPlants": "Plantes",
+  "navStats": "Statistiques",
+  "sortNeedsWater": "Plus assoiffées d'abord",
+  "sortName": "Alphabétique (A-Z)",
+  "sortRecent": "Arrosées récemment",
+  "statsTitle": "Statistiques d'entretien",
+  "statsTotal": "Total",
+  "statsThirsty": "Assoiffées",
+  "statsAvgInterval": "Intervalle moy.",
+  "hydrationState": "État d'hydratation",
+  "plantsByLocation": "Plantes par emplacement",
+  "locBalconySouth": "Balcon Sud",
+  "locBalconyNorth": "Balcon Nord",
+  "locLivingRoom": "Salon",
+  "locOffice": "Bureau",
+  "locBedroom": "Chambre",
+  "locGarden": "Jardin",
+  "plantHelichrysum": "Immortelle d'Italie",
+  "plantBlackPine": "Pin noir",
+  "navCalendar": "Calendrier",
+  "calendarTitle": "Calendrier d'arrosage",
+  "calendarWatered": "Arrosée",
+  "calendarDue": "Besoin d'eau",
+  "calendarUpcoming": "Planifié",
+  "calendarNoEvents": "Aucun arrosage prévu ce jour-là.",
+  "calendarToday": "Aujourd'hui",
+  "accountTitle": "Gestion du compte",
+  "accountPhotoUpdated": "Photo de profil mise à jour !",
+  "accountPhotoError": "Erreur lors de la mise à jour de la photo : {error}",
+  "@accountPhotoError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "accountChooseGallery": "Choisir dans la galerie",
+  "accountTakePhoto": "Prendre une photo",
+  "accountRemovePhoto": "Supprimer la photo",
+  "accountDetailsSaved": "Informations enregistrées !",
+  "accountSaveError": "Erreur lors de l'enregistrement : {error}",
+  "@accountSaveError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "accountChangePasswordTitle": "Changer le mot de passe",
+  "accountCurrentPassword": "Mot de passe actuel",
+  "accountRequiredField": "Champ obligatoire",
+  "accountNewPasswordHint": "Nouveau mot de passe (min. 6 caractères)",
+  "accountMinChars": "Au moins 6 caractères",
+  "accountSave": "Enregistrer",
+  "accountPasswordChanged": "Mot de passe modifié avec succès !",
+  "accountWrongCurrentPassword": "Mot de passe actuel incorrect.",
+  "accountPasswordChangeError": "Erreur lors du changement de mot de passe.",
+  "accountDeleteTitle": "Suppression définitive du compte",
+  "accountDeleteWarning": "Cette action est irréversible. Votre compte et toutes vos plantes enregistrées dans le cloud seront définitivement supprimés.",
+  "accountConfirmPassword": "Confirmez votre mot de passe",
+  "accountEnterPassword": "Entrez votre mot de passe",
+  "accountDeletedSuccess": "Votre compte a été définitivement supprimé.",
+  "accountWrongPassword": "Mot de passe incorrect.",
+  "accountDeleteFailed": "Échec de la suppression du compte.",
+  "accountDeleteConfirmBtn": "Supprimer définitivement",
+  "accountDefaultUser": "Utilisateur Plant Tracker",
+  "accountPersonalInfo": "Informations personnelles",
+  "accountDisplayName": "Nom d'affichage",
+  "accountEmailLabel": "E-mail du compte",
+  "accountSaveChanges": "Enregistrer les modifications",
+  "accountLogout": "Se déconnecter",
+  "accountLogoutSubtitle": "Revenir au mode invité local",
+  "accountDeleteBtn": "Supprimer le compte",
+  "authTitle": "Compte et synchronisation",
+  "authConnectedAccount": "Compte connecté",
+  "authCreateAccountTitle": "Créer un compte",
+  "authSignInTitle": "Connectez-vous à votre compte",
+  "authCreateAccountSubtitle": "Sauvegardez vos plantes et votre historique d'arrosage dans le cloud pour y accéder depuis n'importe quel appareil.",
+  "authSignInSubtitle": "Connectez-vous pour restaurer vos plantes enregistrées.",
+  "authDisplayNameOptional": "Nom d'affichage (facultatif)",
+  "authEmailLabel": "E-mail",
+  "authInvalidEmail": "Veuillez saisir un e-mail valide.",
+  "authPasswordLabel": "Mot de passe",
+  "authPasswordMinChars": "Au moins 6 caractères.",
+  "authForgotPassword": "Mot de passe oublié ?",
+  "authResetEmailSent": "E-mail de réinitialisation envoyé à {email}.",
+  "@authResetEmailSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authEnterEmailFirst": "Veuillez d'abord saisir votre e-mail.",
+  "authRegisterAndSyncBtn": "S'inscrire et synchroniser",
+  "authSignInBtn": "Se connecter",
+  "authHaveAccountSignIn": "Vous avez déjà un compte ? Se connecter",
+  "authNewUserCreateAccount": "Nouvel utilisateur ? Créer un compte",
+  "authRegisterSuccess": "Compte créé et plantes synchronisées !",
+  "authSignInSuccess": "Connexion réussie !",
+  "authErrorEmailInUse": "Cet e-mail est déjà utilisé. Essayez de vous connecter.",
+  "authErrorInvalidEmail": "Adresse e-mail invalide.",
+  "authErrorWeakPassword": "Le mot de passe doit contenir au moins 6 caractères.",
+  "authErrorInvalidCredential": "E-mail ou mot de passe incorrect.",
+  "authErrorGeneric": "Une erreur d'authentification s'est produite.",
+  "languageTitle": "Langue",
+  "notificationFertilizerTag": "(+ Engrais / NPK)",
+  "aboutTitle": "À propos",
+  "aboutSubtitle": "Gestion intelligente de l'arrosage, de la fertilisation et du microclimat pour plantes d'intérieur, de balcon et de jardin.",
+  "aboutKeyFeatures": "Fonctionnalités principales",
+  "aboutFeatureSmartTitle": "Smart Watering Engine",
+  "aboutFeatureSmartDesc": "Calcule les intervalles d'arrosage selon l'évapotranspiration (ET₀), la durée du jour, le matériau/volume du pot, le substrat et la dormance saisonnière.",
+  "aboutFeatureWeatherTitle": "Météo en direct et décalage pluie",
+  "aboutFeatureWeatherDesc": "Ajuste automatiquement les intervalles pour les plantes extérieures non abritées en cas de pluie prévue et alerte en cas de gel ou de canicule.",
+  "aboutFeatureFertilizerTitle": "Guide intelligent d'engrais (NPK)",
+  "aboutFeatureFertilizerDesc": "Suit les cycles de nutrition par catégorie de plante et suspend la fertilisation en période de dormance ou de forte chaleur.",
+  "aboutFeatureCalibrationTitle": "Calibrage adaptatif et base botanique",
+  "aboutFeatureCalibrationDesc": "Affine les intervalles de base à partir de votre historique d'arrosage et pré-remplit les paramètres selon l'espèce botanique.",
+  "aboutFeatureSyncTitle": "Synchronisation hybride (Hors ligne + Cloud)",
+  "aboutFeatureSyncDesc": "Cache local instantané hors ligne avec synchronisation cloud multi-appareils facultative.",
+  "aboutHowSmartWorks": "Comment fonctionne le Smart Engine",
+  "aboutOpenSourceLicenses": "Licences open source",
+  "detailFertilizerRecorded": "Fertilisation enregistrée pour {name}",
+  "@detailFertilizerRecorded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "detailSmartCareTitle": "Moteur d'entretien intelligent",
+  "detailHowItWorks": "Comment ça marche ?",
+  "detailSmartSuggestion": "Selon la saison et l'exposition, un arrosage tous les {suggested} jours est conseillé (au lieu de {base}).",
+  "@detailSmartSuggestion": {
+    "placeholders": {
+      "suggested": {
+        "type": "int"
+      },
+      "base": {
+        "type": "int"
+      }
+    }
+  },
+  "detailEnableSmartMode": "Activer le mode intelligent",
+  "detailFertilizerAdvisorTitle": "Conseiller en fertilisation",
+  "detailMarkFertilized": "Marquer comme fertilisée",
+  "detailStatusNeedsWater": "Besoin d'eau maintenant",
+  "detailStatusGood": "Hydratation optimale",
+  "detailStatusOverdue": "La date d'arrosage prévue est dépassée.",
+  "detailStatusNextIn": "Prochain arrosage dans {days} jours.",
+  "@detailStatusNextIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "detailCareInfoTitle": "Informations d'entretien",
+  "detailFrequency": "Fréquence",
+  "detailFrequencySmart": "✨ Tous les {effective} jours (base : {base})",
+  "@detailFrequencySmart": {
+    "placeholders": {
+      "effective": {
+        "type": "int"
+      },
+      "base": {
+        "type": "int"
+      }
+    }
+  },
+  "detailFrequencyManual": "Tous les {days} jours",
+  "@detailFrequencyManual": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "detailLastWatered": "Dernier arrosage",
+  "detailLocation": "Emplacement",
+  "detailHistoryTitle": "Historique d'arrosage",
+  "detailNoHistory": "Aucun enregistrement d'arrosage précédent.",
+  "detailRecordNumber": "Enregistrement #{number}",
+  "@detailRecordNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "detailMarkWateredToday": "Marquer comme arrosée aujourd'hui",
+  "statsDaysShort": "j",
+  "notifChannelImmediateName": "Rappels d'arrosage",
+  "notifChannelImmediateDesc": "Notifications lorsqu'une plante a besoin d'eau",
+  "notifChannelScheduledName": "Arrosages programmés",
+  "notifChannelScheduledDesc": "Rappels automatiques selon le calendrier d'arrosage",
+  "notifTitleWatering": "Heure d'arroser ! 💧",
+  "notifBodyScheduled": "Votre plante « {name} » a besoin d'eau aujourd'hui.",
+  "@notifBodyScheduled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "smartInfoTitle": "Moteur d'entretien intelligent",
+  "smartInfoSeasonTitle": "S'adapte à la saison et à la lumière",
+  "smartInfoSeasonBody": "Calcule la durée du jour et l'évaporation mensuelle, espaçant automatiquement les arrosages en hiver et les rapprochant en été.",
+  "smartInfoPotTitle": "Prend en compte le pot et le substrat",
+  "smartInfoPotBody": "Sait que les pots en terre cuite au soleil ou l'écorce d'orchidée sèchent beaucoup plus vite que les pots en plastique avec du terreau riche en tourbe.",
+  "smartInfoFertTitle": "Recommandations intelligentes d'engrais",
+  "smartInfoFertBody": "Suit les cycles d'arrosage, suggère le dosage et le type NPK adaptés, et suspend l'engrais en cas de canicule (>33°C) ou de dormance.",
+  "smartInfoFooter": "Votre intervalle de base personnalisé reste toujours la référence, et vous pouvez revenir au mode manuel à tout moment.",
+  "smartInfoGotIt": "Compris",
+  "formCommonNameLabel": "Nom commun (ex. Pothos)",
+  "formCommonNameRequired": "Veuillez saisir un nom.",
+  "formSpeciesLabel": "Espèce / Nom botanique",
+  "formBaseIntervalLabel": "Intervalle de base de référence (jours)",
+  "formManualIntervalLabel": "Fréquence d'arrosage (jours)",
+  "formIntervalRequired": "Entrez le nombre de jours.",
+  "formIntervalInvalid": "Entrez un nombre valide (> 0).",
+  "formLocationTitle": "Emplacement de la plante",
+  "formSmartEngineTitle": "Moteur d'entretien intelligent",
+  "formSmartEngineSubtitle": "Ajuste dynamiquement les jours d'arrosage selon la saison, le pot et le sol, et suit les besoins en engrais.",
+  "formSmartPreviewDays": "Intervalle calculé actuellement : {days} jours",
+  "@formSmartPreviewDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "formPlantCategoryLabel": "Catégorie de plante",
+  "plantTypeStandard": "Standard / Méditerranéenne",
+  "plantTypeTropical": "Tropicale / Feuillage",
+  "plantTypeSucculent": "Succulente / Cactus",
+  "plantTypeBulb": "Bulbe à fleurs",
+  "plantTypeWoody": "Ligneuse / Conifère / Bonsaï",
+  "envPot": "En pot",
+  "envGround": "En pleine terre",
+  "formPotMaterialLabel": "Matériau du pot",
+  "potPlastic": "Plastique",
+  "potTerracotta": "Terre cuite",
+  "potGlazedCeramic": "Céramique émaillée",
+  "potFabric": "Pot en géotextile",
+  "formSoilLabel": "Substrat / Terre",
+  "soilBalanced": "Terreau universel équilibré",
+  "soilInorganic": "Minéral / Drainage rapide (Cactus)",
+  "soilBarkOrchid": "Écorce de pin (Orchidées)",
+  "soilPeatHeavy": "Riche en tourbe (Rétention d'eau)",
+  "soilSandyCoastal": "Sableux / Côtier",
+  "soilClayHeavy": "Argileux / Lourd",
+  "soilRockyChalky": "Rocailleux / Calcaire",
+  "formPotVolume": "Volume du pot : {volume} L",
+  "@formPotVolume": {
+    "placeholders": {
+      "volume": {
+        "type": "String"
+      }
+    }
+  },
+  "formRootDepth": "Profondeur des racines : {cm} cm",
+  "@formRootDepth": {
+    "placeholders": {
+      "cm": {
+        "type": "int"
+      }
+    }
+  },
+  "formMulchLabel": "Paillage de surface appliqué",
+  "formShelteredLabel": "Sous abri / auvent (protégée de la pluie)",
+  "formDormantLabel": "La plante est actuellement en dormance",
+  "tourTitle": "Guide rapide",
+  "tourStep1Title": "1. Ajoutez vos plantes",
+  "tourStep1Desc": "Appuyez sur « Nouvelle plante » en bas à droite. Saisissez un nom ou une espèce et l'application suggérera automatiquement le substrat et la fréquence d'arrosage.",
+  "tourStep2Title": "2. Arrosage rapide et gestes",
+  "tourStep2Desc": "Appuyez sur l'icône de goutte sur une carte (ou glissez vers la droite en vue liste) pour enregistrer un arrosage. Glissez vers la gauche pour supprimer.",
+  "tourStep3Title": "3. Smart Engine et engrais (NPK)",
+  "tourStep3Desc": "Le moteur intelligent intègre la météo locale (ET₀, pluie, gel), le matériau du pot et affiche un badge « NPK » lorsqu'un apport d'engrais est nécessaire.",
+  "tourStep4Title": "4. Hors ligne d'abord et Cloud facultatif",
+  "tourStep4Desc": "Aucun compte requis pour commencer ! Quand vous le souhaitez, appuyez sur l'icône de profil en haut à droite pour synchroniser vos appareils.",
+  "tourBack": "Précédent",
+  "tourSkip": "Passer",
+  "tourNext": "Suivant",
+  "tourStart": "C'est parti !",
+  "weatherMetricsLine": "Humidité {humidity}% • Vent {wind} km/h • ET₀ {et0} mm",
+  "@weatherMetricsLine": {
+    "placeholders": {
+      "humidity": {
+        "type": "int"
+      },
+      "wind": {
+        "type": "int"
+      },
+      "et0": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherRefresh": "Actualiser",
+  "weatherFrostAlertSensitive": "Risque de gel ({temp}°C) ! Vous avez {count} plantes extérieures sensibles — protégez-les.",
+  "@weatherFrostAlertSensitive": {
+    "placeholders": {
+      "temp": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weatherFrostAlertGeneral": "Températures basses ({temp}°C) — vérifiez vos plantes extérieures sensibles.",
+  "@weatherFrostAlertGeneral": {
+    "placeholders": {
+      "temp": {
+        "type": "int"
+      }
+    }
+  },
+  "weatherHeatwaveAlert": "Canicule ({temp}°C) — arrosez tôt le matin, ombragez et suspendez l'engrais.",
+  "@weatherHeatwaveAlert": {
+    "placeholders": {
+      "temp": {
+        "type": "int"
+      }
+    }
+  },
+  "weatherRainAlert": "Pluie prévue (~{rain} mm) — vérifiez vos plantes extérieures avant d'arroser.",
+  "@weatherRainAlert": {
+    "placeholders": {
+      "rain": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherSelectLocation": "Choisir l'emplacement",
+  "weatherSearchCityHint": "Rechercher une ville (ex. Paris, Lyon, Athènes)...",
+  "samplePothosName": "Pothos (Démo)",
+  "sampleMonsteraName": "Monstera (Démo)",
+  "sampleSeaDaffodilName": "Lis de mer (Démo)",
+  "wateredMultipleSuccess": "{count} plantes arrosées !",
+  "@wateredMultipleSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listViewTooltip": "Vue liste",
+  "gridViewTooltip": "Vue grille",
+  "lightModeTooltip": "Mode clair",
+  "darkModeTooltip": "Mode sombre",
+  "sortTooltip": "Trier",
+  "moreTooltip": "Plus",
+  "lightModeMenu": "Mode clair",
+  "darkModeMenu": "Mode sombre",
+  "languageMenu": "Langue",
+  "thirstyCountText": "{count, plural, =1{1 plante a besoin d'eau} other{{count} plantes ont besoin d'eau}}",
+  "@thirstyCountText": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "waterAllBtn": "Tout arroser ({count})",
+  "@waterAllBtn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "welcomeTitle": "Bienvenue sur Plant Tracker !",
+  "welcomeSubtitle": "Votre assistant intelligent d'arrosage et de fertilisation.",
+  "welcomeStep1": "Ajoutez une plante (ou choisissez une espèce dans les préréglages botaniques).",
+  "welcomeStep2": "Définissez l'emplacement, le pot et le substrat pour un suivi adapté à la météo.",
+  "welcomeStep3": "Recevez des rappels le matin lorsqu'un arrosage ou un apport NPK est nécessaire.",
+  "welcomeAddFirstBtn": "Ajouter votre première plante",
+  "welcomeTryDemoBtn": "Essayer avec 3 plantes exemples (Démo)",
+  "fertilizerDueTooltip": "Engrais recommandé !"
+}

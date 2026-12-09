@@ -1,0 +1,426 @@
+{
+  "@@locale": "es",
+  "appTitle": "Plant Tracker",
+  "myPlants": "Plantas",
+  "searchHint": "Buscar por nombre o especie...",
+  "filterAll": "Todas",
+  "filterThirsty": "Sedientas 💧",
+  "filterOk": "Sanas 🌿",
+  "noPlantsFound": "No se encontraron plantas.",
+  "newPlant": "Nueva planta",
+  "editPlant": "Editar planta",
+  "addPlant": "Añadir planta",
+  "savePlant": "Guardar planta",
+  "updatePlant": "Actualizar planta",
+  "deletePlant": "Eliminar planta",
+  "confirmDelete": "¿Seguro que quieres eliminar «{name}»?",
+  "@confirmDelete": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cancel": "Cancelar",
+  "delete": "Eliminar",
+  "water": "Regar",
+  "undo": "DESHACER",
+  "plantWatered": "¡La planta «{name}» ha sido regada! 💧",
+  "@plantWatered": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "needsWater": "¡Necesita agua!",
+  "nextWateringIn": "Próximo riego en {days} días",
+  "@nextWateringIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "navPlants": "Plantas",
+  "navStats": "Estadísticas",
+  "sortNeedsWater": "Más sedientas primero",
+  "sortName": "Alfabético (A-Z)",
+  "sortRecent": "Regadas recientemente",
+  "statsTitle": "Estadísticas de cuidado",
+  "statsTotal": "Total",
+  "statsThirsty": "Sedientas",
+  "statsAvgInterval": "Intervalo prom.",
+  "hydrationState": "Estado de hidratación",
+  "plantsByLocation": "Plantas por ubicación",
+  "locBalconySouth": "Balcón Sur",
+  "locBalconyNorth": "Balcón Norte",
+  "locLivingRoom": "Salón",
+  "locOffice": "Oficina",
+  "locBedroom": "Dormitorio",
+  "locGarden": "Jardín",
+  "plantHelichrysum": "Siempreviva del monte",
+  "plantBlackPine": "Pino negro",
+  "navCalendar": "Calendario",
+  "calendarTitle": "Calendario de riego",
+  "calendarWatered": "Regada",
+  "calendarDue": "Necesita agua",
+  "calendarUpcoming": "Programado",
+  "calendarNoEvents": "No hay eventos de riego para este día.",
+  "calendarToday": "Hoy",
+  "accountTitle": "Gestión de cuenta",
+  "accountPhotoUpdated": "¡Foto de perfil actualizada!",
+  "accountPhotoError": "Error al actualizar la foto: {error}",
+  "@accountPhotoError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "accountChooseGallery": "Elegir de la galería",
+  "accountTakePhoto": "Tomar foto",
+  "accountRemovePhoto": "Eliminar foto",
+  "accountDetailsSaved": "¡Datos guardados!",
+  "accountSaveError": "Error al guardar los datos: {error}",
+  "@accountSaveError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "accountChangePasswordTitle": "Cambiar contraseña",
+  "accountCurrentPassword": "Contraseña actual",
+  "accountRequiredField": "Campo obligatorio",
+  "accountNewPasswordHint": "Nueva contraseña (mín. 6 caracteres)",
+  "accountMinChars": "Al menos 6 caracteres",
+  "accountSave": "Guardar",
+  "accountPasswordChanged": "¡Contraseña cambiada con éxito!",
+  "accountWrongCurrentPassword": "La contraseña actual es incorrecta.",
+  "accountPasswordChangeError": "Error al cambiar la contraseña.",
+  "accountDeleteTitle": "Eliminación permanente de cuenta",
+  "accountDeleteWarning": "Esta acción es irreversible. Tu cuenta y todas las plantas guardadas en la nube se eliminarán permanentemente.",
+  "accountConfirmPassword": "Confirma tu contraseña",
+  "accountEnterPassword": "Introduce tu contraseña",
+  "accountDeletedSuccess": "Tu cuenta ha sido eliminada permanentemente.",
+  "accountWrongPassword": "Contraseña incorrecta.",
+  "accountDeleteFailed": "No se pudo eliminar la cuenta.",
+  "accountDeleteConfirmBtn": "Eliminar permanentemente",
+  "accountDefaultUser": "Usuario de Plant Tracker",
+  "accountPersonalInfo": "Información personal",
+  "accountDisplayName": "Nombre visible",
+  "accountEmailLabel": "Correo de la cuenta",
+  "accountSaveChanges": "Guardar cambios",
+  "accountLogout": "Cerrar sesión",
+  "accountLogoutSubtitle": "Volver al modo invitado local",
+  "accountDeleteBtn": "Eliminar cuenta",
+  "authTitle": "Cuenta y sincronización",
+  "authConnectedAccount": "Cuenta conectada",
+  "authCreateAccountTitle": "Crear cuenta",
+  "authSignInTitle": "Inicia sesión en tu cuenta",
+  "authCreateAccountSubtitle": "Guarda tus plantas y tu historial de riego en la nube para acceder desde cualquier dispositivo.",
+  "authSignInSubtitle": "Inicia sesión para restaurar tus plantas guardadas.",
+  "authDisplayNameOptional": "Nombre visible (opcional)",
+  "authEmailLabel": "Correo electrónico",
+  "authInvalidEmail": "Introduce un correo electrónico válido.",
+  "authPasswordLabel": "Contraseña",
+  "authPasswordMinChars": "Al menos 6 caracteres.",
+  "authForgotPassword": "¿Olvidaste tu contraseña?",
+  "authResetEmailSent": "Correo de restablecimiento enviado a {email}.",
+  "@authResetEmailSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authEnterEmailFirst": "Introduce primero tu correo electrónico.",
+  "authRegisterAndSyncBtn": "Registrarse y sincronizar",
+  "authSignInBtn": "Iniciar sesión",
+  "authHaveAccountSignIn": "¿Ya tienes una cuenta? Inicia sesión",
+  "authNewUserCreateAccount": "¿Usuario nuevo? Crea una cuenta",
+  "authRegisterSuccess": "¡Cuenta creada y plantas sincronizadas!",
+  "authSignInSuccess": "¡Sesión iniciada con éxito!",
+  "authErrorEmailInUse": "Este correo ya está en uso. Prueba a iniciar sesión.",
+  "authErrorInvalidEmail": "Dirección de correo inválida.",
+  "authErrorWeakPassword": "La contraseña debe tener al menos 6 caracteres.",
+  "authErrorInvalidCredential": "Correo o contraseña incorrectos.",
+  "authErrorGeneric": "Se produjo un error de autenticación.",
+  "languageTitle": "Idioma",
+  "notificationFertilizerTag": "(+ Fertilizante / NPK)",
+  "aboutTitle": "Acerca de la app",
+  "aboutSubtitle": "Gestión inteligente de riego, abonado y microclima para plantas de interior, balcón y jardín.",
+  "aboutKeyFeatures": "Características principales",
+  "aboutFeatureSmartTitle": "Smart Watering Engine",
+  "aboutFeatureSmartDesc": "Calcula los intervalos de riego mediante evapotranspiración (ET₀), horas de luz, material/volumen de la maceta, sustrato y latencia estacional.",
+  "aboutFeatureWeatherTitle": "Clima en vivo y ajuste por lluvia",
+  "aboutFeatureWeatherDesc": "Compensa automáticamente los intervalos para plantas exteriores sin techo cuando se pronostica lluvia y alerta ante heladas u olas de calor.",
+  "aboutFeatureFertilizerTitle": "Motor inteligente de abonado (NPK)",
+  "aboutFeatureFertilizerDesc": "Controla los ciclos de fertilización por categoría de planta y pausa el abonado durante la latencia o el calor extremo.",
+  "aboutFeatureCalibrationTitle": "Calibración adaptativa y búsqueda botánica",
+  "aboutFeatureCalibrationDesc": "Ajusta los intervalos base según tu historial de riego y autocompleta ajustes predefinidos por especie botánica.",
+  "aboutFeatureSyncTitle": "Sincronización híbrida (Sin conexión + Nube)",
+  "aboutFeatureSyncDesc": "Caché local instantánea sin conexión con sincronización opcional en la nube entre dispositivos.",
+  "aboutHowSmartWorks": "Cómo funciona el Smart Engine",
+  "aboutOpenSourceLicenses": "Licencias de código abierto",
+  "detailFertilizerRecorded": "Abonado registrado para {name}",
+  "@detailFertilizerRecorded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "detailSmartCareTitle": "Smart Care Engine",
+  "detailHowItWorks": "¿Cómo funciona?",
+  "detailSmartSuggestion": "Según la estación y la exposición, se sugiere regar cada {suggested} días (en lugar de {base}).",
+  "@detailSmartSuggestion": {
+    "placeholders": {
+      "suggested": {
+        "type": "int"
+      },
+      "base": {
+        "type": "int"
+      }
+    }
+  },
+  "detailEnableSmartMode": "Activar modo inteligente",
+  "detailFertilizerAdvisorTitle": "Asesor de fertilización",
+  "detailMarkFertilized": "Marcar como abonada",
+  "detailStatusNeedsWater": "Necesita agua ahora",
+  "detailStatusGood": "Hidratación óptima",
+  "detailStatusOverdue": "La fecha prevista de riego ha pasado.",
+  "detailStatusNextIn": "Próximo riego en {days} días.",
+  "@detailStatusNextIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "detailCareInfoTitle": "Información de cuidado",
+  "detailFrequency": "Frecuencia",
+  "detailFrequencySmart": "✨ Cada {effective} días (base: {base})",
+  "@detailFrequencySmart": {
+    "placeholders": {
+      "effective": {
+        "type": "int"
+      },
+      "base": {
+        "type": "int"
+      }
+    }
+  },
+  "detailFrequencyManual": "Cada {days} días",
+  "@detailFrequencyManual": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "detailLastWatered": "Último riego",
+  "detailLocation": "Ubicación",
+  "detailHistoryTitle": "Historial de riego",
+  "detailNoHistory": "No hay registros de riego anteriores.",
+  "detailRecordNumber": "Registro #{number}",
+  "@detailRecordNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "detailMarkWateredToday": "Marcar como regada hoy",
+  "statsDaysShort": "d",
+  "notifChannelImmediateName": "Recordatorios de riego",
+  "notifChannelImmediateDesc": "Notificaciones cuando una planta necesita agua",
+  "notifChannelScheduledName": "Riegos programados",
+  "notifChannelScheduledDesc": "Recordatorios automáticos según el calendario de riego",
+  "notifTitleWatering": "¡Hora de regar! 💧",
+  "notifBodyScheduled": "Tu planta «{name}» necesita agua hoy.",
+  "@notifBodyScheduled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "smartInfoTitle": "Smart Care Engine",
+  "smartInfoSeasonTitle": "Se adapta a la estación y la luz solar",
+  "smartInfoSeasonBody": "Calcula las horas de luz y la evaporación mensual, espaciando automáticamente los riegos en invierno y aumentándolos en verano.",
+  "smartInfoPotTitle": "Tiene en cuenta maceta y sustrato",
+  "smartInfoPotBody": "Sabe que las macetas de barro al sol o la corteza de orquídea se secan mucho más rápido que las macetas de plástico con sustrato rico en turba.",
+  "smartInfoFertTitle": "Recomendaciones inteligentes de abono",
+  "smartInfoFertBody": "Controla los ciclos de riego, sugiere proporciones NPK y diluciones adecuadas, y pausa el abonado en olas de calor (>33°C) o latencia.",
+  "smartInfoFooter": "Tu intervalo base personalizado sigue siendo siempre la referencia y puedes volver a la programación manual en cualquier momento.",
+  "smartInfoGotIt": "Entendido",
+  "formCommonNameLabel": "Nombre común (ej. Poto)",
+  "formCommonNameRequired": "Introduce un nombre.",
+  "formSpeciesLabel": "Especie / Nombre botánico",
+  "formBaseIntervalLabel": "Intervalo base de referencia (días)",
+  "formManualIntervalLabel": "Frecuencia de riego (días)",
+  "formIntervalRequired": "Introduce los días.",
+  "formIntervalInvalid": "Introduce un número válido (> 0).",
+  "formLocationTitle": "Ubicación de la planta",
+  "formSmartEngineTitle": "Smart Care Engine",
+  "formSmartEngineSubtitle": "Ajusta dinámicamente los días de riego según la estación, maceta y sustrato, y controla las necesidades de abono.",
+  "formSmartPreviewDays": "Intervalo calculado ahora: {days} días",
+  "@formSmartPreviewDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "formPlantCategoryLabel": "Categoría de planta",
+  "plantTypeStandard": "Estándar / Mediterránea",
+  "plantTypeTropical": "Tropical / Follaje",
+  "plantTypeSucculent": "Suculenta / Cactus",
+  "plantTypeBulb": "Bulbo de flor",
+  "plantTypeWoody": "Leñosa / Conífera / Bonsái",
+  "envPot": "En maceta",
+  "envGround": "En suelo",
+  "formPotMaterialLabel": "Material de la maceta",
+  "potPlastic": "Plástico",
+  "potTerracotta": "Terracota (Barro)",
+  "potGlazedCeramic": "Cerámica esmaltada",
+  "potFabric": "Maceta geotextil",
+  "formSoilLabel": "Tierra / Sustrato",
+  "soilBalanced": "Sustrato universal equilibrado",
+  "soilInorganic": "Mineral / Drenante (Suculentas)",
+  "soilBarkOrchid": "Corteza de pino (Orquídeas)",
+  "soilPeatHeavy": "Rico en turba (Retiene humedad)",
+  "soilSandyCoastal": "Arenoso / Costero",
+  "soilClayHeavy": "Arcilloso / Pesado",
+  "soilRockyChalky": "Pedregoso / Calcáreo",
+  "formPotVolume": "Volumen de maceta: {volume} L",
+  "@formPotVolume": {
+    "placeholders": {
+      "volume": {
+        "type": "String"
+      }
+    }
+  },
+  "formRootDepth": "Profundidad de raíz: {cm} cm",
+  "@formRootDepth": {
+    "placeholders": {
+      "cm": {
+        "type": "int"
+      }
+    }
+  },
+  "formMulchLabel": "Acolchado superficial (Mulch) aplicado",
+  "formShelteredLabel": "Bajo techo / toldo (protegida de la lluvia)",
+  "formDormantLabel": "La planta está actualmente en latencia",
+  "tourTitle": "Guía rápida",
+  "tourStep1Title": "1. Añade tus plantas",
+  "tourStep1Desc": "Pulsa «Nueva planta» abajo a la derecha. Escribe un nombre o especie y la app sugerirá automáticamente el sustrato y los intervalos de riego.",
+  "tourStep2Title": "2. Riego rápido y gestos",
+  "tourStep2Desc": "Pulsa el icono de gota en cualquier tarjeta (o desliza a la derecha en la vista de lista) para registrar un riego. Desliza a la izquierda para eliminar.",
+  "tourStep3Title": "3. Smart Engine y fertilización (NPK)",
+  "tourStep3Desc": "El motor inteligente considera el clima local (ET₀, lluvia, heladas), el material de la maceta y muestra una insignia «NPK» cuando toca abonar.",
+  "tourStep4Title": "4. Sin conexión y Nube opcional",
+  "tourStep4Desc": "¡No necesitas cuenta para empezar! Cuando quieras, pulsa el icono de perfil arriba a la derecha para sincronizar entre dispositivos.",
+  "tourBack": "Atrás",
+  "tourSkip": "Omitir",
+  "tourNext": "Siguiente",
+  "tourStart": "¡Empezar!",
+  "weatherMetricsLine": "Humedad {humidity}% • Viento {wind} km/h • ET₀ {et0} mm",
+  "@weatherMetricsLine": {
+    "placeholders": {
+      "humidity": {
+        "type": "int"
+      },
+      "wind": {
+        "type": "int"
+      },
+      "et0": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherRefresh": "Actualizar",
+  "weatherFrostAlertSensitive": "¡Riesgo de helada ({temp}°C)! Tienes {count} plantas exteriores sensibles — protégelas.",
+  "@weatherFrostAlertSensitive": {
+    "placeholders": {
+      "temp": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weatherFrostAlertGeneral": "Temperaturas bajas ({temp}°C) — revisa las plantas exteriores sensibles.",
+  "@weatherFrostAlertGeneral": {
+    "placeholders": {
+      "temp": {
+        "type": "int"
+      }
+    }
+  },
+  "weatherHeatwaveAlert": "Ola de calor ({temp}°C) — riega a primera hora, da sombra y pausa el abonado.",
+  "@weatherHeatwaveAlert": {
+    "placeholders": {
+      "temp": {
+        "type": "int"
+      }
+    }
+  },
+  "weatherRainAlert": "Lluvia prevista (~{rain} mm) — revisa las plantas exteriores antes de regar.",
+  "@weatherRainAlert": {
+    "placeholders": {
+      "rain": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherSelectLocation": "Seleccionar ubicación",
+  "weatherSearchCityHint": "Buscar ciudad (ej. Madrid, Barcelona, Atenas)...",
+  "samplePothosName": "Poto (Demo)",
+  "sampleMonsteraName": "Monstera (Demo)",
+  "sampleSeaDaffodilName": "Azucena de mar (Demo)",
+  "wateredMultipleSuccess": "¡{count} plantas regadas!",
+  "@wateredMultipleSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listViewTooltip": "Vista de lista",
+  "gridViewTooltip": "Vista de cuadrícula",
+  "lightModeTooltip": "Modo claro",
+  "darkModeTooltip": "Modo oscuro",
+  "sortTooltip": "Ordenar",
+  "moreTooltip": "Más",
+  "lightModeMenu": "Modo claro",
+  "darkModeMenu": "Modo oscuro",
+  "languageMenu": "Idioma",
+  "thirstyCountText": "{count, plural, =1{1 planta necesita agua} other{{count} plantas necesitan agua}}",
+  "@thirstyCountText": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "waterAllBtn": "Regar todas ({count})",
+  "@waterAllBtn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "welcomeTitle": "¡Bienvenido a Plant Tracker!",
+  "welcomeSubtitle": "Tu asistente inteligente de riego y fertilización.",
+  "welcomeStep1": "Añade una planta (o elige una especie de los ajustes botánicos).",
+  "welcomeStep2": "Configura ubicación, maceta y sustrato para programar según el clima.",
+  "welcomeStep3": "Recibe recordatorios por la mañana cuando toque regar o abonar (NPK).",
+  "welcomeAddFirstBtn": "Añadir tu primera planta",
+  "welcomeTryDemoBtn": "Probar con 3 plantas de ejemplo (Demo)",
+  "fertilizerDueTooltip": "¡Toca abonar!"
+}

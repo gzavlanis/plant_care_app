@@ -16,7 +16,9 @@
   "confirmDelete": "Are you sure you want to delete \"{name}\"?",
   "@confirmDelete": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "cancel": "Cancel",
@@ -26,14 +28,18 @@
   "plantWatered": "Plant \"{name}\" was watered! 💧",
   "@plantWatered": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "needsWater": "Needs water!",
   "nextWateringIn": "Next watering in {days} days",
   "@nextWateringIn": {
     "placeholders": {
-      "days": { "type": "int" }
+      "days": {
+        "type": "int"
+      }
     }
   },
   "navPlants": "Plants",
@@ -62,79 +68,329 @@
   "calendarUpcoming": "Scheduled",
   "calendarNoEvents": "No watering events for this day.",
   "calendarToday": "Today",
-
   "accountTitle": "Account Management",
-    "accountPhotoUpdated": "Profile photo updated!",
-    "accountPhotoError": "Error updating photo: {error}",
-    "@accountPhotoError": {
-      "placeholders": {
-        "error": { "type": "String" }
+  "accountPhotoUpdated": "Profile photo updated!",
+  "accountPhotoError": "Error updating photo: {error}",
+  "@accountPhotoError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
       }
-    },
-    "accountChooseGallery": "Choose from Gallery",
-    "accountTakePhoto": "Take Photo",
-    "accountRemovePhoto": "Remove Photo",
-    "accountDetailsSaved": "Details saved!",
-    "accountSaveError": "Error saving details: {error}",
-    "@accountSaveError": {
-      "placeholders": {
-        "error": { "type": "String" }
+    }
+  },
+  "accountChooseGallery": "Choose from Gallery",
+  "accountTakePhoto": "Take Photo",
+  "accountRemovePhoto": "Remove Photo",
+  "accountDetailsSaved": "Details saved!",
+  "accountSaveError": "Error saving details: {error}",
+  "@accountSaveError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
       }
-    },
-    "accountChangePasswordTitle": "Change Password",
-    "accountCurrentPassword": "Current password",
-    "accountRequiredField": "Required field",
-    "accountNewPasswordHint": "New password (min. 6 characters)",
-    "accountMinChars": "At least 6 characters",
-    "accountSave": "Save",
-    "accountPasswordChanged": "Password changed successfully!",
-    "accountWrongCurrentPassword": "Incorrect current password.",
-    "accountPasswordChangeError": "Error changing password.",
-    "accountDeleteTitle": "Permanent Account Deletion",
-    "accountDeleteWarning": "This action is irreversible. Your account and all saved plants in the cloud will be permanently deleted.",
-    "accountConfirmPassword": "Confirm your password",
-    "accountEnterPassword": "Enter your password",
-    "accountDeletedSuccess": "Your account has been permanently deleted.",
-    "accountWrongPassword": "Incorrect password.",
-    "accountDeleteFailed": "Failed to delete account.",
-    "accountDeleteConfirmBtn": "Delete Permanently",
-    "accountDefaultUser": "Plant Tracker User",
-    "accountPersonalInfo": "Personal Information",
-    "accountDisplayName": "Display Name",
-    "accountEmailLabel": "Account Email",
-    "accountSaveChanges": "Save Changes",
-    "accountLogout": "Sign Out",
-    "accountLogoutSubtitle": "Return to local guest mode",
-    "accountDeleteBtn": "Delete Account",
-
-    "authTitle": "Account & Sync",
-      "authConnectedAccount": "Connected Account",
-      "authCreateAccountTitle": "Create Account",
-      "authSignInTitle": "Sign In to Your Account",
-      "authCreateAccountSubtitle": "Save your plants and watering history to the cloud to access them from any device.",
-      "authSignInSubtitle": "Sign in to restore your saved plants.",
-      "authDisplayNameOptional": "Display Name (optional)",
-      "authEmailLabel": "Email",
-      "authInvalidEmail": "Please enter a valid email.",
-      "authPasswordLabel": "Password",
-      "authPasswordMinChars": "At least 6 characters.",
-      "authForgotPassword": "Forgot password?",
-      "authResetEmailSent": "Password reset email sent to {email}.",
-      "@authResetEmailSent": {
-        "placeholders": {
-          "email": { "type": "String" }
-        }
+    }
+  },
+  "accountChangePasswordTitle": "Change Password",
+  "accountCurrentPassword": "Current password",
+  "accountRequiredField": "Required field",
+  "accountNewPasswordHint": "New password (min. 6 characters)",
+  "accountMinChars": "At least 6 characters",
+  "accountSave": "Save",
+  "accountPasswordChanged": "Password changed successfully!",
+  "accountWrongCurrentPassword": "Incorrect current password.",
+  "accountPasswordChangeError": "Error changing password.",
+  "accountDeleteTitle": "Permanent Account Deletion",
+  "accountDeleteWarning": "This action is irreversible. Your account and all saved plants in the cloud will be permanently deleted.",
+  "accountConfirmPassword": "Confirm your password",
+  "accountEnterPassword": "Enter your password",
+  "accountDeletedSuccess": "Your account has been permanently deleted.",
+  "accountWrongPassword": "Incorrect password.",
+  "accountDeleteFailed": "Failed to delete account.",
+  "accountDeleteConfirmBtn": "Delete Permanently",
+  "accountDefaultUser": "Plant Tracker User",
+  "accountPersonalInfo": "Personal Information",
+  "accountDisplayName": "Display Name",
+  "accountEmailLabel": "Account Email",
+  "accountSaveChanges": "Save Changes",
+  "accountLogout": "Sign Out",
+  "accountLogoutSubtitle": "Return to local guest mode",
+  "accountDeleteBtn": "Delete Account",
+  "authTitle": "Account & Sync",
+  "authConnectedAccount": "Connected Account",
+  "authCreateAccountTitle": "Create Account",
+  "authSignInTitle": "Sign In to Your Account",
+  "authCreateAccountSubtitle": "Save your plants and watering history to the cloud to access them from any device.",
+  "authSignInSubtitle": "Sign in to restore your saved plants.",
+  "authDisplayNameOptional": "Display Name (optional)",
+  "authEmailLabel": "Email",
+  "authInvalidEmail": "Please enter a valid email.",
+  "authPasswordLabel": "Password",
+  "authPasswordMinChars": "At least 6 characters.",
+  "authForgotPassword": "Forgot password?",
+  "authResetEmailSent": "Password reset email sent to {email}.",
+  "@authResetEmailSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authEnterEmailFirst": "Please enter your email first.",
+  "authRegisterAndSyncBtn": "Sign Up & Sync",
+  "authSignInBtn": "Sign In",
+  "authHaveAccountSignIn": "Already have an account? Sign In",
+  "authNewUserCreateAccount": "New user? Create an account",
+  "authRegisterSuccess": "Account created and your plants are synced!",
+  "authSignInSuccess": "Signed in successfully!",
+  "authErrorEmailInUse": "This email is already in use. Try signing in.",
+  "authErrorInvalidEmail": "Invalid email address.",
+  "authErrorWeakPassword": "Password must be at least 6 characters.",
+  "authErrorInvalidCredential": "Incorrect email or password.",
+  "authErrorGeneric": "An authentication error occurred.",
+  "languageTitle": "Language",
+  "notificationFertilizerTag": "(+ Fertilizer / NPK)",
+  "aboutTitle": "About App",
+  "aboutSubtitle": "Smart watering, fertilizing, and microclimate management for indoor, balcony, and garden plants.",
+  "aboutKeyFeatures": "Key Features",
+  "aboutFeatureSmartTitle": "Smart Watering Engine",
+  "aboutFeatureSmartDesc": "Calculates watering intervals using evapotranspiration (ET₀), daylight hours, pot material/volume, substrate, and seasonal dormancy.",
+  "aboutFeatureWeatherTitle": "Live Weather & Rainwater Offset",
+  "aboutFeatureWeatherDesc": "Automatically offsets intervals for unsheltered outdoor plants on forecasted rain and alerts for frost or heatwaves.",
+  "aboutFeatureFertilizerTitle": "Smart Fertilizer Engine (NPK)",
+  "aboutFeatureFertilizerDesc": "Tracks feeding cycles per plant category and pauses fertilizing during dormancy or extreme heat.",
+  "aboutFeatureCalibrationTitle": "Adaptive Calibration & Botanical Lookup",
+  "aboutFeatureCalibrationDesc": "Refines base intervals from your watering history and auto-fills presets from botanical species.",
+  "aboutFeatureSyncTitle": "Hybrid Sync (Offline + Cloud)",
+  "aboutFeatureSyncDesc": "Instant offline-first local cache with optional multi-device cloud synchronization.",
+  "aboutHowSmartWorks": "How Smart Engine Works",
+  "aboutOpenSourceLicenses": "Open Source Licenses",
+  "detailFertilizerRecorded": "Recorded fertilizing for {name}",
+  "@detailFertilizerRecorded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "detailSmartCareTitle": "Smart Care Engine",
+  "detailHowItWorks": "How does it work?",
+  "detailSmartSuggestion": "Based on season and exposure, watering every {suggested} days is suggested (instead of {base}).",
+  "@detailSmartSuggestion": {
+    "placeholders": {
+      "suggested": {
+        "type": "int"
       },
-      "authEnterEmailFirst": "Please enter your email first.",
-      "authRegisterAndSyncBtn": "Sign Up & Sync",
-      "authSignInBtn": "Sign In",
-      "authHaveAccountSignIn": "Already have an account? Sign In",
-      "authNewUserCreateAccount": "New user? Create an account",
-      "authRegisterSuccess": "Account created and your plants are synced!",
-      "authSignInSuccess": "Signed in successfully!",
-      "authErrorEmailInUse": "This email is already in use. Try signing in.",
-      "authErrorInvalidEmail": "Invalid email address.",
-      "authErrorWeakPassword": "Password must be at least 6 characters.",
-      "authErrorInvalidCredential": "Incorrect email or password.",
-      "authErrorGeneric": "An authentication error occurred."
+      "base": {
+        "type": "int"
+      }
+    }
+  },
+  "detailEnableSmartMode": "Enable Smart Mode",
+  "detailFertilizerAdvisorTitle": "Fertilizer Advisor",
+  "detailMarkFertilized": "Mark as Fertilized",
+  "detailStatusNeedsWater": "Needs water now",
+  "detailStatusGood": "Hydration is good",
+  "detailStatusOverdue": "Watering due date has passed.",
+  "detailStatusNextIn": "Next watering in {days} days.",
+  "@detailStatusNextIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "detailCareInfoTitle": "Care Information",
+  "detailFrequency": "Frequency",
+  "detailFrequencySmart": "✨ Every {effective} days (base: {base})",
+  "@detailFrequencySmart": {
+    "placeholders": {
+      "effective": {
+        "type": "int"
+      },
+      "base": {
+        "type": "int"
+      }
+    }
+  },
+  "detailFrequencyManual": "Every {days} days",
+  "@detailFrequencyManual": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "detailLastWatered": "Last Watered",
+  "detailLocation": "Location",
+  "detailHistoryTitle": "Watering History",
+  "detailNoHistory": "No previous watering records.",
+  "detailRecordNumber": "Record #{number}",
+  "@detailRecordNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "detailMarkWateredToday": "Mark as Watered Today",
+  "statsDaysShort": "d",
+  "notifChannelImmediateName": "Watering Reminders",
+  "notifChannelImmediateDesc": "Notifications when a plant needs watering",
+  "notifChannelScheduledName": "Scheduled Waterings",
+  "notifChannelScheduledDesc": "Automatic reminders based on watering schedule",
+  "notifTitleWatering": "Time to Water! 💧",
+  "notifBodyScheduled": "Your plant \"{name}\" needs water today.",
+  "@notifBodyScheduled": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "smartInfoTitle": "Smart Care Engine",
+  "smartInfoSeasonTitle": "Adapts to season & daylight",
+  "smartInfoSeasonBody": "Calculates daylight hours and monthly evaporation, automatically spacing out waterings in winter and increasing them in summer.",
+  "smartInfoPotTitle": "Accounts for pot & substrate",
+  "smartInfoPotBody": "Understands that terracotta pots in sun or orchid bark dry out much faster than plastic pots with peat-rich soil.",
+  "smartInfoFertTitle": "Smart fertilizer recommendations",
+  "smartInfoFertBody": "Tracks watering cycles, suggests suitable NPK ratios and dilution, and pauses feeding during heatwaves (>33°C) or dormancy.",
+  "smartInfoFooter": "Your custom base interval always remains the anchor, and you can switch back to manual scheduling anytime.",
+  "smartInfoGotIt": "Got it",
+  "formCommonNameLabel": "Common Name (e.g. Pothos)",
+  "formCommonNameRequired": "Please enter a name.",
+  "formSpeciesLabel": "Species / Botanical name",
+  "formBaseIntervalLabel": "Base reference interval (days)",
+  "formManualIntervalLabel": "Watering frequency (days)",
+  "formIntervalRequired": "Enter days.",
+  "formIntervalInvalid": "Enter a valid number (> 0).",
+  "formLocationTitle": "Plant Location",
+  "formSmartEngineTitle": "Smart Care Engine",
+  "formSmartEngineSubtitle": "Dynamically adjusts watering days by season, pot & soil, and tracks fertilizer needs.",
+  "formSmartPreviewDays": "Calculated interval right now: {days} days",
+  "@formSmartPreviewDays": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "formPlantCategoryLabel": "Plant Category",
+  "plantTypeStandard": "Standard / Mediterranean",
+  "plantTypeTropical": "Tropical / Foliage",
+  "plantTypeSucculent": "Succulent / Cactus",
+  "plantTypeBulb": "Flowering Bulb",
+  "plantTypeWoody": "Woody / Conifer / Bonsai",
+  "envPot": "In Pot",
+  "envGround": "In Ground",
+  "formPotMaterialLabel": "Pot Material",
+  "potPlastic": "Plastic",
+  "potTerracotta": "Terracotta (Clay)",
+  "potGlazedCeramic": "Glazed Ceramic",
+  "potFabric": "Fabric Pot",
+  "formSoilLabel": "Soil / Substrate",
+  "soilBalanced": "Balanced Potting Mix",
+  "soilInorganic": "Gritty / Inorganic Succulent",
+  "soilBarkOrchid": "Pine Bark (Orchids)",
+  "soilPeatHeavy": "Peat-Heavy (Moisture retaining)",
+  "soilSandyCoastal": "Sandy / Coastal",
+  "soilClayHeavy": "Heavy Clay",
+  "soilRockyChalky": "Rocky / Chalky",
+  "formPotVolume": "Pot volume: {volume} L",
+  "@formPotVolume": {
+    "placeholders": {
+      "volume": { "type": "String" }
+    }
+  },
+  "formRootDepth": "Root depth: {cm} cm",
+  "@formRootDepth": {
+    "placeholders": {
+      "cm": { "type": "int" }
+    }
+  },
+  "formMulchLabel": "Surface Mulch applied",
+  "formShelteredLabel": "Under roof/awning (sheltered from rain)",
+  "formDormantLabel": "Plant is currently dormant",
+  "tourTitle": "Quick Tour",
+  "tourStep1Title": "1. Add Your Plants",
+  "tourStep1Desc": "Tap \"New Plant\" at the bottom right. Enter a name or species and the app will auto-suggest substrate and watering intervals.",
+  "tourStep2Title": "2. Quick Watering & Gestures",
+  "tourStep2Desc": "Tap the water drop icon on any card (or swipe right in list view) to log watering. Swipe left to delete.",
+  "tourStep3Title": "3. Smart Engine & Fertilizing (NPK)",
+  "tourStep3Desc": "The smart engine factors in local weather (ET₀, rain, frost), pot material, and shows an \"NPK\" badge when fertilizer is due.",
+  "tourStep4Title": "4. Offline-First & Optional Cloud",
+  "tourStep4Desc": "No account required to start! Whenever you want, tap the profile icon at the top right to sync across devices.",
+  "tourBack": "Back",
+  "tourSkip": "Skip",
+  "tourNext": "Next",
+  "tourStart": "Get Started!",
+  "weatherMetricsLine": "Humidity {humidity}% • Wind {wind} km/h • ET₀ {et0} mm",
+  "@weatherMetricsLine": {
+    "placeholders": {
+      "humidity": { "type": "int" },
+      "wind": { "type": "int" },
+      "et0": { "type": "String" }
+    }
+  },
+  "weatherRefresh": "Refresh",
+  "weatherFrostAlertSensitive": "Frost risk ({temp}°C)! You have {count} sensitive outdoor plants — protect them.",
+  "@weatherFrostAlertSensitive": {
+    "placeholders": {
+      "temp": { "type": "int" },
+      "count": { "type": "int" }
+    }
+  },
+  "weatherFrostAlertGeneral": "Low temperatures ({temp}°C) — check sensitive outdoor plants.",
+  "@weatherFrostAlertGeneral": {
+    "placeholders": {
+      "temp": { "type": "int" }
+    }
+  },
+  "weatherHeatwaveAlert": "Heatwave ({temp}°C) — water early morning, provide shade & pause fertilizing.",
+  "@weatherHeatwaveAlert": {
+    "placeholders": {
+      "temp": { "type": "int" }
+    }
+  },
+  "weatherRainAlert": "Rain expected (~{rain} mm) — check outdoor plants before watering.",
+  "@weatherRainAlert": {
+    "placeholders": {
+      "rain": { "type": "String" }
+    }
+  },
+  "weatherSelectLocation": "Select Location",
+  "weatherSearchCityHint": "Search city (e.g. London, Paris, Athens)...",
+  "samplePothosName": "Pothos (Demo)",
+  "sampleMonsteraName": "Monstera (Demo)",
+  "sampleSeaDaffodilName": "Sea Daffodil (Demo)",
+  "wateredMultipleSuccess": "Watered {count} plants!",
+  "@wateredMultipleSuccess": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "listViewTooltip": "List View",
+  "gridViewTooltip": "Grid View",
+  "lightModeTooltip": "Light Mode",
+  "darkModeTooltip": "Dark Mode",
+  "sortTooltip": "Sort",
+  "moreTooltip": "More",
+  "lightModeMenu": "Light mode",
+  "darkModeMenu": "Dark mode",
+  "languageMenu": "Language",
+  "thirstyCountText": "{count, plural, =1{1 plant needs water} other{{count} plants need water}}",
+  "@thirstyCountText": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "waterAllBtn": "Water all ({count})",
+  "@waterAllBtn": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "welcomeTitle": "Welcome to Plant Tracker!",
+  "welcomeSubtitle": "Your smart watering & fertilizing assistant.",
+  "welcomeStep1": "Add a plant (or pick a species from the botanical presets).",
+  "welcomeStep2": "Set location, pot & substrate for weather-aware scheduling.",
+  "welcomeStep3": "Get morning reminders when watering or NPK feeding is due.",
+  "welcomeAddFirstBtn": "Add your first plant",
+  "welcomeTryDemoBtn": "Try with 3 sample plants (Demo)",
+  "fertilizerDueTooltip": "Fertilizer due!"
 }

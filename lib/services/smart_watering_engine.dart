@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/generated/app_localizations.dart';
+
 /// Αποτέλεσμα αξιολόγησης ανάγκης λίπανσης
 enum FertilizerStatus {
   recommended,
@@ -101,8 +103,10 @@ class SmartFertilizerEngine {
     String plantingEnvironment = 'pot', // 'pot' ή 'in_ground'
     bool isDormant = false,
     int? currentMonth,
-    bool isGreek = true,
+    bool? isGreek,
+    String? languageCode,
   }) {
+    final lang = languageCode ?? ((isGreek ?? false) ? 'el' : 'en');
     final month = currentMonth ?? DateTime.now().month;
 
     // 1. Αυστηρή διακοπή σε λήθαργο
@@ -113,9 +117,14 @@ class SmartFertilizerEngine {
         wateringsRemaining: 0,
         dilutionRate: 0.0,
         recommendedNpkType: 'none',
-        userMessage: isGreek
-            ? 'Το φυτό βρίσκεται σε λήθαργο. Η λίπανση απαγορεύεται.'
-            : 'Plant is dormant. Fertilizing is paused.',
+        userMessage: switch (lang) {
+          'el' => 'Το φυτό βρίσκεται σε λήθαργο. Η λίπανση απαγορεύεται.',
+          'fr' => 'La plante est en dormance. La fertilisation est suspendue.',
+          'de' => 'Die Pflanze ist in Ruhephase. Düngung ist pausiert.',
+          'it' => 'La pianta è in dormienza. La concimazione è sospesa.',
+          'es' => 'La planta está en latencia. El abonado está pausado.',
+          _ => 'Plant is dormant. Fertilizing is paused.',
+        },
       );
     }
 
@@ -127,9 +136,16 @@ class SmartFertilizerEngine {
         wateringsRemaining: 0,
         dilutionRate: 0.0,
         recommendedNpkType: 'none',
-        userMessage: isGreek
-            ? 'Υψηλή θερμοκρασία (>33°C). Αποφύγετε τη λίπανση λόγω θερμικού στρες.'
-            : 'High temperature (>33°C). Avoid fertilizing due to heat stress.',
+        userMessage: switch (lang) {
+          'el' => 'Υψηλή θερμοκρασία (>33°C). Αποφύγετε τη λίπανση λόγω θερμικού στρες.',
+          'fr' => 'Température élevée (>33°C). Évitez de fertiliser en raison du stress thermique.',
+          'de' =>
+            'Hohe Temperatur (>33°C). Vermeiden Sie Düngung wegen Hitzestress.',
+          'it' => 'Temperatura elevata (>33°C). Evita di concimare per stress da calore.',
+          'es' => 'Temperatura alta (>33°C). Evita abonar por estrés térmico.',
+          _ =>
+            'High temperature (>33°C). Avoid fertilizing due to heat stress.',
+        },
       );
     }
 
@@ -142,9 +158,14 @@ class SmartFertilizerEngine {
         wateringsRemaining: 0,
         dilutionRate: 0.0,
         recommendedNpkType: 'none',
-        userMessage: isGreek
-            ? 'Χειμερινή περίοδος ανάπαυσης. Δεν συνιστάται λίπανση.'
-            : 'Winter rest period. Fertilizing is not recommended.',
+        userMessage: switch (lang) {
+          'el' => 'Χειμερινή περίοδος ανάπαυσης. Δεν συνιστάται λίπανση.',
+          'fr' => 'Période de repos hivernal. Fertilisation déconseillée.',
+          'de' => 'Winterruhephase. Düngung wird nicht empfohlen.',
+          'it' => 'Periodo di riposo invernale. Concimazione sconsigliata.',
+          'es' => 'Período de reposo invernal. No se recomienda abonar.',
+          _ => 'Winter rest period. Fertilizing is not recommended.',
+        },
       );
     }
 
@@ -159,9 +180,14 @@ class SmartFertilizerEngine {
           wateringsRemaining: 0,
           dilutionRate: 0.0,
           recommendedNpkType: 'none',
-          userMessage: isGreek
-              ? 'Στο έδαφος δεν συνιστάται λίπανση αυτή την εποχή. Αναμονή για άνοιξη ή αρχές φθινοπώρου.'
-              : 'In-ground fertilizing is off-season. Wait until spring or early autumn.',
+          userMessage: switch (lang) {
+            'el' => 'Στο έδαφος δεν συνιστάται λίπανση αυτή την εποχή. Αναμονή για άνοιξη ή αρχές φθινοπώρου.',
+            'fr' => 'La fertilisation en pleine terre est hors saison. Attendez le printemps ou le début de l’automne.',
+            'de' => 'Düngung im Freiland ist außerhalb der Saison. Warten Sie bis Frühling oder Frühherbst.',
+            'it' => 'La concimazione in piena terra è fuori stagione. Attendi la primavera o l’inizio dell’autunno.',
+            'es' => 'El abonado en suelo está fuera de temporada. Espera a primavera o principios de otoño.',
+            _ => 'In-ground fertilizing is off-season. Wait until spring or early autumn.',
+          },
         );
       }
 
@@ -175,15 +201,27 @@ class SmartFertilizerEngine {
         npk = 'balanced_or_nitrogen';
       }
 
+      final isHighK = npk == 'high_potassium';
       return FertilizerDecision(
         status: FertilizerStatus.windowOpenGarden,
         shouldFertilize: true,
         wateringsRemaining: 0,
         dilutionRate: 1.0,
         recommendedNpkType: npk,
-        userMessage: isGreek
-            ? 'Κατάλληλη εποχή για οργανική ή κοκκώδη λίπανση εδάφους (${npk == 'high_potassium' ? 'υψηλού Καλίου' : 'ισόρροπη'}).'
-            : 'Optimal window for organic or granular soil feeding (${npk == 'high_potassium' ? 'high Potassium' : 'balanced NPK'}).',
+        userMessage: switch (lang) {
+          'el' =>
+            'Κατάλληλη εποχή για οργανική ή κοκκώδη λίπανση εδάφους (${isHighK ? 'υψηλού Καλίου' : 'ισόρροπη'}).',
+          'fr' =>
+            'Période idéale pour un engrais organique ou granulaire (${isHighK ? 'riche en potassium' : 'NPK équilibré'}).',
+          'de' =>
+            'Ideales Zeitfenster für organische oder granulare Bodendüngung (${isHighK ? 'kaliumbetont' : 'ausgewogenes NPK'}).',
+          'it' =>
+            'Periodo ideale per concimazione organica o granulare (${isHighK ? 'ricca di potassio' : 'NPK bilanciato'}).',
+          'es' =>
+            'Momento óptimo para abonado orgánico o granular en suelo (${isHighK ? 'alto en potasio' : 'NPK equilibrado'}).',
+          _ =>
+            'Optimal window for organic or granular soil feeding (${isHighK ? 'high Potassium' : 'balanced NPK'}).',
+        },
       );
     }
 
@@ -220,6 +258,7 @@ class SmartFertilizerEngine {
       dilution = 0.75;
     }
 
+    final isHighK = npk == 'high_potassium';
     if (isDue) {
       return FertilizerDecision(
         status: FertilizerStatus.recommended,
@@ -227,9 +266,20 @@ class SmartFertilizerEngine {
         wateringsRemaining: 0,
         dilutionRate: dilution,
         recommendedNpkType: npk,
-        userMessage: isGreek
-            ? 'Ώρα για λίπανση! Χρησιμοποιήστε ${npk == 'high_potassium' ? 'λίπασμα πλούσιο σε Κάλιο' : 'ισόρροπο λίπασμα'} σε αραίωση $dilution.'
-            : 'Time to fertilize! Use ${npk == 'high_potassium' ? 'high-potassium fertilizer' : 'balanced fertilizer'} at ${dilution}x dilution.',
+        userMessage: switch (lang) {
+          'el' =>
+            'Ώρα για λίπανση! Χρησιμοποιήστε ${isHighK ? 'λίπασμα πλούσιο σε Κάλιο' : 'ισόρροπο λίπασμα'} σε αραίωση $dilution.',
+          'fr' =>
+            'Il est temps de fertiliser ! Utilisez un ${isHighK ? 'engrais riche en potassium' : 'engrais équilibré'} dilué à ${dilution}x.',
+          'de' =>
+            'Zeit zum Düngen! Verwenden Sie ${isHighK ? 'kaliumbetonten Dünger' : 'ausgewogenen Dünger'} in ${dilution}x Verdünnung.',
+          'it' =>
+            'È ora di concimare! Usa un ${isHighK ? 'concime ricco di potassio' : 'concime bilanciato'} diluito a ${dilution}x.',
+          'es' =>
+            '¡Hora de abonar! Usa ${isHighK ? 'fertilizante alto en potasio' : 'fertilizante equilibrado'} diluido a ${dilution}x.',
+          _ =>
+            'Time to fertilize! Use ${isHighK ? 'high-potassium fertilizer' : 'balanced fertilizer'} at ${dilution}x dilution.',
+        },
       );
     } else {
       return FertilizerDecision(
@@ -238,9 +288,20 @@ class SmartFertilizerEngine {
         wateringsRemaining: remaining,
         dilutionRate: 0.0,
         recommendedNpkType: npk,
-        userMessage: isGreek
-            ? 'Επόμενη λίπανση σε $remaining ${remaining == 1 ? "πότισμα" : "ποτίσματα"}.'
-            : 'Next feeding in $remaining ${remaining == 1 ? "watering" : "waterings"}.',
+        userMessage: switch (lang) {
+          'el' =>
+            'Επόμενη λίπανση σε $remaining ${remaining == 1 ? "πότισμα" : "ποτίσματα"}.',
+          'fr' =>
+            'Prochaine fertilisation dans $remaining ${remaining == 1 ? "arrosage" : "arrosages"}.',
+          'de' =>
+            'Nächste Düngung in $remaining ${remaining == 1 ? "Bewässerung" : "Bewässerungen"}.',
+          'it' =>
+            'Prossima concimazione tra $remaining ${remaining == 1 ? "annaffiatura" : "annaffiature"}.',
+          'es' =>
+            'Próximo abonado en $remaining ${remaining == 1 ? "riego" : "riegos"}.',
+          _ =>
+            'Next feeding in $remaining ${remaining == 1 ? "watering" : "waterings"}.',
+        },
       );
     }
   }
@@ -493,9 +554,9 @@ class SmartWateringEngine {
     return (baseline + residual).round().clamp(1, 45);
   }
 
-  /// Επεξηγηματικό Modal Sheet («Πώς λειτουργεί;») σε Ελληνικά & Αγγλικά
+  /// Επεξηγηματικό Modal Sheet («Πώς λειτουργεί;»)
   static void showInfoSheet(BuildContext context) {
-    final isGreek = Localizations.localeOf(context).languageCode == 'el';
+    final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     showModalBottomSheet(
@@ -523,9 +584,7 @@ class SmartWateringEngine {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      isGreek
-                          ? 'Έξυπνο Μοντέλο Φροντίδας'
-                          : 'Smart Care Engine',
+                      l10n.smartInfoTitle,
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -542,34 +601,22 @@ class SmartWateringEngine {
               _buildInfoPoint(
                 ctx,
                 icon: Icons.wb_sunny_outlined,
-                title: isGreek
-                    ? 'Προσαρμόζεται στην εποχή & το φως'
-                    : 'Adapts to season & daylight',
-                body: isGreek
-                    ? 'Υπολογίζει τη διάρκεια της ημέρας και την εξάτμιση κάθε μήνα, αραιώνοντας αυτόματα τα ποτίσματα τον χειμώνα και αυξάνοντάς τα το καλοκαίρι.'
-                    : 'Calculates daylight hours and monthly evaporation, automatically spacing out waterings in winter and increasing them in summer.',
+                title: l10n.smartInfoSeasonTitle,
+                body: l10n.smartInfoSeasonBody,
               ),
               const SizedBox(height: 14),
               _buildInfoPoint(
                 ctx,
                 icon: Icons.yard_outlined,
-                title: isGreek
-                    ? 'Λαμβάνει υπόψη γλάστρα & υπόστρωμα'
-                    : 'Accounts for pot & substrate',
-                body: isGreek
-                    ? 'Ξέρει ότι μια πήλινη γλάστρα στον ήλιο ή ο φλοιός ορχιδέας στεγνώνουν πολύ πιο γρήγορα από μια πλαστική γλάστρα με τύρφη.'
-                    : 'Understands that terracotta pots in sun or orchid bark dry out much faster than plastic pots with peat-rich soil.',
+                title: l10n.smartInfoPotTitle,
+                body: l10n.smartInfoPotBody,
               ),
               const SizedBox(height: 14),
               _buildInfoPoint(
                 ctx,
                 icon: Icons.science_outlined,
-                title: isGreek
-                    ? 'Έξυπνες προτάσεις λίπανσης'
-                    : 'Smart fertilizer recommendations',
-                body: isGreek
-                    ? 'Μετράει τα ποτίσματα, προτείνει κατάλληλο τύπο NPK και αραίωση, και μπλοκάρει τη λίπανση σε καύσωνα (>33°C) ή λήθαργο.'
-                    : 'Tracks watering cycles, suggests suitable NPK ratios and dilution, and pauses feeding during heatwaves (>33°C) or dormancy.',
+                title: l10n.smartInfoFertTitle,
+                body: l10n.smartInfoFertBody,
               ),
               const SizedBox(height: 18),
               Container(
@@ -592,9 +639,7 @@ class SmartWateringEngine {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        isGreek
-                            ? 'Η δική σου βασική συχνότητα παραμένει πάντα το σημείο αναφοράς και μπορείς να επιστρέψεις σε χειροκίνητο πρόγραμμα ανά πάσα στιγμή.'
-                            : 'Your custom base interval always remains the anchor, and you can switch back to manual scheduling anytime.',
+                        l10n.smartInfoFooter,
                         style: TextStyle(
                           fontSize: 12.5,
                           color: isDark
@@ -611,7 +656,7 @@ class SmartWateringEngine {
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: () => Navigator.of(ctx).pop(),
-                  child: Text(isGreek ? 'Κατάλαβα' : 'Got it'),
+                  child: Text(l10n.smartInfoGotIt),
                 ),
               ),
             ],

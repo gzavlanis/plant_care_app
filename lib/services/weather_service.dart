@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../controllers/plant_controller.dart';
+
 class SavedLocation {
   final String name;
   final double latitude;
@@ -23,7 +25,7 @@ class SavedLocation {
   };
 
   factory SavedLocation.fromJson(Map<String, dynamic> json) => SavedLocation(
-    name: json['name'] as String? ?? 'Αθήνα',
+    name: json['name'] as String? ?? 'Athens',
     latitude: (json['latitude'] as num?)?.toDouble() ?? 37.9838,
     longitude: (json['longitude'] as num?)?.toDouble() ?? 23.7275,
   );
@@ -145,29 +147,76 @@ class WeatherService {
   /// In-memory τιμές ώστε να τις διαβάζει σύγχρονα το Plant model
   static WeatherSnapshot? latestSnapshot;
 
-  static const SavedLocation defaultLocation = SavedLocation(
-    name: 'Αθήνα',
-    latitude: 37.9838,
-    longitude: 23.7275,
-  );
+  static SavedLocation defaultLocationFor(String languageCode) {
+    return switch (languageCode) {
+      'el' => const SavedLocation(
+        name: 'Αθήνα',
+        latitude: 37.9838,
+        longitude: 23.7275,
+      ),
+      'fr' => const SavedLocation(
+        name: 'Paris',
+        latitude: 48.8566,
+        longitude: 2.3522,
+      ),
+      'de' => const SavedLocation(
+        name: 'Berlin',
+        latitude: 52.5200,
+        longitude: 13.4050,
+      ),
+      'it' => const SavedLocation(
+        name: 'Roma',
+        latitude: 41.9028,
+        longitude: 12.4964,
+      ),
+      'es' => const SavedLocation(
+        name: 'Madrid',
+        latitude: 40.4168,
+        longitude: -3.7038,
+      ),
+      _ => const SavedLocation(
+        name: 'London',
+        latitude: 51.5072,
+        longitude: -0.1276,
+      ),
+    };
+  }
 
-  static const List<SavedLocation> presetGreekCities = [
-    SavedLocation(name: 'Αθήνα', latitude: 37.9838, longitude: 23.7275),
-    SavedLocation(name: 'Ρέθυμνο', latitude: 35.3669, longitude: 24.4823),
-    SavedLocation(name: 'Θεσσαλονίκη', latitude: 40.6401, longitude: 22.9444),
-    SavedLocation(name: 'Ηράκλειο', latitude: 35.3387, longitude: 25.1442),
-    SavedLocation(name: 'Χανιά', latitude: 35.5138, longitude: 24.0180),
-    SavedLocation(name: 'Πάτρα', latitude: 38.2466, longitude: 21.7346),
-  ];
+  static List<SavedLocation> presetCitiesFor(String languageCode) {
+    if (languageCode == 'el') {
+      return const [
+        SavedLocation(name: 'Αθήνα', latitude: 37.9838, longitude: 23.7275),
+        SavedLocation(name: 'Ρέθυμνο', latitude: 35.3669, longitude: 24.4823),
+        SavedLocation(
+          name: 'Θεσσαλονίκη',
+          latitude: 40.6401,
+          longitude: 22.9444,
+        ),
+        SavedLocation(name: 'Ηράκλειο', latitude: 35.3387, longitude: 25.1442),
+        SavedLocation(name: 'Χανιά', latitude: 35.5138, longitude: 24.0180),
+        SavedLocation(name: 'Πάτρα', latitude: 38.2466, longitude: 21.7346),
+      ];
+    }
+    return const [
+      SavedLocation(name: 'London', latitude: 51.5072, longitude: -0.1276),
+      SavedLocation(name: 'Paris', latitude: 48.8566, longitude: 2.3522),
+      SavedLocation(name: 'Berlin', latitude: 52.5200, longitude: 13.4050),
+      SavedLocation(name: 'Rome', latitude: 41.9028, longitude: 12.4964),
+      SavedLocation(name: 'Madrid', latitude: 40.4168, longitude: -3.7038),
+      SavedLocation(name: 'Athens', latitude: 37.9838, longitude: 23.7275),
+    ];
+  }
 
-  static Future<SavedLocation> getSavedLocation() async {
+  static Future<SavedLocation> getSavedLocation({
+    String languageCode = 'en',
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_locKey);
-    if (raw == null) return defaultLocation;
+    if (raw == null) return defaultLocationFor(languageCode);
     try {
       return SavedLocation.fromJson(json.decode(raw) as Map<String, dynamic>);
     } catch (_) {
-      return defaultLocation;
+      return defaultLocationFor(languageCode);
     }
   }
 
@@ -178,14 +227,17 @@ class WeatherService {
   }
 
   /// Αναζήτηση πόλης μέσω Open-Meteo Geocoding API
-  static Future<List<SavedLocation>> searchCities(String query) async {
+  static Future<List<SavedLocation>> searchCities(
+    String query, {
+    String languageCode = 'en',
+  }) async {
     final q = query.trim();
     if (q.length < 2) return const [];
 
     final uri = Uri.https('geocoding-api.open-meteo.com', '/v1/search', {
       'name': q,
       'count': '6',
-      'language': 'el',
+      'language': languageCode,
       'format': 'json',
     });
 
@@ -217,12 +269,13 @@ class WeatherService {
     }
   }
 
-  /// Φέρνει τον τρέχοντα καιρό + 6ήμερη πρόγνωση (με 6ωρο cache)
+  /// Φέρνει τον τρέχοντα καιρό + 6ήμερη πρόγνωση (με 2ωρο cache)
   static Future<WeatherSnapshot?> fetchWeather({
     bool forceRefresh = false,
+    String languageCode = 'en',
   }) async {
     final prefs = await SharedPreferences.getInstance();
-    final loc = await getSavedLocation();
+    final loc = await getSavedLocation(languageCode: languageCode);
 
     if (!forceRefresh) {
       final cachedRaw = prefs.getString(_cacheKey);
@@ -308,18 +361,25 @@ class WeatherService {
 class WeatherNotifier extends AsyncNotifier<WeatherSnapshot?> {
   @override
   Future<WeatherSnapshot?> build() async {
-    return WeatherService.fetchWeather();
+    final lang = ref.watch(localeProvider).languageCode;
+    return WeatherService.fetchWeather(languageCode: lang);
   }
 
   Future<void> refresh() async {
+    final lang = ref.read(localeProvider).languageCode;
     state = const AsyncLoading();
-    state = AsyncData(await WeatherService.fetchWeather(forceRefresh: true));
+    state = AsyncData(
+      await WeatherService.fetchWeather(forceRefresh: true, languageCode: lang),
+    );
   }
 
   Future<void> changeLocation(SavedLocation location) async {
+    final lang = ref.read(localeProvider).languageCode;
     await WeatherService.saveLocation(location);
     state = const AsyncLoading();
-    state = AsyncData(await WeatherService.fetchWeather(forceRefresh: true));
+    state = AsyncData(
+      await WeatherService.fetchWeather(forceRefresh: true, languageCode: lang),
+    );
   }
 }
 

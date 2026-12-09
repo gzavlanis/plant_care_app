@@ -10,12 +10,12 @@ import '../services/weather_service.dart';
 
 // Enum για τους διαθέσιους χώρους με όνομα και εικονίδιο
 enum PlantLocation {
-  balconySouth('Νότιο Μπαλκόνι', Icons.wb_sunny_outlined),
-  balconyNorth('Βόρειο Μπαλκόνι', Icons.cloud_outlined),
-  livingRoom('Σαλόνι', Icons.weekend_outlined),
-  office('Γραφείο', Icons.desk_outlined),
-  bedroom('Υπνοδωμάτιο', Icons.bed_outlined),
-  garden('Κήπος', Icons.yard_outlined);
+  balconySouth('South Balcony', Icons.wb_sunny_outlined),
+  balconyNorth('North Balcony', Icons.cloud_outlined),
+  livingRoom('Living Room', Icons.weekend_outlined),
+  office('Office', Icons.desk_outlined),
+  bedroom('Bedroom', Icons.bed_outlined),
+  garden('Garden', Icons.yard_outlined);
 
   final String label;
   final IconData icon;
@@ -196,7 +196,8 @@ class Plant {
   }
 
   /// Αξιολόγηση λίπανσης βάσει SmartFertilizerEngine
-  FertilizerDecision evaluateFertilizer({required bool isGreek}) {
+  FertilizerDecision evaluateFertilizer({bool? isGreek, String? languageCode}) {
+    final effectiveLang = languageCode ?? ((isGreek ?? false) ? 'el' : 'en');
     final liveWeather = WeatherService.latestSnapshot;
     return SmartFertilizerEngine.evaluate(
       plantType: plantType,
@@ -207,7 +208,7 @@ class Plant {
           MediterraneanClimateHelper.currentMaxTemp(),
       plantingEnvironment: plantingEnvironment,
       isDormant: isDormant,
-      isGreek: isGreek,
+      languageCode: effectiveLang,
     );
   }
 

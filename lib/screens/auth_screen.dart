@@ -31,6 +31,28 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     super.dispose();
   }
 
+  String _googleButtonLabel(String langCode) {
+    return switch (langCode) {
+      'el' => 'Συνέχεια με Google',
+      'fr' => 'Continuer avec Google',
+      'de' => 'Weiter mit Google',
+      'it' => 'Continua con Google',
+      'es' => 'Continuar con Google',
+      _ => 'Continue with Google',
+    };
+  }
+
+  String _orDividerLabel(String langCode) {
+    return switch (langCode) {
+      'el' => 'ή',
+      'fr' => 'ou',
+      'de' => 'oder',
+      'it' => 'oppure',
+      'es' => 'o',
+      _ => 'or',
+    };
+  }
+
   String _mapAuthError(FirebaseAuthException e, AppLocalizations l10n) {
     switch (e.code) {
       case 'email-already-in-use':
@@ -46,6 +68,38 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         return l10n.authErrorInvalidCredential;
       default:
         return e.message ?? l10n.authErrorGeneric;
+    }
+  }
+
+  Future<void> _signInWithGoogle() async {
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _isLoading = true);
+
+    try {
+      final completed = await ref.read(authServiceProvider).signInWithGoogle();
+      if (!completed || !mounted) return;
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.authSignInSuccess)));
+      Navigator.of(context).pop();
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(_mapAuthError(e, l10n)),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.authErrorGeneric),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -126,6 +180,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final user = ref.watch(authStateProvider).value;
     final isPermanentUser = user != null && !user.isAnonymous;
     final l10n = AppLocalizations.of(context)!;
+    final langCode = Localizations.localeOf(context).languageCode;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isDesktop = MediaQuery.sizeOf(context).width >= 720;
 
@@ -244,6 +299,52 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               ),
                             ),
                             const SizedBox(height: 24),
+                            if (AuthService.isGoogleSignInSupported) ...[
+                              OutlinedButton.icon(
+                                onPressed: _isLoading
+                                    ? null
+                                    : _signInWithGoogle,
+                                style: OutlinedButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 13,
+                                  ),
+                                  side: BorderSide(
+                                    color: isDark
+                                        ? Colors.grey.shade700
+                                        : Colors.grey.shade400,
+                                  ),
+                                ),
+                                icon: const _GoogleLogoIcon(),
+                                label: Text(
+                                  _googleButtonLabel(langCode),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              Row(
+                                children: [
+                                  const Expanded(child: Divider()),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                    ),
+                                    child: Text(
+                                      _orDividerLabel(langCode),
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: isDark
+                                            ? Colors.grey.shade400
+                                            : Colors.grey.shade600,
+                                      ),
+                                    ),
+                                  ),
+                                  const Expanded(child: Divider()),
+                                ],
+                              ),
+                              const SizedBox(height: 16),
+                            ],
                             if (_isRegisterMode) ...[
                               TextFormField(
                                 controller: _nameController,
@@ -359,4 +460,65 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       ),
     );
   }
+}
+
+class _GoogleLogoIcon extends StatelessWidget {
+  const _GoogleLogoIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 20,
+      height: 20,
+      child: CustomPaint(painter: _GoogleLogoPainter()),
+    );
+  }
+}
+
+class _GoogleLogoPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.width / 2;
+    final strokeWidth = size.width * 0.2;
+    final rect = Rect.fromCircle(
+      center: center,
+      radius: radius - strokeWidth / 2,
+    );
+
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.butt;
+
+    // Red (top-left to top-right)
+    paint.color = const Color(0xFFEA4335);
+    canvas.drawArc(rect, -2.4, 1.85, false, paint);
+
+    // Yellow (bottom-left)
+    paint.color = const Color(0xFFFBBC05);
+    canvas.drawArc(rect, 2.55, 1.35, false, paint);
+
+    // Green (bottom)
+    paint.color = const Color(0xFF34A853);
+    canvas.drawArc(rect, 0.72, 1.85, false, paint);
+
+    // Blue (right arc + horizontal bar)
+    paint.color = const Color(0xFF4285F4);
+    canvas.drawArc(rect, -0.05, 0.82, false, paint);
+
+    final barPaint = Paint()
+      ..color = const Color(0xFF4285F4)
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.square;
+
+    canvas.drawLine(
+      Offset(center.dx + strokeWidth * 0.15, center.dy),
+      Offset(size.width - strokeWidth * 0.55, center.dy),
+      barPaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

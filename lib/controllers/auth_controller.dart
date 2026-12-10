@@ -1,7 +1,11 @@
 // lib/controllers/auth_controller.dart
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 /// Παρακολουθεί ζωντανά την κατάσταση σύνδεσης & αλλαγές προφίλ (displayName / photoURL)
 final authStateProvider = StreamProvider<User?>((ref) {
@@ -24,8 +28,21 @@ final userProfileProvider = StreamProvider((ref) {
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  static bool _googleInitialized = false;
 
   User? get currentUser => _auth.currentUser;
+
+  /// Ελέγχει αν η τρέχουσα πλατφόρμα υποστηρίζει Google Sign-In
+  static bool get isGoogleSignInSupported {
+    if (kIsWeb) return true;
+    return Platform.isAndroid || Platform.isIOS || Platform.isMacOS;
+  }
+
+  Future<void> _ensureGoogleInitialized() async {
+    if (_googleInitialized) return;
+    await GoogleSignIn.instance.initialize();
+    _googleInitialized = true;
+  }
 
   /// Εξασφαλίζει ότι υπάρχει πάντα ενεργός χρήστης (Guest-first)
   Future<User> ensureSignedIn() async {
@@ -75,7 +92,7 @@ class AuthService {
     }
   }
 
-  /// Σύνδεση σε υπάρχοντα λογαριασμό
+  /// Σύνδεση σε υπάρχοντα λογαριασμό με Email/Password
   Future<void> signInWithEmail({
     required String email,
     required String password,
@@ -84,6 +101,117 @@ class AuthService {
       email: email.trim(),
       password: password,
     );
+  }
+
+  /// Σύνδεση ή εγγραφή μέσω Google:
+  /// - Εντοπίζει αυτόματα υπάρχοντα λογαριασμό με το ίδιο email (διατηρώντας τα cloud δεδομένα)
+  /// - Αν είναι νέος χρήστης, αναβαθμίζει τον τρέχοντα Guest λογαριασμό
+  /// - Επιστρέφει false αν ο χρήστης ακύρωσε το παράθυρο επιλογής λογαριασμού
+  Future<bool> signInWithGoogle() async {
+    if (!isGoogleSignInSupported) return false;
+
+    await _ensureGoogleInitialized();
+
+    final GoogleSignInAccount googleUser;
+    try {
+      googleUser = await GoogleSignIn.instance.authenticate();
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        return false; // Ο χρήστης έκλεισε το παράθυρο επιλογής λογαριασμού
+      }
+      rethrow;
+    }
+
+    final idToken = googleUser.authentication.idToken;
+    final OAuthCredential credential = GoogleAuthProvider.credential(
+      idToken: idToken,
+    );
+
+    final previousUser = _auth.currentUser;
+    final previousGuestUid = (previousUser != null && previousUser.isAnonymous)
+        ? previousUser.uid
+        : null;
+
+    // Αποθηκεύουμε τυχόν guest φυτά πριν αλλάξει το uid (σε περίπτωση σύνδεσης σε υπάρχοντα λογαριασμό)
+    final List<QueryDocumentSnapshot> guestPlants = [];
+    if (previousGuestUid != null) {
+      try {
+        final snap = await _firestore
+            .collection('users')
+            .doc(previousGuestUid)
+            .collection('plants')
+            .get();
+        guestPlants.addAll(snap.docs);
+      } catch (_) {}
+    }
+
+    UserCredential result;
+    if (previousUser != null && previousUser.isAnonymous) {
+      try {
+        // Αν είναι νέος χρήστης, αναβαθμίζουμε τον Guest λογαριασμό στο ίδιο uid
+        result = await previousUser.linkWithCredential(credential);
+      } on FirebaseAuthException catch (e) {
+        if (e.code == 'credential-already-in-use' ||
+            e.code == 'email-already-in-use') {
+          // Υπάρχει ήδη λογαριασμός με αυτό το Google / Gmail -> συνδεόμαστε σε αυτόν
+          result = await _auth.signInWithCredential(credential);
+        } else {
+          rethrow;
+        }
+      }
+    } else {
+      result = await _auth.signInWithCredential(credential);
+    }
+
+    final signedInUser = result.user;
+    if (signedInUser != null) {
+      // Αν μεταβήκαμε σε υπάρχον uid (διαφορετικό από το guest uid), συγχωνεύουμε τυχόν τοπικά guest φυτά
+      if (previousGuestUid != null &&
+          signedInUser.uid != previousGuestUid &&
+          guestPlants.isNotEmpty) {
+        final batch = _firestore.batch();
+        for (final doc in guestPlants) {
+          final targetRef = _firestore
+              .collection('users')
+              .doc(signedInUser.uid)
+              .collection('plants')
+              .doc(doc.id);
+          batch.set(
+            targetRef,
+            doc.data() as Map<String, dynamic>,
+            SetOptions(merge: true),
+          );
+          batch.delete(doc.reference);
+        }
+        await batch.commit();
+      }
+
+      // Ενημερώνουμε το προφίλ μόνο με όσα πεδία λείπουν (ώστε να μην πατήσουμε custom avatar/όνομα)
+      final profileRef = _firestore.collection('users').doc(signedInUser.uid);
+      final existingSnap = await profileRef.get();
+      final existingData = existingSnap.data();
+
+      final updates = <String, dynamic>{
+        if (signedInUser.email != null) 'email': signedInUser.email,
+        'updatedAt': FieldValue.serverTimestamp(),
+      };
+
+      final existingName = (existingData?['displayName'] as String?)?.trim();
+      final googleName =
+          (signedInUser.displayName ?? googleUser.displayName ?? '').trim();
+      if ((existingName == null || existingName.isEmpty) &&
+          googleName.isNotEmpty) {
+        updates['displayName'] = googleName;
+        if ((signedInUser.displayName ?? '').trim().isEmpty) {
+          await signedInUser.updateDisplayName(googleName);
+        }
+      }
+
+      await profileRef.set(updates, SetOptions(merge: true));
+      await signedInUser.reload();
+    }
+
+    return true;
   }
 
   /// Ενημέρωση στοιχείων προφίλ (Firebase Auth + Firestore users/{uid})
@@ -145,6 +273,11 @@ class AuthService {
 
   /// Αποσύνδεση και άμεση μετάβαση σε νέο Guest session
   Future<void> signOut() async {
+    if (isGoogleSignInSupported) {
+      try {
+        await GoogleSignIn.instance.signOut();
+      } catch (_) {}
+    }
     await _auth.signOut();
     await _auth.signInAnonymously();
   }

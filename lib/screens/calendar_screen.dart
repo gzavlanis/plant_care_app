@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import '../controllers/plant_controller.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../models/plant.dart';
+import '../services/weather_service.dart';
 import 'plant_detail_screen.dart';
 
 enum _EventType { watered, due, upcoming }
@@ -77,15 +78,18 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         addEvent(d, _CalendarEvent(plant: plant, type: _EventType.watered));
       }
 
-      // 2. Επόμενο / Εκκρεμές πότισμα
+      // 2. Επόμενο / Εκκρεμές πότισμα (με βάση το ενεργό interval: Smart ή Manual)
+      final interval = plant.effectiveWateringInterval;
       final rawNext = _dateOnly(
-        plant.lastWatered.add(Duration(days: plant.wateringIntervalDays)),
+        plant.lastWatered.add(Duration(days: interval)),
       );
 
       DateTime cursor;
-      if (rawNext.isBefore(today) || rawNext.isAtSameMomentAs(today)) {
+      if (plant.needsWater ||
+          rawNext.isBefore(today) ||
+          rawNext.isAtSameMomentAs(today)) {
         addEvent(today, _CalendarEvent(plant: plant, type: _EventType.due));
-        cursor = today.add(Duration(days: plant.wateringIntervalDays));
+        cursor = today.add(Duration(days: interval));
       } else {
         cursor = rawNext;
       }
@@ -98,7 +102,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             _CalendarEvent(plant: plant, type: _EventType.upcoming),
           );
         }
-        cursor = cursor.add(Duration(days: plant.wateringIntervalDays));
+        cursor = cursor.add(Duration(days: interval));
       }
     }
 
@@ -118,6 +122,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(weatherProvider);
     final plants = ref.watch(plantListProvider);
     final locale = ref.watch(localeProvider);
     final l10n = AppLocalizations.of(context)!;
@@ -373,7 +378,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Πλοήγηση Μήνα (< Νοέμβριος 2026 >)
+        // Πλοήγηση Μήνα (< Δεκέμβριος 2026 >)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Row(

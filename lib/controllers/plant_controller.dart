@@ -108,12 +108,14 @@ class PlantNotifier extends Notifier<List<Plant>> {
     final localPlants = await _storageService.loadPlants();
     if (state.isEmpty) {
       state = localPlants;
+      _rescheduleAllNotifications(localPlants);
     }
 
     final uid = user?.uid ?? _currentUid;
     if (uid == null) {
       // Offline / Linux Desktop mode: δουλεύουμε αποκλειστικά με local storage
       state = localPlants;
+      _rescheduleAllNotifications(localPlants);
       return;
     }
 
@@ -134,6 +136,7 @@ class PlantNotifier extends Notifier<List<Plant>> {
 
               _initialMigrationChecked = true;
               state = cloudPlants;
+              _rescheduleAllNotifications(cloudPlants);
               // Κρατάμε ενημερωμένο και το τοπικό cache
               await _storageService.savePlants(cloudPlants);
             },
@@ -149,7 +152,13 @@ class PlantNotifier extends Notifier<List<Plant>> {
   // Helper για μοναδικό int ID ειδοποίησης
   int _getNotificationId(String plantId) => plantId.hashCode.abs();
 
-  // Helper για προγραμματισμό ειδοποίησης στις 09:00 π.μ. την ημέρα λήξης
+  /// Επαναπρογραμματίζει όλες τις μελλοντικές ειδοποιήσεις για τη λίστα φυτών
+  void _rescheduleAllNotifications(List<Plant> plants) {
+    for (final plant in plants) {
+      _scheduleNotificationForPlant(plant);
+    }
+  }
+
   // Helper για προγραμματισμό ειδοποίησης στις 09:00 π.μ. την ημέρα λήξης
   void _scheduleNotificationForPlant(Plant plant) {
     final nextWateringDate = plant.lastWatered.add(

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -20,8 +21,14 @@ class NotificationService {
   }
 
   Future<void> init() async {
-    // 1. Αρχικοποίηση timezones
+    // 1. Αρχικοποίηση timezones & ορισμός τοπικής ζώνης ώρας
     tz.initializeTimeZones();
+    try {
+      final tzInfo = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(tzInfo.identifier));
+    } catch (e) {
+      debugPrint('Timezone fallback to UTC: $e');
+    }
 
     const AndroidInitializationSettings androidSettings =
         AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -197,7 +204,19 @@ class NotificationService {
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       );
     } catch (e) {
-      debugPrint('Notification schedule skipped: $e');
+      debugPrint('Exact alarm unavailable, falling back to inexact: $e');
+      try {
+        await _notificationsPlugin.zonedSchedule(
+          id: notificationId,
+          title: s.title,
+          body: s.body(plantName),
+          scheduledDate: tzScheduledDate,
+          notificationDetails: details,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        );
+      } catch (e2) {
+        debugPrint('Notification schedule skipped: $e2');
+      }
     }
   }
 

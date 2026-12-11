@@ -282,17 +282,39 @@ class AuthService {
     await _auth.signInAnonymously();
   }
 
-  /// Οριστική διαγραφή λογαριασμού, διαγραφή cloud φυτών και επιστροφή σε Guest session
-  Future<void> deleteAccount({required String currentPassword}) async {
+  /// Ελέγχει αν ο τρέχων χρήστης έχει συνδεδεμένο πάροχο Email/Password
+  bool get hasPasswordProvider {
     final user = _auth.currentUser;
-    if (user == null || user.email == null) return;
+    if (user == null) return false;
+    return user.providerData.any((info) => info.providerId == 'password');
+  }
+
+  /// Ελέγχει αν ο τρέχων χρήστης έχει συνδεδεμένο πάροχο Google
+  bool get hasGoogleProvider {
+    final user = _auth.currentUser;
+    if (user == null) return false;
+    return user.providerData.any((info) => info.providerId == 'google.com');
+  }
+
+  /// Οριστική διαγραφή λογαριασμού, διαγραφή cloud φυτών και επιστροφή σε Guest session
+  Future<void> deleteAccount({String? currentPassword}) async {
+    final user = _auth.currentUser;
+    if (user == null) return;
 
     // 1. Re-authentication (υποχρεωτικό από το Firebase για delete())
-    final cred = EmailAuthProvider.credential(
-      email: user.email!,
-      password: currentPassword,
-    );
-    await user.reauthenticateWithCredential(cred);
+    if (hasPasswordProvider && user.email != null) {
+      final cred = EmailAuthProvider.credential(
+        email: user.email!,
+        password: currentPassword ?? '',
+      );
+      await user.reauthenticateWithCredential(cred);
+    } else if (hasGoogleProvider && isGoogleSignInSupported) {
+      await _ensureGoogleInitialized();
+      final googleUser = await GoogleSignIn.instance.authenticate();
+      final idToken = googleUser.authentication.idToken;
+      final cred = GoogleAuthProvider.credential(idToken: idToken);
+      await user.reauthenticateWithCredential(cred);
+    }
 
     // 2. Διαγραφή των cloud φυτών του χρήστη από το Firestore
     final uid = user.uid;
@@ -311,6 +333,11 @@ class AuthService {
 
     // 3. Διαγραφή του χρήστη από το Firebase Auth & νέο Guest session
     await user.delete();
+    if (isGoogleSignInSupported) {
+      try {
+        await GoogleSignIn.instance.signOut();
+      } catch (_) {}
+    }
     await _auth.signInAnonymously();
   }
 }

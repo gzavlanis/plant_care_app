@@ -1,8 +1,10 @@
+// lib/screens/account_screen.dart
 import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,6 +30,38 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     super.dispose();
   }
 
+  String _connectedProvidersLabel(User? user, String langCode) {
+    if (user == null) return '';
+    final hasGoogle = user.providerData.any(
+      (p) => p.providerId == 'google.com',
+    );
+    final hasPassword = user.providerData.any(
+      (p) => p.providerId == 'password',
+    );
+
+    if (hasGoogle && hasPassword) {
+      return switch (langCode) {
+        'el' => 'Συνδεδεμένο με Google & Email',
+        'fr' => 'Connecté avec Google et E-mail',
+        'de' => 'Verbunden mit Google & E-Mail',
+        'it' => 'Collegato con Google ed Email',
+        'es' => 'Conectado con Google y Correo',
+        _ => 'Linked with Google & Email',
+      };
+    }
+    if (hasGoogle) {
+      return switch (langCode) {
+        'el' => 'Λογαριασμός Google',
+        'fr' => 'Compte Google',
+        'de' => 'Google-Konto',
+        'it' => 'Account Google',
+        'es' => 'Cuenta de Google',
+        _ => 'Google Account',
+      };
+    }
+    return '';
+  }
+
   Future<void> _pickProfilePhoto(ImageSource source) async {
     final l10n = AppLocalizations.of(context)!;
     final picker = ImagePicker();
@@ -46,9 +80,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
         throw Exception('Image file is too large.');
       }
 
-      await ref
-          .read(authServiceProvider)
-          .updateProfile(photoDataUri: dataUri);
+      await ref.read(authServiceProvider).updateProfile(photoDataUri: dataUri);
       if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(l10n.accountPhotoUpdated)));
@@ -277,6 +309,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
 
   Future<void> _showDeleteAccountDialog() async {
     final l10n = AppLocalizations.of(context)!;
+    final hasPassword = ref.read(authServiceProvider).hasPasswordProvider;
     final passwordCtrl = TextEditingController();
     final formKey = GlobalKey<FormState>();
     bool isDeleting = false;
@@ -305,19 +338,21 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     l10n.accountDeleteWarning,
                     style: const TextStyle(fontSize: 13),
                   ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: passwordCtrl,
-                    obscureText: true,
-                    decoration: InputDecoration(
-                      labelText: l10n.accountConfirmPassword,
-                      prefixIcon: const Icon(Icons.lock_outline),
-                      border: const OutlineInputBorder(),
+                  if (hasPassword) ...[
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: passwordCtrl,
+                      obscureText: true,
+                      decoration: InputDecoration(
+                        labelText: l10n.accountConfirmPassword,
+                        prefixIcon: const Icon(Icons.lock_outline),
+                        border: const OutlineInputBorder(),
+                      ),
+                      validator: (v) => (v == null || v.isEmpty)
+                          ? l10n.accountEnterPassword
+                          : null,
                     ),
-                    validator: (v) => (v == null || v.isEmpty)
-                        ? l10n.accountEnterPassword
-                        : null,
-                  ),
+                  ],
                 ],
               ),
             ),
@@ -334,18 +369,35 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               onPressed: isDeleting
                   ? null
                   : () async {
-                      if (!formKey.currentState!.validate()) return;
+                      if (hasPassword && !formKey.currentState!.validate()) {
+                        return;
+                      }
                       setDialogState(() => isDeleting = true);
                       try {
                         await ref
                             .read(authServiceProvider)
-                            .deleteAccount(currentPassword: passwordCtrl.text);
+                            .deleteAccount(
+                              currentPassword: hasPassword
+                                  ? passwordCtrl.text
+                                  : null,
+                            );
                         if (!ctx.mounted) return;
                         Navigator.of(ctx).pop();
                         if (!mounted) return;
                         Navigator.of(context).pop();
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(content: Text(l10n.accountDeletedSuccess)),
+                        );
+                      } on GoogleSignInException catch (e) {
+                        setDialogState(() => isDeleting = false);
+                        if (e.code == GoogleSignInExceptionCode.canceled)
+                          return;
+                        if (!mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(l10n.accountDeleteFailed),
+                            backgroundColor: Colors.red.shade700,
+                          ),
                         );
                       } on FirebaseAuthException catch (e) {
                         setDialogState(() => isDeleting = false);
@@ -386,6 +438,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     final profileData = ref.watch(userProfileProvider).value;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
+    final langCode = Localizations.localeOf(context).languageCode;
     final isDesktop = MediaQuery.sizeOf(context).width >= 720;
 
     final effectiveDisplayName =
@@ -400,6 +453,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
         (profileData?['photoData'] as String?) ?? user?.photoURL;
     final avatarProvider = ImageHelper.getImageProvider(effectivePhoto);
     final hasPhoto = avatarProvider != null;
+    final hasPasswordProvider =
+        user?.providerData.any((p) => p.providerId == 'password') ?? false;
+    final providerBadgeLabel = _connectedProvidersLabel(user, langCode);
 
     final profileCard = _buildProfileCard(
       context,
@@ -409,6 +465,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
       avatarProvider: avatarProvider,
       hasPhoto: hasPhoto,
       avatarRadius: isDesktop ? 56 : 48,
+      providerBadgeLabel: providerBadgeLabel,
     );
 
     final personalInfoCard = _buildPersonalInfoCard(
@@ -422,6 +479,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
       context,
       isDark: isDark,
       l10n: l10n,
+      showChangePassword: hasPasswordProvider,
     );
 
     final deleteButton = _buildDeleteButton(l10n);
@@ -491,12 +549,13 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
 
   Widget _buildProfileCard(
     BuildContext context, {
-        required User? user,
-        required bool isDark,
-        required AppLocalizations l10n,
-        required ImageProvider? avatarProvider,
-        required bool hasPhoto,
-        required double avatarRadius,
+    required User? user,
+    required bool isDark,
+    required AppLocalizations l10n,
+    required ImageProvider? avatarProvider,
+    required bool hasPhoto,
+    required double avatarRadius,
+    required String providerBadgeLabel,
   }) {
     return Card(
       elevation: 0,
@@ -521,10 +580,10 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                   backgroundImage: avatarProvider,
                   child: !hasPhoto
                       ? Icon(
-                    Icons.person,
-                    size: avatarRadius,
-                    color: Theme.of(context).colorScheme.primary,
-                  )
+                          Icons.person,
+                          size: avatarRadius,
+                          color: Theme.of(context).colorScheme.primary,
+                        )
                       : null,
                 ),
                 Material(
@@ -578,6 +637,39 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                 ),
               ],
             ),
+            if (providerBadgeLabel.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primary
+                      .withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.verified_outlined,
+                      size: 14,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      providerBadgeLabel,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -647,6 +739,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     BuildContext context, {
     required bool isDark,
     required AppLocalizations l10n,
+    required bool showChangePassword,
   }) {
     return Card(
       elevation: 0,
@@ -659,13 +752,15 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
       ),
       child: Column(
         children: [
-          ListTile(
-            leading: const Icon(Icons.password_outlined),
-            title: Text(l10n.accountChangePasswordTitle),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: _showChangePasswordDialog,
-          ),
-          const Divider(height: 1),
+          if (showChangePassword) ...[
+            ListTile(
+              leading: const Icon(Icons.password_outlined),
+              title: Text(l10n.accountChangePasswordTitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: _showChangePasswordDialog,
+            ),
+            const Divider(height: 1),
+          ],
           ListTile(
             leading: const Icon(Icons.logout),
             title: Text(l10n.accountLogout),

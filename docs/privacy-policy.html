@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Privacy Policy — Plant Tracker</title>
+    <style>
+        :root {
+          --primary: #2e7d32;
+          --primary-light: #e8f5e9;
+          --primary-dark: #1b5e20;
+          --bg: #f6f9f6;
+          --card: #ffffff;
+          --text: #1f2933;
+          --muted: #52606d;
+          --border: #dce7dd;
+        }
+
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+
+        body {
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+          background-color: var(--bg);
+          color: var(--text);
+          line-height: 1.65;
+          padding: 24px 16px 48px;
+        }
+
+        .container {
+          max-width: 820px;
+          margin: 0 auto;
+        }
+
+        .header {
+          background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+          color: #ffffff;
+          border-radius: 20px;
+          padding: 36px 28px;
+          text-align: center;
+          margin-bottom: 24px;
+          box-shadow: 0 10px 25px rgba(46, 125, 50, 0.15);
+        }
+
+        .logo-wrap {
+          width: 84px;
+          height: 84px;
+          margin: 0 auto 16px;
+          background: #ffffff;
+          border-radius: 22px;
+          padding: 10px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+        }
+
+        .logo-wrap img {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          border-radius: 14px;
+        }
+
+        .header h1 {
+          font-size: 1.9rem;
+          font-weight: 700;
+          margin-bottom: 6px;
+          letter-spacing: -0.01em;
+        }
+
+        .header p {
+          font-size: 0.98rem;
+          opacity: 0.92;
+        }
+
+        .badge {
+          display: inline-block;
+          margin-top: 14px;
+          padding: 5px 14px;
+          border-radius: 999px;
+          background: rgba(255, 255, 255, 0.16);
+          font-size: 0.82rem;
+          font-weight: 600;
+        }
+
+        .card {
+          background: var(--card);
+          border: 1px solid var(--border);
+          border-radius: 18px;
+          padding: 26px 28px;
+          margin-bottom: 18px;
+          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+        }
+
+        h2 {
+          color: var(--primary-dark);
+          font-size: 1.2rem;
+          margin-bottom: 12px;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+
+        h2 span.icon {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 30px;
+          height: 30px;
+          border-radius: 8px;
+          background: var(--primary-light);
+          color: var(--primary);
+          font-size: 1rem;
+          flex-shrink: 0;
+        }
+
+        p {
+          margin-bottom: 12px;
+          color: var(--text);
+        }
+
+        p:last-child {
+          margin-bottom: 0;
+        }
+
+        ul {
+          padding-left: 20px;
+          margin-top: 6px;
+        }
+
+        li {
+          margin-bottom: 10px;
+          color: var(--text);
+        }
+
+        li strong {
+          color: var(--primary-dark);
+        }
+
+        a {
+          color: var(--primary);
+          text-decoration: none;
+          font-weight: 600;
+        }
+
+        a:hover {
+          text-decoration: underline;
+        }
+
+        .footer {
+          text-align: center;
+          margin-top: 28px;
+          color: var(--muted);
+          font-size: 0.88rem;
+        }
+
+        .footer-links {
+          margin-bottom: 8px;
+        }
+
+        @media (max-width: 600px) {
+          .header {
+            padding: 28px 20px;
+          }
+          .card {
+            padding: 20px;
+          }
+          .header h1 {
+            font-size: 1.55rem;
+          }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header class="header">
+        <div class="logo-wrap">
+            <img src="../assets/images/app_logo.png" alt="Plant Tracker Logo"/>
+        </div>
+        <h1>Privacy Policy</h1>
+        <p>Plant Tracker — Smart Plant Care &amp; Weather-Adaptive Watering</p>
+        <span class="badge">Effective Date: December 2026</span>
+    </header>
+
+    <section class="card">
+        <h2><span class="icon">🌿</span> 1. Overview</h2>
+        <p>
+            <strong>Plant Tracker</strong> ("we", "our", or "the App") respects your privacy and is
+            committed to protecting your personal data. This Privacy Policy explains what
+            information is collected when you use Plant Tracker, how it is used, and the choices you
+            have over your data.
+        </p>
+        <p>
+            Plant Tracker is designed with a <strong>guest-first architecture</strong>: you can use
+            the app immediately without creating an account, or optionally link an Email/Password or
+            Google account to synchronize your plants across devices.
+        </p>
+    </section>
+
+    <section class="card">
+        <h2><span class="icon">📋</span> 2. Information We Collect</h2>
+        <ul>
+            <li>
+                <strong>Account &amp; Profile Information:</strong> If you choose to create an
+                account or sign in via Google Sign-In, we collect your email address, display name,
+                unique user identifier (UID), and optional profile avatar. Guest sessions use an
+                anonymous identifier generated by Firebase Authentication.
+            </li>
+            <li>
+                <strong>Plant &amp; Care Records:</strong> Information you voluntarily enter about
+                your plants—such as plant names, species, pot materials, soil types,
+                shelter/exposure settings, watering schedules, and care logs—is stored so the app
+                can calculate watering intervals and synchronize your collection.
+            </li>
+            <li>
+                <strong>Location &amp; Weather Data:</strong> To provide weather-adaptive watering
+                recommendations, the app may use your approximate location (or selected location)
+                solely to retrieve local weather forecasts (such as temperature, humidity, and
+                rainfall). Location data is not sold or used for advertising.
+            </li>
+            <li>
+                <strong>Photos &amp; Media:</strong> If you choose to upload a profile picture or
+                plant photo from your gallery or camera, the image is compressed on your device and
+                used exclusively to display inside your personal account.
+            </li>
+        </ul>
+    </section>
+
+    <section class="card">
+        <h2><span class="icon">⚙️</span> 3. How We Use Your Information</h2>
+        <ul>
+            <li>To calculate personalized, microclimate- and weather-adjusted watering schedules.
+            </li>
+            <li>To send local background watering reminders and care notifications.</li>
+            <li>To securely store, back up, and synchronize your plant collection across your
+                devices.
+            </li>
+            <li>To authenticate your account and migrate guest data when you link an Email or Google
+                account.
+            </li>
+        </ul>
+    </section>
+
+    <section class="card">
+        <h2><span class="icon">☁️</span> 4. Third-Party Services &amp; Data Storage</h2>
+        <p>
+            We do <strong>not</strong> sell, rent, or trade your personal information to third
+            parties, and the app does not display third-party behavioral ads. We rely on trusted
+            infrastructure providers to operate core features:
+        </p>
+        <ul>
+            <li>
+                <strong>Google Firebase (Authentication &amp; Cloud Firestore):</strong> Used for
+                secure user sign-in and encrypted cloud database synchronization.
+            </li>
+            <li>
+                <strong>Google Sign-In:</strong> Used when you choose to authenticate with your
+                Google account.
+            </li>
+            <li>
+                <strong>Weather Data Provider:</strong> Used to fetch real-time local weather
+                metrics for watering interval adjustments.
+            </li>
+        </ul>
+    </section>
+
+    <section class="card">
+        <h2><span class="icon">🔐</span> 5. Data Retention &amp; Account Deletion</h2>
+        <p>
+            Your plant records and account data are retained only as long as your account remains
+            active. You have complete control over your data and can permanently delete your account
+            and all associated cloud records at any time directly inside the app via <strong>Account
+            → Delete Account</strong>.
+        </p>
+        <p>
+            For step-by-step instructions or external deletion requests, please visit our <a
+                href="delete-account.html">Account Deletion Guide</a>.
+        </p>
+    </section>
+
+    <section class="card">
+        <h2><span class="icon">👶</span> 6. Children's Privacy</h2>
+        <p>
+            Plant Tracker is not directed to children under the age of 13, and we do not knowingly
+            collect personal information from children under 13. If you believe a child has provided
+            personal data through the app, please contact us so we can promptly remove it.
+        </p>
+    </section>
+
+    <section class="card">
+        <h2><span class="icon">✉️</span> 7. Contact Us</h2>
+        <p>
+            If you have any questions about this Privacy Policy or your personal data, please
+            contact the developer at:
+        </p>
+        <p>
+            <strong>Developer:</strong> Georgios Zavlanis<br/>
+            <strong>Email:</strong> <a href="mailto:gzavlanis@gmail.com">gzavlanis@gmail.com</a>
+        </p>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-links">
+            <a href="privacy-policy.html">Privacy Policy</a> &bull;
+            <a href="delete-account.html">Account Deletion</a>
+        </div>
+        <p>&copy; 2026 Plant Tracker. All rights reserved.</p>
+    </footer>
+</div>
+</body>
+</html>

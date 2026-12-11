@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Account Deletion — Plant Tracker</title>
+    <style>
+        :root {
+          --primary: #2e7d32;
+          --primary-light: #e8f5e9;
+          --primary-dark: #1b5e20;
+          --danger: #c62828;
+          --danger-light: #ffebee;
+          --bg: #f6f9f6;
+          --card: #ffffff;
+          --text: #1f2933;
+          --muted: #52606d;
+          --border: #dce7dd;
+        }
+
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+
+        body {
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+          background-color: var(--bg);
+          color: var(--text);
+          line-height: 1.65;
+          padding: 24px 16px 48px;
+        }
+
+        .container {
+          max-width: 820px;
+          margin: 0 auto;
+        }
+
+        .header {
+          background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+          color: #ffffff;
+          border-radius: 20px;
+          padding: 36px 28px;
+          text-align: center;
+          margin-bottom: 24px;
+          box-shadow: 0 10px 25px rgba(46, 125, 50, 0.15);
+        }
+
+        .logo-wrap {
+          width: 84px;
+          height: 84px;
+          margin: 0 auto 16px;
+          background: #ffffff;
+          border-radius: 22px;
+          padding: 10px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+        }
+
+        .logo-wrap img {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          border-radius: 14px;
+        }
+
+        .header h1 {
+          font-size: 1.9rem;
+          font-weight: 700;
+          margin-bottom: 6px;
+          letter-spacing: -0.01em;
+        }
+
+        .header p {
+          font-size: 0.98rem;
+          opacity: 0.92;
+        }
+
+        .badge {
+          display: inline-block;
+          margin-top: 14px;
+          padding: 5px 14px;
+          border-radius: 999px;
+          background: rgba(255, 255, 255, 0.16);
+          font-size: 0.82rem;
+          font-weight: 600;
+        }
+
+        .card {
+          background: var(--card);
+          border: 1px solid var(--border);
+          border-radius: 18px;
+          padding: 26px 28px;
+          margin-bottom: 18px;
+          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+        }
+
+        h2 {
+          color: var(--primary-dark);
+          font-size: 1.2rem;
+          margin-bottom: 14px;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+
+        h2 span.icon {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 30px;
+          height: 30px;
+          border-radius: 8px;
+          background: var(--primary-light);
+          color: var(--primary);
+          font-size: 1rem;
+          flex-shrink: 0;
+        }
+
+        p {
+          margin-bottom: 12px;
+          color: var(--text);
+        }
+
+        p:last-child {
+          margin-bottom: 0;
+        }
+
+        .steps {
+          list-style: none;
+          counter-reset: step-counter;
+          margin-top: 8px;
+        }
+
+        .steps li {
+          counter-increment: step-counter;
+          position: relative;
+          padding-left: 44px;
+          margin-bottom: 16px;
+        }
+
+        .steps li:last-child {
+          margin-bottom: 0;
+        }
+
+        .steps li::before {
+          content: counter(step-counter);
+          position: absolute;
+          left: 0;
+          top: 1px;
+          width: 30px;
+          height: 30px;
+          border-radius: 50%;
+          background: var(--primary);
+          color: #ffffff;
+          font-weight: 700;
+          font-size: 0.9rem;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .steps li strong {
+          color: var(--primary-dark);
+          display: block;
+          margin-bottom: 2px;
+        }
+
+        .warning-box {
+          background: var(--danger-light);
+          border-left: 4px solid var(--danger);
+          border-radius: 10px;
+          padding: 14px 16px;
+          margin-top: 16px;
+          font-size: 0.93rem;
+          color: #5f1313;
+        }
+
+        .warning-box strong {
+          color: var(--danger);
+        }
+
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          margin-top: 8px;
+          font-size: 0.94rem;
+        }
+
+        th, td {
+          text-align: left;
+          padding: 12px 14px;
+          border-bottom: 1px solid var(--border);
+        }
+
+        th {
+          background-color: var(--primary-light);
+          color: var(--primary-dark);
+          font-weight: 700;
+        }
+
+        tr:last-child td {
+          border-bottom: none;
+        }
+
+        .pill-deleted {
+          display: inline-block;
+          padding: 2px 10px;
+          border-radius: 999px;
+          background: var(--danger-light);
+          color: var(--danger);
+          font-weight: 600;
+          font-size: 0.8rem;
+        }
+
+        a {
+          color: var(--primary);
+          text-decoration: none;
+          font-weight: 600;
+        }
+
+        a:hover {
+          text-decoration: underline;
+        }
+
+        .footer {
+          text-align: center;
+          margin-top: 28px;
+          color: var(--muted);
+          font-size: 0.88rem;
+        }
+
+        .footer-links {
+          margin-bottom: 8px;
+        }
+
+        @media (max-width: 600px) {
+          .header {
+            padding: 28px 20px;
+          }
+          .card {
+            padding: 20px;
+          }
+          .header h1 {
+            font-size: 1.55rem;
+          }
+          th, td {
+            padding: 10px;
+            font-size: 0.88rem;
+          }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header class="header">
+        <div class="logo-wrap">
+            <img src="../assets/images/app_logo.png" alt="Plant Tracker Logo"/>
+        </div>
+        <h1>Account &amp; Data Deletion</h1>
+        <p>Plant Tracker — How to Permanently Delete Your Account</p>
+        <span class="badge">Instant Self-Service Deletion Available In-App</span>
+    </header>
+
+    <section class="card">
+        <h2><span class="icon">📱</span> 1. Delete Your Account Directly in the App (Recommended)
+        </h2>
+        <p>
+            You can permanently delete your <strong>Plant Tracker</strong> account and all
+            associated cloud records immediately from within the application:
+        </p>
+        <ol class="steps">
+            <li>
+                <strong>Open Plant Tracker</strong>
+                Launch the Plant Tracker app on your device and ensure you are signed in to the
+                account you wish to remove.
+            </li>
+            <li>
+                <strong>Navigate to Account Settings</strong>
+                Open the profile/account menu from the home screen to open the
+                <strong>Account</strong> screen.
+            </li>
+            <li>
+                <strong>Select "Delete Account"</strong>
+                Tap the red <strong>Delete Account</strong> button at the bottom of the Account
+                screen.
+            </li>
+            <li>
+                <strong>Verify Your Identity</strong>
+                For security, confirm your identity by entering your current password (for
+                Email/Password accounts) or completing the Google Sign-In prompt (for Google-linked
+                accounts).
+            </li>
+            <li>
+                <strong>Confirm Permanent Deletion</strong>
+                Tap the final confirmation button. Your authentication record and cloud data are
+                purged immediately, and the app resets to a fresh local guest session.
+            </li>
+        </ol>
+
+        <div class="warning-box">
+            <strong>Permanent Action:</strong> Account deletion is immediate and irreversible. Once
+            confirmed, your plant profiles, care history, and cloud backups cannot be recovered.
+        </div>
+    </section>
+
+    <section class="card">
+        <h2><span class="icon">🗂️</span> 2. What Data Is Deleted</h2>
+        <p>
+            When you delete your account, the following data associated with your user ID is
+            permanently erased from Firebase Authentication and Cloud Firestore:
+        </p>
+        <table>
+            <thead>
+            <tr>
+                <th>Data Category</th>
+                <th>Examples</th>
+                <th>Action &amp; Retention</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td><strong>Authentication Credentials</strong></td>
+                <td>Email address, Firebase UID, Google Sign-In link</td>
+                <td><span class="pill-deleted">Deleted Immediately</span></td>
+            </tr>
+            <tr>
+                <td><strong>Profile Details</strong></td>
+                <td>Display name, uploaded profile avatar</td>
+                <td><span class="pill-deleted">Deleted Immediately</span></td>
+            </tr>
+            <tr>
+                <td><strong>Plant &amp; Care Records</strong></td>
+                <td>All saved plants, pot/soil settings, watering logs, schedules</td>
+                <td><span class="pill-deleted">Deleted Immediately</span></td>
+            </tr>
+            <tr>
+                <td><strong>Local Device Cache</strong></td>
+                <td>Cached plant records stored on your phone</td>
+                <td>Cleared upon deletion or app uninstall</td>
+            </tr>
+            </tbody>
+        </table>
+        <p style="margin-top: 14px; font-size: 0.92rem; color: var(--muted);">
+            Note: We do not retain hidden backups of user profiles or plant collections after
+            account deletion completes.
+        </p>
+    </section>
+
+    <section class="card">
+        <h2><span class="icon">✉️</span> 3. Request Deletion Without the App</h2>
+        <p>
+            If you have already uninstalled Plant Tracker or no longer have access to your device
+            and would like us to delete your account on your behalf, send an email from the address
+            registered to your account:
+        </p>
+        <ul>
+            <li><strong>Email:</strong> <a
+                    href="mailto:gzavlanis@gmail.com?subject=Plant%20Tracker%20-%20Account%20Deletion%20Request">gzavlanis@gmail.com</a>
+            </li>
+            <li><strong>Subject:</strong> <code>Plant Tracker - Account Deletion Request</code></li>
+            <li><strong>Processing Time:</strong> Verified requests are processed and permanently
+                deleted within <strong>7 days</strong>.
+            </li>
+        </ul>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-links">
+            <a href="privacy-policy.html">Privacy Policy</a> &bull;
+            <a href="delete-account.html">Account Deletion</a>
+        </div>
+        <p>&copy; 2026 Plant Tracker. All rights reserved.</p>
+    </footer>
+</div>
+</body>
+</html>

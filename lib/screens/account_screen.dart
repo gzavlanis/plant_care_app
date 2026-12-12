@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../controllers/auth_controller.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../services/backup_service.dart';
 import '../utils/image_helper.dart';
 
 class AccountScreen extends ConsumerStatefulWidget {
@@ -22,6 +23,7 @@ class AccountScreen extends ConsumerStatefulWidget {
 class _AccountScreenState extends ConsumerState<AccountScreen> {
   final _nameController = TextEditingController();
   bool _isSaving = false;
+  bool _isBackingUp = false;
   bool _initialized = false;
 
   @override
@@ -390,8 +392,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                         );
                       } on GoogleSignInException catch (e) {
                         setDialogState(() => isDeleting = false);
-                        if (e.code == GoogleSignInExceptionCode.canceled)
+                        if (e.code == GoogleSignInExceptionCode.canceled) {
                           return;
+                        }
                         if (!mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
@@ -475,6 +478,12 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
       l10n: l10n,
     );
 
+    final backupCard = _buildBackupCard(
+      context,
+      isDark: isDark,
+      langCode: langCode,
+    );
+
     final securityCard = _buildSecurityCard(
       context,
       isDark: isDark,
@@ -515,13 +524,15 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                         ),
                       ),
                       const SizedBox(width: 24),
-                      // Δεξιά στήλη: Προσωπικά Στοιχεία & Ασφάλεια
+                      // Δεξιά στήλη: Προσωπικά Στοιχεία, Αντίγραφα Ασφαλείας & Ασφάλεια
                       Expanded(
                         flex: 6,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             personalInfoCard,
+                            const SizedBox(height: 20),
+                            backupCard,
                             const SizedBox(height: 20),
                             securityCard,
                           ],
@@ -535,6 +546,8 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                       profileCard,
                       const SizedBox(height: 20),
                       personalInfoCard,
+                      const SizedBox(height: 20),
+                      backupCard,
                       const SizedBox(height: 20),
                       securityCard,
                       const SizedBox(height: 24),
@@ -731,6 +744,159 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildBackupCard(
+    BuildContext context, {
+    required bool isDark,
+    required String langCode,
+  }) {
+    final title = switch (langCode) {
+      'el' => 'Αντίγραφα ασφαλείας δεδομένων',
+      'fr' => 'Sauvegarde des données',
+      'de' => 'Datensicherung',
+      'it' => 'Backup dei dati',
+      'es' => 'Copia de seguridad',
+      _ => 'Data Backup',
+    };
+
+    final exportTitle = switch (langCode) {
+      'el' => 'Εξαγωγή δεδομένων (Backup)',
+      'fr' => 'Exporter les données',
+      'de' => 'Daten exportieren',
+      'it' => 'Esporta dati',
+      'es' => 'Exportar datos',
+      _ => 'Export data (Backup)',
+    };
+
+    final exportSubtitle = switch (langCode) {
+      'el' => 'Αποθήκευση φυτών και ιστορικού φροντίδας σε αρχείο JSON',
+      'fr' => 'Enregistrer vos plantes et soins dans un fichier JSON',
+      'de' => 'Pflanzen und Pflegeverlauf als JSON-Datei speichern',
+      'it' => 'Salva piante e cronologia cure in un file JSON',
+      'es' => 'Guardar plantas e historial en un archivo JSON',
+      _ => 'Save plants and care history to a JSON file',
+    };
+
+    final importTitle = switch (langCode) {
+      'el' => 'Επαναφορά από αρχείο',
+      'fr' => 'Restaurer depuis un fichier',
+      'de' => 'Aus Datei wiederherstellen',
+      'it' => 'Ripristina da file',
+      'es' => 'Restaurar desde archivo',
+      _ => 'Restore from backup',
+    };
+
+    final importSubtitle = switch (langCode) {
+      'el' => 'Εισαγωγή δεδομένων από αποθηκευμένο αρχείο .json',
+      'fr' => 'Importer des données depuis un fichier .json',
+      'de' => 'Daten aus einer gespeicherten .json-Datei importieren',
+      'it' => 'Importa dati da un file .json salvato',
+      'es' => 'Importar datos desde un archivo .json guardado',
+      _ => 'Import data from a saved .json file',
+    };
+
+    return Card(
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(
+          color: isDark ? Colors.grey.shade800 : Colors.grey.shade300,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 6),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                if (_isBackingUp)
+                  const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+              ],
+            ),
+          ),
+          ListTile(
+            enabled: !_isBackingUp,
+            leading: Icon(
+              Icons.download_rounded,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            title: Text(exportTitle),
+            subtitle: Text(exportSubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () async {
+              setState(() => _isBackingUp = true);
+              try {
+                await BackupService().exportUserBackup();
+              } catch (e) {
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Export error: $e'),
+                    backgroundColor: Colors.red.shade700,
+                  ),
+                );
+              } finally {
+                if (mounted) setState(() => _isBackingUp = false);
+              }
+            },
+          ),
+          const Divider(height: 1),
+          ListTile(
+            enabled: !_isBackingUp,
+            leading: Icon(
+              Icons.upload_file_rounded,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            title: Text(importTitle),
+            subtitle: Text(importSubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () async {
+              setState(() => _isBackingUp = true);
+              try {
+                final count = await BackupService().importUserBackup();
+                if (!mounted || count == 0) return;
+                final msg = switch (langCode) {
+                  'el' => 'Επαναφέρθηκαν επιτυχώς $count εγγραφές!',
+                  'fr' => '$count éléments restaurés avec succès !',
+                  'de' => '$count Einträge erfolgreich wiederhergestellt!',
+                  'it' => '$count elementi ripristinati con successo!',
+                  'es' => '¡Se restauraron $count elementos con éxito!',
+                  _ => 'Successfully restored $count items!',
+                };
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(msg)));
+              } catch (e) {
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Restore error: $e'),
+                    backgroundColor: Colors.red.shade700,
+                  ),
+                );
+              } finally {
+                if (mounted) setState(() => _isBackingUp = false);
+              }
+            },
+          ),
+        ],
       ),
     );
   }

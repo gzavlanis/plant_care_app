@@ -1,6 +1,6 @@
 {
   "@@locale": "de",
-  "appTitle": "Plant Tracker",
+  "appTitle": "Kipos Care",
   "myPlants": "Pflanzen",
   "searchHint": "Nach Name oder Art suchen...",
   "filterAll": "Alle",
@@ -107,7 +107,7 @@
   "accountWrongPassword": "Falsches Passwort.",
   "accountDeleteFailed": "Konto konnte nicht gelöscht werden.",
   "accountDeleteConfirmBtn": "Dauerhaft löschen",
-  "accountDefaultUser": "Plant Tracker Nutzer",
+  "accountDefaultUser": "Kipos Care Nutzer",
   "accountPersonalInfo": "Persönliche Daten",
   "accountDisplayName": "Anzeigename",
   "accountEmailLabel": "Konto-E-Mail",
@@ -415,7 +415,7 @@
       }
     }
   },
-  "welcomeTitle": "Willkommen bei Plant Tracker!",
+  "welcomeTitle": "Willkommen bei Kipos Care!",
   "welcomeSubtitle": "Ihr intelligenter Gieß- und Düngeassistent.",
   "welcomeStep1": "Pflanze hinzufügen (oder eine Art aus den botanischen Voreinstellungen wählen).",
   "welcomeStep2": "Standort, Topf & Substrat für wetterangepasste Pflege festlegen.",

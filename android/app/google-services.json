@@ -48,6 +48,50 @@
           ]
         }
       }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1025159052397:android:9462516a9e7e02fa3d5364",
+        "android_client_info": {
+          "package_name": "com.gzavlanis.kipos_care"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1025159052397-609idfv28tav183qc227ggcsp30d3618.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gzavlanis.kipos_care",
+            "certificate_hash": "4e2194fb4d9fe1c9d7a01f277ba3624ddbbec531"
+          }
+        },
+        {
+          "client_id": "1025159052397-n6avk3ipmtnfo0ijoo4mkmi5vf3t65pu.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAx4Ir8BRAgl_1jckvxnUXt2BSBzuCwZg4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1025159052397-n6avk3ipmtnfo0ijoo4mkmi5vf3t65pu.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1025159052397-2r16pbrnf9hjs92n5le4epe55vjionne.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.development"
+              }
+            }
+          ]
+        }
+      }
     }
   ],
   "configuration_version": "1"

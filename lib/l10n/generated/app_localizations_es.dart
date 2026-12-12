@@ -10,7 +10,7 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get appTitle => 'Plant Tracker';
+  String get appTitle => 'Kipos Care';
 
   @override
   String get myPlants => 'Plantas';
@@ -239,7 +239,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get accountDeleteConfirmBtn => 'Eliminar permanentemente';
 
   @override
-  String get accountDefaultUser => 'Usuario de Plant Tracker';
+  String get accountDefaultUser => 'Usuario de Kipos Care';
 
   @override
   String get accountPersonalInfo => 'Información personal';
@@ -789,7 +789,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get welcomeTitle => '¡Bienvenido a Plant Tracker!';
+  String get welcomeTitle => '¡Bienvenido a Kipos Care!';
 
   @override
   String get welcomeSubtitle =>

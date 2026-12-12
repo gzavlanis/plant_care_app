@@ -204,7 +204,7 @@ class _AnimatedIntroOverlayState extends State<AnimatedIntroOverlay>
                                   child: Column(
                                     children: [
                                       Text(
-                                        'Plant Tracker',
+                                        'Kipos Care',
                                         style: TextStyle(
                                           fontSize: 28,
                                           fontWeight: FontWeight.w800,

@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🌿 Plant Tracker
+# 🌿 Kipos Care
 
 **An intelligent, weather-aware plant care companion built with Flutter & Firebase.**
 
@@ -18,7 +18,7 @@
 
 ## ✨ Overview
 
-Most plant care apps rely on rigid, static reminders (e.g., *"water every 4 days"*) that ignore real-world conditions. **Plant Tracker** calculates dynamic watering intervals by combining **live local weather data** with each plant's specific **microclimate parameters**—such as pot material, soil drainage, and indoor/sheltered vs. exposed placement.
+Most plant care apps rely on rigid, static reminders (e.g., *"water every 4 days"*) that ignore real-world conditions. **Kipos Care** calculates dynamic watering intervals by combining **live local weather data** with each plant's specific **microclimate parameters**—such as pot material, soil drainage, and indoor/sheltered vs. exposed placement.
 
 Designed with a **guest-first architecture**, users can start tracking their plants immediately with zero friction and seamlessly upgrade to a permanent cloud-synced account at any time without losing a single record.
 

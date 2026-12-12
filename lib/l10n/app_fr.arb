@@ -1,6 +1,6 @@
 {
   "@@locale": "fr",
-  "appTitle": "Plant Tracker",
+  "appTitle": "Kipos Care",
   "myPlants": "Plantes",
   "searchHint": "Rechercher par nom ou espèce...",
   "filterAll": "Toutes",
@@ -107,7 +107,7 @@
   "accountWrongPassword": "Mot de passe incorrect.",
   "accountDeleteFailed": "Échec de la suppression du compte.",
   "accountDeleteConfirmBtn": "Supprimer définitivement",
-  "accountDefaultUser": "Utilisateur Plant Tracker",
+  "accountDefaultUser": "Utilisateur Kipos Care",
   "accountPersonalInfo": "Informations personnelles",
   "accountDisplayName": "Nom d'affichage",
   "accountEmailLabel": "E-mail du compte",
@@ -415,7 +415,7 @@
       }
     }
   },
-  "welcomeTitle": "Bienvenue sur Plant Tracker !",
+  "welcomeTitle": "Bienvenue sur Kipos Care !",
   "welcomeSubtitle": "Votre assistant intelligent d'arrosage et de fertilisation.",
   "welcomeStep1": "Ajoutez une plante (ou choisissez une espèce dans les préréglages botaniques).",
   "welcomeStep2": "Définissez l'emplacement, le pot et le substrat pour un suivi adapté à la météo.",

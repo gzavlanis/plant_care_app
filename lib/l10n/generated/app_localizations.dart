@@ -109,7 +109,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In el, this message translates to:
-  /// **'Plant Tracker'**
+  /// **'Kipos Care'**
   String get appTitle;
 
   /// No description provided for @myPlants.
@@ -541,7 +541,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountDefaultUser.
   ///
   /// In el, this message translates to:
-  /// **'Χρήστης Plant Tracker'**
+  /// **'Χρήστης Kipos Care'**
   String get accountDefaultUser;
 
   /// No description provided for @accountPersonalInfo.
@@ -1501,7 +1501,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeTitle.
   ///
   /// In el, this message translates to:
-  /// **'Καλώς ήρθες στο Plant Tracker!'**
+  /// **'Καλώς ήρθες στο Kipos Care!'**
   String get welcomeTitle;
 
   /// No description provided for @welcomeSubtitle.

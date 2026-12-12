@@ -52,7 +52,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyAx4Ir8BRAgl_1jckvxnUXt2BSBzuCwZg4',
-    appId: '1:1025159052397:android:abdcf58ff0ddad243d5364',
+    appId: '1:1025159052397:android:9462516a9e7e02fa3d5364',
     messagingSenderId: '1025159052397',
     projectId: 'plant-tracker-e5d6f',
     storageBucket: 'plant-tracker-e5d6f.firebasestorage.app',
@@ -63,6 +63,8 @@ class DefaultFirebaseOptions {
     messagingSenderId: '1025159052397',
     projectId: 'plant-tracker-e5d6f',
     storageBucket: 'plant-tracker-e5d6f.firebasestorage.app',
+    androidClientId: '1025159052397-95cjj4lnh4ova9n8m3gfjdh5idp9drd6.apps.googleusercontent.com',
+    iosClientId: '1025159052397-2r16pbrnf9hjs92n5le4epe55vjionne.apps.googleusercontent.com',
     iosBundleId: 'com.example.development',
   );
   static const FirebaseOptions macos = FirebaseOptions(
@@ -71,6 +73,8 @@ class DefaultFirebaseOptions {
     messagingSenderId: '1025159052397',
     projectId: 'plant-tracker-e5d6f',
     storageBucket: 'plant-tracker-e5d6f.firebasestorage.app',
+    androidClientId: '1025159052397-95cjj4lnh4ova9n8m3gfjdh5idp9drd6.apps.googleusercontent.com',
+    iosClientId: '1025159052397-2r16pbrnf9hjs92n5le4epe55vjionne.apps.googleusercontent.com',
     iosBundleId: 'com.example.development',
   );
 

@@ -66,7 +66,7 @@ class PlantTrackerApp extends ConsumerWidget {
 
     return MaterialApp(
       onGenerateTitle: (context) =>
-          AppLocalizations.of(context)?.appTitle ?? 'Plant Tracker',
+          AppLocalizations.of(context)?.appTitle ?? 'Kipos Care',
       debugShowCheckedModeBanner: false,
       themeMode: themeMode,
       locale: locale,

@@ -1,6 +1,6 @@
 {
   "@@locale": "el",
-  "appTitle": "Plant Tracker",
+  "appTitle": "Kipos Care",
   "myPlants": "Φυτά",
   "searchHint": "Αναζήτηση με όνομα ή είδος...",
   "filterAll": "Όλα",
@@ -107,7 +107,7 @@
   "accountWrongPassword": "Λάθος κωδικός πρόσβασης.",
   "accountDeleteFailed": "Αποτυχία διαγραφής λογαριασμού.",
   "accountDeleteConfirmBtn": "Οριστική Διαγραφή",
-  "accountDefaultUser": "Χρήστης Plant Tracker",
+  "accountDefaultUser": "Χρήστης Kipos Care",
   "accountPersonalInfo": "Προσωπικά Στοιχεία",
   "accountDisplayName": "Όνομα Εμφάνισης",
   "accountEmailLabel": "Email Λογαριασμού",
@@ -385,7 +385,7 @@
       "count": { "type": "int" }
     }
   },
-  "welcomeTitle": "Καλώς ήρθες στο Plant Tracker!",
+  "welcomeTitle": "Καλώς ήρθες στο Kipos Care!",
   "welcomeSubtitle": "Ο προσωπικός σου βοηθός ποτίσματος & λίπανσης.",
   "welcomeStep1": "Καταχώρησε ένα φυτό (ή διάλεξε είδος από τη βοτανική λίστα).",
   "welcomeStep2": "Ρύθμισε τοποθεσία, γλάστρα & υπόστρωμα για αυτόματο υπολογισμό βάσει καιρού.",

@@ -322,14 +322,17 @@
         }
 
         .info-pill {
-          background: var(--card);
-          border: 1px solid var(--border);
-          padding: 8px 16px;
-          border-radius: 999px;
-          font-size: 0.9rem;
-          font-weight: 600;
-          color: var(--primary-dark);
-        }
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--primary-dark);
+    }
 
         /* Footer */
         .footer {
@@ -522,12 +525,63 @@
             <p>Designed with responsive layouts for mobile and desktop screens.</p>
         </div>
         <div class="badges-row">
-            <span class="info-pill">🇬🇧 English</span>
-            <span class="info-pill">🇬🇷 Ελληνικά</span>
-            <span class="info-pill">🇫🇷 Français</span>
-            <span class="info-pill">🇩🇪 Deutsch</span>
-            <span class="info-pill">🇮🇹 Italiano</span>
-            <span class="info-pill">🇪🇸 Español</span>
+        <span class="info-pill">
+          <svg width="18" height="13" viewBox="0 0 60 30"
+               style="vertical-align:-1px;border-radius:2px;"><rect width="60" height="30"
+                                                                    fill="#012169"/><path
+                  d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path
+                  d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path
+                  d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg>
+          English
+        </span>
+            <span class="info-pill">
+          <svg width="18" height="13" viewBox="0 0 27 18"
+               style="vertical-align:-1px;border-radius:2px;"><rect width="27" height="18"
+                                                                    fill="#0D5EAF"/><path
+                  d="M0,2h27M0,6h27M0,10h27M0,14h27" stroke="#fff" stroke-width="2"/><rect
+                  width="10" height="10" fill="#0D5EAF"/><path d="M5,0v10M0,5h10" stroke="#fff"
+                                                               stroke-width="2"/></svg>
+          Ελληνικά
+        </span>
+            <span class="info-pill">
+          <svg width="18" height="13" viewBox="0 0 3 2"
+               style="vertical-align:-1px;border-radius:2px;"><rect width="1" height="2"
+                                                                    fill="#002395"/><rect x="1"
+                                                                                          width="1"
+                                                                                          height="2"
+                                                                                          fill="#fff"/><rect
+                  x="2" width="1" height="2" fill="#ED2939"/></svg>
+          Français
+        </span>
+            <span class="info-pill">
+          <svg width="18" height="13" viewBox="0 0 5 3"
+               style="vertical-align:-1px;border-radius:2px;"><rect width="5" height="1"
+                                                                    fill="#000"/><rect y="1"
+                                                                                       width="5"
+                                                                                       height="1"
+                                                                                       fill="#DD0000"/><rect
+                  y="2" width="5" height="1" fill="#FFCE00"/></svg>
+          Deutsch
+        </span>
+            <span class="info-pill">
+          <svg width="18" height="13" viewBox="0 0 3 2"
+               style="vertical-align:-1px;border-radius:2px;"><rect width="1" height="2"
+                                                                    fill="#009246"/><rect x="1"
+                                                                                          width="1"
+                                                                                          height="2"
+                                                                                          fill="#fff"/><rect
+                  x="2" width="1" height="2" fill="#CE2B37"/></svg>
+          Italiano
+        </span>
+            <span class="info-pill">
+          <svg width="18" height="13" viewBox="0 0 3 2"
+               style="vertical-align:-1px;border-radius:2px;"><rect width="3" height="2"
+                                                                    fill="#AA151B"/><rect y="0.5"
+                                                                                          width="3"
+                                                                                          height="1"
+                                                                                          fill="#F1BF00"/></svg>
+          Español
+        </span>
         </div>
         <div class="badges-row">
             <span class="info-pill">🤖 Android</span>

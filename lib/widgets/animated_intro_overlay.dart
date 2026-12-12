@@ -156,9 +156,7 @@ class _AnimatedIntroOverlayState extends State<AnimatedIntroOverlay>
                                           width: 92,
                                           height: 92,
                                           decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(
-                                              24,
-                                            ),
+                                            shape: BoxShape.circle,
                                             boxShadow: [
                                               BoxShadow(
                                                 color: primary.withValues(
@@ -170,10 +168,7 @@ class _AnimatedIntroOverlayState extends State<AnimatedIntroOverlay>
                                               ),
                                             ],
                                           ),
-                                          child: ClipRRect(
-                                            borderRadius: BorderRadius.circular(
-                                              24,
-                                            ),
+                                          child: ClipOval(
                                             child: Image.asset(
                                               'assets/images/app_logo.png',
                                               fit: BoxFit.cover,

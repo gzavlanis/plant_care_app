@@ -58,9 +58,12 @@ class BackupService {
     await file.writeAsString(jsonString, encoding: utf8);
 
     // 5. Άνοιγμα του Android Share / Save sheet (Downloads, Drive, Files κ.λπ.)
-    await Share.shareXFiles([
-      XFile(file.path, mimeType: 'application/json'),
-    ], subject: 'Kipos Care Backup ($dateTag)');
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(file.path, mimeType: 'application/json')],
+        subject: 'Kipos Care Backup ($dateTag)',
+      ),
+    );
   }
 
   /// Επαναφορά δεδομένων από επιλεγμένο JSON αρχείο backup

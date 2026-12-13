@@ -7,6 +7,8 @@ import '../services/smart_watering_engine.dart';
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 
+  static const String _appVersion = '1.0.1';
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -27,7 +29,7 @@ class AboutScreen extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
             children: [
-              // 1. Header Card με Logo & Έκδοση
+              // 1. Header Card με κυκλικό Logo & Έκδοση
               Card(
                 elevation: 0,
                 shape: RoundedRectangleBorder(
@@ -47,7 +49,7 @@ class AboutScreen extends StatelessWidget {
                         width: 84,
                         height: 84,
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(22),
+                          shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
                               color: primary.withValues(alpha: 0.22),
@@ -56,8 +58,7 @@ class AboutScreen extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(22),
+                        child: ClipOval(
                           child: Image.asset(
                             'assets/images/app_logo.png',
                             fit: BoxFit.cover,
@@ -83,7 +84,7 @@ class AboutScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Smart Botanical Care • v1.2.0',
+                        'Smart Botanical Care • v$_appVersion',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -180,7 +181,7 @@ class AboutScreen extends StatelessWidget {
                       onTap: () => showLicensePage(
                         context: context,
                         applicationName: l10n.appTitle,
-                        applicationVersion: '1.2.0',
+                        applicationVersion: _appVersion,
                       ),
                     ),
                   ],

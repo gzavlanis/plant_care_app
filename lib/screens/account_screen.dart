@@ -846,7 +846,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               try {
                 await BackupService().exportUserBackup();
               } catch (e) {
-                if (!mounted) return;
+                if (!context.mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text('Export error: $e'),
@@ -872,7 +872,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               setState(() => _isBackingUp = true);
               try {
                 final count = await BackupService().importUserBackup();
-                if (!mounted || count == 0) return;
+                if (!context.mounted || count == 0) return;
                 final msg = switch (langCode) {
                   'el' => 'Επαναφέρθηκαν επιτυχώς $count εγγραφές!',
                   'fr' => '$count éléments restaurés avec succès !',
@@ -881,10 +881,11 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                   'es' => '¡Se restauraron $count elementos con éxito!',
                   _ => 'Successfully restored $count items!',
                 };
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(SnackBar(content: Text(msg)));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(msg)),
+                );
               } catch (e) {
-                if (!mounted) return;
+                if (!context.mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text('Restore error: $e'),

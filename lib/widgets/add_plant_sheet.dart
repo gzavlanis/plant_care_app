@@ -337,8 +337,8 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
       lastFertilized: widget.initialPlant?.lastFertilized,
     );
 
-    widget.onSave(plantToSave);
     Navigator.of(context).pop();
+    widget.onSave(plantToSave);
   }
 
   @override
@@ -661,7 +661,7 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
 
                             // 1. Τύπος Φυτού
                             DropdownButtonFormField<String>(
-                              value: _plantType,
+                              initialValue: _plantType,
                               decoration: InputDecoration(
                                 labelText: l10n.formPlantCategoryLabel,
                                 border: const OutlineInputBorder(),
@@ -724,7 +724,7 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
                             // 3. Υλικό Γλάστρας (μόνο αν είναι σε γλάστρα)
                             if (_plantingEnvironment == 'pot') ...[
                               DropdownButtonFormField<String>(
-                                value: _potType,
+                                initialValue: _potType,
                                 decoration: InputDecoration(
                                   labelText: l10n.formPotMaterialLabel,
                                   border: const OutlineInputBorder(),
@@ -757,7 +757,7 @@ class _AddPlantSheetState extends State<AddPlantSheet> {
 
                             // 4. Τύπος Υποστρώματος / Εδάφους
                             DropdownButtonFormField<String>(
-                              value: _soilType,
+                              initialValue: _soilType,
                               decoration: InputDecoration(
                                 labelText: l10n.formSoilLabel,
                                 border: const OutlineInputBorder(),

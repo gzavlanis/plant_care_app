@@ -79,14 +79,6 @@ class PlantNotifier extends Notifier<List<Plant>> {
     return stateOrNull ?? [];
   }
 
-  List<Plant>? get stateOrNull {
-    try {
-      return state;
-    } catch (_) {
-      return null;
-    }
-  }
-
   PlantStorageService get _storageService => ref.read(storageServiceProvider);
 
   FirestorePlantService get _firestoreService =>
@@ -482,46 +474,6 @@ final filteredPlantsProvider = Provider<List<Plant>>((ref) {
 
   return result;
 });
-
-// Theme Mode State Management
-class ThemeModeNotifier extends Notifier<ThemeMode> {
-  static const _themePrefKey = 'user_theme_mode';
-
-  @override
-  ThemeMode build() {
-    _loadTheme();
-    return ThemeMode.system;
-  }
-
-  Future<void> _loadTheme() async {
-    final prefs = await SharedPreferences.getInstance();
-    final savedMode = prefs.getString(_themePrefKey);
-    if (savedMode != null) {
-      state = ThemeMode.values.firstWhere(
-        (m) => m.name == savedMode,
-        orElse: () => ThemeMode.system,
-      );
-    }
-  }
-
-  Future<void> setTheme(ThemeMode mode) async {
-    state = mode;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_themePrefKey, mode.name);
-  }
-
-  Future<void> toggleTheme() async {
-    if (state == ThemeMode.dark) {
-      await setTheme(ThemeMode.light);
-    } else {
-      await setTheme(ThemeMode.dark);
-    }
-  }
-}
-
-final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
-  ThemeModeNotifier.new,
-);
 
 // Locale State Management (6 γλώσσες + auto-detect γλώσσας συσκευής)
 class LocaleNotifier extends Notifier<Locale> {

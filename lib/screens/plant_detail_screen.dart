@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../controllers/plant_controller.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../main.dart';
 import '../models/plant.dart';
 import '../services/smart_watering_engine.dart';
 import '../utils/image_helper.dart';
@@ -16,6 +17,12 @@ class PlantDetailScreen extends ConsumerWidget {
 
   void _openEditModal(BuildContext context, WidgetRef ref, Plant plant) {
     final isDesktop = MediaQuery.sizeOf(context).width >= 720;
+    final l10n = AppLocalizations.of(context)!;
+
+    void handleUpdate(Plant updated) {
+      ref.read(plantListProvider.notifier).updatePlant(updated);
+      showAppSnackBar('${updated.name}: ${l10n.updatePlant}');
+    }
 
     if (isDesktop) {
       showDialog(
@@ -26,12 +33,7 @@ class PlantDetailScreen extends ConsumerWidget {
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 500),
-            child: AddPlantSheet(
-              initialPlant: plant,
-              onSave: (updated) {
-                ref.read(plantListProvider.notifier).updatePlant(updated);
-              },
-            ),
+            child: AddPlantSheet(initialPlant: plant, onSave: handleUpdate),
           ),
         ),
       );
@@ -44,12 +46,8 @@ class PlantDetailScreen extends ConsumerWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (ctx) => AddPlantSheet(
-        initialPlant: plant,
-        onSave: (updated) {
-          ref.read(plantListProvider.notifier).updatePlant(updated);
-        },
-      ),
+      builder: (ctx) =>
+          AddPlantSheet(initialPlant: plant, onSave: handleUpdate),
     );
   }
 
@@ -60,18 +58,15 @@ class PlantDetailScreen extends ConsumerWidget {
     AppLocalizations l10n,
   ) {
     ref.read(plantListProvider.notifier).waterPlant(plant.id);
-    ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(l10n.plantWatered(plant.localizedName(context))),
-        duration: const Duration(seconds: 4),
-        action: SnackBarAction(
-          label: l10n.undo,
-          textColor: Colors.yellowAccent,
-          onPressed: () {
-            ref.read(plantListProvider.notifier).undoWatering(plant.id);
-          },
-        ),
+    showAppSnackBar(
+      l10n.plantWatered(plant.localizedName(context)),
+      duration: const Duration(seconds: 4),
+      action: SnackBarAction(
+        label: l10n.undo,
+        textColor: Colors.yellowAccent,
+        onPressed: () {
+          ref.read(plantListProvider.notifier).undoWatering(plant.id);
+        },
       ),
     );
   }
@@ -83,14 +78,9 @@ class PlantDetailScreen extends ConsumerWidget {
     AppLocalizations l10n,
   ) {
     ref.read(plantListProvider.notifier).fertilizePlant(plant.id);
-    ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          l10n.detailFertilizerRecorded(plant.localizedName(context)),
-        ),
-        duration: const Duration(seconds: 3),
-      ),
+    showAppSnackBar(
+      l10n.detailFertilizerRecorded(plant.localizedName(context)),
+      duration: const Duration(seconds: 3),
     );
   }
 
@@ -145,11 +135,13 @@ class PlantDetailScreen extends ConsumerWidget {
                       ),
                       onPressed: () {
                         final idToDelete = plant.id;
+                        final deletedName = plant.localizedName(context);
                         Navigator.of(ctx).pop();
                         Navigator.of(context).pop();
                         ref
                             .read(plantListProvider.notifier)
                             .deletePlant(idToDelete);
+                        showAppSnackBar('${l10n.deletePlant}: $deletedName');
                       },
                       child: Text(l10n.delete),
                     ),
@@ -691,7 +683,7 @@ class PlantDetailScreen extends ConsumerWidget {
             itemCount: plant.wateringHistory.length > 5
                 ? 5
                 : plant.wateringHistory.length,
-            separatorBuilder: (_, __) => const Divider(height: 1),
+            separatorBuilder: (_, _) => const Divider(height: 1),
             itemBuilder: (context, index) {
               final date = plant.wateringHistory[index];
               final formattedDate =

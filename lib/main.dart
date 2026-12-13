@@ -1,15 +1,16 @@
 // lib/main.dart
 import 'dart:io';
 
+import 'package:country_flags/country_flags.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:country_flags/country_flags.dart';
 
 import 'controllers/auth_controller.dart';
 import 'controllers/plant_controller.dart';
+import 'controllers/preferences_controller.dart';
 import 'firebase_options.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'models/plant.dart';
@@ -27,17 +28,27 @@ import 'widgets/animated_intro_overlay.dart';
 import 'widgets/quick_tour_sheet.dart';
 import 'widgets/weather_forecast_card.dart';
 
-// Provider για την επιλογή προβολής (false = Λίστα, true = Πλέγμα Καρτών)
-class PlantGridViewNotifier extends Notifier<bool> {
-  @override
-  bool build() => false;
+final GlobalKey<ScaffoldMessengerState> rootScaffoldMessengerKey =
+    GlobalKey<ScaffoldMessengerState>();
 
-  void toggle() => state = !state;
+void showAppSnackBar(
+  String message, {
+  SnackBarAction? action,
+  Duration? duration,
+}) {
+  final messenger = rootScaffoldMessengerKey.currentState;
+  if (messenger == null) return;
+  messenger
+    ..clearSnackBars()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
+        duration: duration ?? const Duration(seconds: 3),
+        action: action,
+      ),
+    );
 }
-
-final plantGridViewProvider = NotifierProvider<PlantGridViewNotifier, bool>(
-  PlantGridViewNotifier.new,
-);
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -61,14 +72,15 @@ class PlantTrackerApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final themeMode = ref.watch(themeModeProvider);
+    final prefs = ref.watch(userPreferencesProvider);
     final locale = ref.watch(localeProvider);
 
     return MaterialApp(
+      scaffoldMessengerKey: rootScaffoldMessengerKey,
       onGenerateTitle: (context) =>
           AppLocalizations.of(context)?.appTitle ?? 'Kipos Care',
       debugShowCheckedModeBanner: false,
-      themeMode: themeMode,
+      themeMode: prefs.themeMode,
       locale: locale,
       localizationsDelegates: [
         AppLocalizations.delegate,
@@ -418,6 +430,12 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
 
   void _openAddPlantModal(BuildContext context) {
     final isDesktop = MediaQuery.sizeOf(context).width >= 720;
+    final l10n = AppLocalizations.of(context)!;
+
+    void handleSave(Plant plant) {
+      ref.read(plantListProvider.notifier).addPlant(plant);
+      showAppSnackBar('${plant.name}: ${l10n.savePlant}');
+    }
 
     if (isDesktop) {
       showDialog(
@@ -428,11 +446,7 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 500),
-            child: AddPlantSheet(
-              onSave: (plant) {
-                ref.read(plantListProvider.notifier).addPlant(plant);
-              },
-            ),
+            child: AddPlantSheet(onSave: handleSave),
           ),
         ),
       );
@@ -445,13 +459,7 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (ctx) {
-        return AddPlantSheet(
-          onSave: (plant) {
-            ref.read(plantListProvider.notifier).addPlant(plant);
-          },
-        );
-      },
+      builder: (ctx) => AddPlantSheet(onSave: handleSave),
     );
   }
 
@@ -464,18 +472,15 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
       HapticFeedback.mediumImpact();
     }
     ref.read(plantListProvider.notifier).waterPlant(plant.id);
-    ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(l10n.plantWatered(plant.localizedName(context))),
-        duration: const Duration(seconds: 4),
-        action: SnackBarAction(
-          label: l10n.undo,
-          textColor: Colors.yellowAccent,
-          onPressed: () {
-            ref.read(plantListProvider.notifier).undoWatering(plant.id);
-          },
-        ),
+    showAppSnackBar(
+      l10n.plantWatered(plant.localizedName(context)),
+      duration: const Duration(seconds: 4),
+      action: SnackBarAction(
+        label: l10n.undo,
+        textColor: Colors.yellowAccent,
+        onPressed: () {
+          ref.read(plantListProvider.notifier).undoWatering(plant.id);
+        },
       ),
     );
   }
@@ -498,18 +503,15 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
 
     if (!context.mounted || snapshots.isEmpty) return;
 
-    ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(l10n.wateredMultipleSuccess(snapshots.length)),
-        duration: const Duration(seconds: 5),
-        action: SnackBarAction(
-          label: l10n.undo,
-          textColor: Colors.yellowAccent,
-          onPressed: () {
-            ref.read(plantListProvider.notifier).restorePlantsBatch(snapshots);
-          },
-        ),
+    showAppSnackBar(
+      l10n.wateredMultipleSuccess(snapshots.length),
+      duration: const Duration(seconds: 5),
+      action: SnackBarAction(
+        label: l10n.undo,
+        textColor: Colors.yellowAccent,
+        onPressed: () {
+          ref.read(plantListProvider.notifier).restorePlantsBatch(snapshots);
+        },
       ),
     );
   }
@@ -522,7 +524,8 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
     final activeFilter = ref.watch(plantFilterProvider);
     final activeSort = ref.watch(plantSortProvider);
     final currentLocale = ref.watch(localeProvider);
-    final isGridView = ref.watch(plantGridViewProvider);
+    final cardLayout = ref.watch(userPreferencesProvider).cardLayout;
+    final isGridView = cardLayout == PlantCardLayout.grid;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final isDesktop = MediaQuery.sizeOf(context).width >= 720;
@@ -563,14 +566,18 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
         ),
         centerTitle: false,
         actions: [
-          // 1. Εναλλαγή Προβολής (Λίστα / Κάρτες Πλέγματος)
+          // 1. Εναλλαγή Προβολής (Λίστα / Κάρτες Πλέγματος) με αποθήκευση προτίμησης
           IconButton(
             icon: Icon(
               isGridView ? Icons.view_list_outlined : Icons.grid_view_outlined,
             ),
             tooltip: isGridView ? l10n.listViewTooltip : l10n.gridViewTooltip,
             onPressed: () {
-              ref.read(plantGridViewProvider.notifier).toggle();
+              ref
+                  .read(userPreferencesProvider.notifier)
+                  .setCardLayout(
+                    isGridView ? PlantCardLayout.list : PlantCardLayout.grid,
+                  );
             },
           ),
 
@@ -613,7 +620,9 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
               ),
               tooltip: isDark ? l10n.lightModeTooltip : l10n.darkModeTooltip,
               onPressed: () {
-                ref.read(themeModeProvider.notifier).toggleTheme();
+                ref
+                    .read(userPreferencesProvider.notifier)
+                    .setThemeMode(isDark ? ThemeMode.light : ThemeMode.dark);
               },
             ),
             PopupMenuButton<PlantSort>(
@@ -738,7 +747,9 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
               tooltip: l10n.moreTooltip,
               onSelected: (value) {
                 if (value == 'theme') {
-                  ref.read(themeModeProvider.notifier).toggleTheme();
+                  ref
+                      .read(userPreferencesProvider.notifier)
+                      .setThemeMode(isDark ? ThemeMode.light : ThemeMode.dark);
                 } else if (value == 'locale') {
                   _showLanguagePicker(context, l10n);
                 } else if (value == 'tour') {
@@ -1550,7 +1561,9 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
           );
 
           if (shouldDelete == true) {
+            final deletedName = plant.localizedName(context);
             ref.read(plantListProvider.notifier).deletePlant(plant.id);
+            showAppSnackBar('${l10n.deletePlant}: $deletedName');
             return true;
           }
           return false;

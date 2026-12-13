@@ -82,7 +82,7 @@ class WeatherForecastCard extends ConsumerWidget {
           child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
         ),
       ),
-      error: (_, __) => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
       data: (weather) {
         if (weather == null) return const SizedBox.shrink();
 

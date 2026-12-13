@@ -9,11 +9,36 @@
           --primary: #2e7d32;
           --primary-light: #e8f5e9;
           --primary-dark: #1b5e20;
+          --heading-color: #1b5e20;
           --bg: #f6f9f6;
           --card: #ffffff;
+          --nav-bg: rgba(255, 255, 255, 0.92);
           --text: #1f2933;
           --muted: #52606d;
           --border: #dce7dd;
+          --hero-gradient: linear-gradient(135deg, #1b5e20, #2e7d32);
+          --hero-shadow: 0 10px 25px rgba(46, 125, 50, 0.15);
+          --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+          --control-bg: #f0f5f0;
+          --control-hover: #e2ede3;
+        }
+
+        html[data-theme="dark"] {
+          --primary: #66bb6a;
+          --primary-light: rgba(102, 187, 106, 0.16);
+          --primary-dark: #81c784;
+          --heading-color: #a5d6a7;
+          --bg: #121614;
+          --card: #1e2421;
+          --nav-bg: rgba(18, 22, 20, 0.9);
+          --text: #e6ece8;
+          --muted: #9aa89f;
+          --border: #2c3630;
+          --hero-gradient: linear-gradient(135deg, #143d18, #1f5c24);
+          --hero-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+          --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+          --control-bg: #262e29;
+          --control-hover: #303b34;
         }
 
         * {
@@ -27,22 +52,107 @@
           background-color: var(--bg);
           color: var(--text);
           line-height: 1.65;
-          padding: 24px 16px 48px;
+          padding-bottom: 48px;
+          transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        /* Top Navigation */
+        .navbar {
+          position: sticky;
+          top: 0;
+          z-index: 100;
+          background: var(--nav-bg);
+          backdrop-filter: blur(10px);
+          border-bottom: 1px solid var(--border);
+          margin-bottom: 24px;
+          transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .nav-inner {
+          max-width: 820px;
+          margin: 0 auto;
+          padding: 12px 16px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+        }
+
+        .brand {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          font-weight: 700;
+          font-size: 1.05rem;
+          color: var(--heading-color);
+          text-decoration: none;
+        }
+
+        .brand:hover {
+          text-decoration: none;
+        }
+
+        .brand img {
+          width: 32px;
+          height: 32px;
+          border-radius: 8px;
+          object-fit: contain;
+        }
+
+        .nav-controls {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+
+        .toggle-btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          height: 36px;
+          padding: 0 12px;
+          border-radius: 10px;
+          border: 1px solid var(--border);
+          background: var(--control-bg);
+          color: var(--text);
+          font-family: inherit;
+          font-size: 0.85rem;
+          font-weight: 700;
+          cursor: pointer;
+          text-decoration: none;
+          transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+        }
+
+        .toggle-btn:hover {
+          background: var(--control-hover);
+          text-decoration: none;
+        }
+
+        .toggle-btn:active {
+          transform: scale(0.97);
+        }
+
+        .theme-btn {
+          width: 36px;
+          padding: 0;
+          font-size: 1.05rem;
         }
 
         .container {
           max-width: 820px;
           margin: 0 auto;
+          padding: 0 16px;
         }
 
         .header {
-          background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+          background: var(--hero-gradient);
           color: #ffffff;
           border-radius: 20px;
           padding: 36px 28px;
           text-align: center;
           margin-bottom: 24px;
-          box-shadow: 0 10px 25px rgba(46, 125, 50, 0.15);
+          box-shadow: var(--hero-shadow);
         }
 
         .logo-wrap {
@@ -93,11 +203,12 @@
           border-radius: 18px;
           padding: 26px 28px;
           margin-bottom: 18px;
-          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+          box-shadow: var(--card-shadow);
+          transition: background-color 0.2s ease, border-color 0.2s ease;
         }
 
         h2 {
-          color: var(--primary-dark);
+          color: var(--heading-color);
           font-size: 1.2rem;
           margin-bottom: 12px;
           display: flex;
@@ -138,7 +249,7 @@
         }
 
         li strong {
-          color: var(--primary-dark);
+          color: var(--heading-color);
         }
 
         a {
@@ -176,29 +287,60 @@
     </style>
 
     <!-- Browser Tab Favicon -->
-    <link rel="icon" type="image/png" href="../assets/images/app_logo.png" />
-    <link rel="apple-touch-icon" href="../assets/images/app_logo.png" />
+    <link rel="icon" type="image/png" href="../assets/images/app_logo.png"/>
+    <link rel="apple-touch-icon" href="../assets/images/app_logo.png"/>
+
+    <!-- Prevent flash of wrong theme before first paint -->
+    <script>
+        (function () {
+          var savedTheme = localStorage.getItem('kipos_site_theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = savedTheme || (prefersDark ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
 </head>
 <body>
+<nav class="navbar">
+    <div class="nav-inner">
+        <a href="../index.html" class="brand">
+            <img src="../assets/images/app_logo.png" alt="Kipos Care Logo"/>
+            <span>Kipos Care</span>
+        </a>
+        <div class="nav-controls">
+            <a href="../index.html" class="toggle-btn" data-i18n="nav_home">← Home</a>
+            <button type="button" id="langToggle" class="toggle-btn" aria-label="Switch language">
+                <span id="langFlag">🇬🇷</span>
+                <span id="langLabel">ΕΛ</span>
+            </button>
+            <button type="button" id="themeToggle" class="toggle-btn theme-btn"
+                    aria-label="Toggle dark mode">
+                <span id="themeIcon">🌙</span>
+            </button>
+        </div>
+    </div>
+</nav>
+
 <div class="container">
     <header class="header">
         <div class="logo-wrap">
             <img src="../assets/images/app_logo.png" alt="Kipos Care Logo"/>
         </div>
-        <h1>Privacy Policy</h1>
-        <p>Kipos Care — Smart Plant Care &amp; Weather-Adaptive Watering</p>
-        <span class="badge">Effective Date: December 2026</span>
+        <h1 data-i18n="header_title">Privacy Policy</h1>
+        <p data-i18n="header_subtitle">Kipos Care — Smart Plant Care &amp; Weather-Adaptive
+            Watering</p>
+        <span class="badge" data-i18n="header_badge">Effective Date: December 2026</span>
     </header>
 
     <section class="card">
-        <h2><span class="icon">🌿</span> 1. Overview</h2>
-        <p>
+        <h2><span class="icon">🌿</span> <span data-i18n="s1_title">1. Overview</span></h2>
+        <p data-i18n-html="s1_p1">
             <strong>Kipos Care</strong> ("we", "our", or "the App") respects your privacy and is
             committed to protecting your personal data. This Privacy Policy explains what
             information is collected when you use Kipos Care, how it is used, and the choices you
             have over your data.
         </p>
-        <p>
+        <p data-i18n-html="s1_p2">
             Kipos Care is designed with a <strong>guest-first architecture</strong>: you can use
             the app immediately without creating an account, or optionally link an Email/Password or
             Google account to synchronize your plants across devices.
@@ -206,27 +348,28 @@
     </section>
 
     <section class="card">
-        <h2><span class="icon">📋</span> 2. Information We Collect</h2>
+        <h2><span class="icon">📋</span> <span data-i18n="s2_title">2. Information We Collect</span>
+        </h2>
         <ul>
-            <li>
+            <li data-i18n-html="s2_li1">
                 <strong>Account &amp; Profile Information:</strong> If you choose to create an
                 account or sign in via Google Sign-In, we collect your email address, display name,
                 unique user identifier (UID), and optional profile avatar. Guest sessions use an
                 anonymous identifier generated by Firebase Authentication.
             </li>
-            <li>
+            <li data-i18n-html="s2_li2">
                 <strong>Plant &amp; Care Records:</strong> Information you voluntarily enter about
                 your plants—such as plant names, species, pot materials, soil types,
                 shelter/exposure settings, watering schedules, and care logs—is stored so the app
                 can calculate watering intervals and synchronize your collection.
             </li>
-            <li>
+            <li data-i18n-html="s2_li3">
                 <strong>Location &amp; Weather Data:</strong> To provide weather-adaptive watering
                 recommendations, the app may use your approximate location (or selected location)
                 solely to retrieve local weather forecasts (such as temperature, humidity, and
                 rainfall). Location data is not sold or used for advertising.
             </li>
-            <li>
+            <li data-i18n-html="s2_li4">
                 <strong>Photos &amp; Media:</strong> If you choose to upload a profile picture or
                 plant photo from your gallery or camera, the image is compressed on your device and
                 used exclusively to display inside your personal account.
@@ -235,37 +378,42 @@
     </section>
 
     <section class="card">
-        <h2><span class="icon">⚙️</span> 3. How We Use Your Information</h2>
+        <h2><span class="icon">⚙️</span> <span
+                data-i18n="s3_title">3. How We Use Your Information</span></h2>
         <ul>
-            <li>To calculate personalized, microclimate- and weather-adjusted watering schedules.
+            <li data-i18n="s3_li1">To calculate personalized, microclimate- and weather-adjusted
+                watering schedules.
             </li>
-            <li>To send local background watering reminders and care notifications.</li>
-            <li>To securely store, back up, and synchronize your plant collection across your
-                devices.
+            <li data-i18n="s3_li2">To send local background watering reminders and care
+                notifications.
             </li>
-            <li>To authenticate your account and migrate guest data when you link an Email or Google
-                account.
+            <li data-i18n="s3_li3">To securely store, back up, and synchronize your plant collection
+                across your devices.
+            </li>
+            <li data-i18n="s3_li4">To authenticate your account and migrate guest data when you link
+                an Email or Google account.
             </li>
         </ul>
     </section>
 
     <section class="card">
-        <h2><span class="icon">☁️</span> 4. Third-Party Services &amp; Data Storage</h2>
-        <p>
+        <h2><span class="icon">☁️</span> <span data-i18n="s4_title">4. Third-Party Services &amp; Data Storage</span>
+        </h2>
+        <p data-i18n-html="s4_p1">
             We do <strong>not</strong> sell, rent, or trade your personal information to third
             parties, and the app does not display third-party behavioral ads. We rely on trusted
             infrastructure providers to operate core features:
         </p>
         <ul>
-            <li>
+            <li data-i18n-html="s4_li1">
                 <strong>Google Firebase (Authentication &amp; Cloud Firestore):</strong> Used for
                 secure user sign-in and encrypted cloud database synchronization.
             </li>
-            <li>
+            <li data-i18n-html="s4_li2">
                 <strong>Google Sign-In:</strong> Used when you choose to authenticate with your
                 Google account.
             </li>
-            <li>
+            <li data-i18n-html="s4_li3">
                 <strong>Weather Data Provider:</strong> Used to fetch real-time local weather
                 metrics for watering interval adjustments.
             </li>
@@ -273,22 +421,23 @@
     </section>
 
     <section class="card">
-        <h2><span class="icon">🔐</span> 5. Data Retention &amp; Account Deletion</h2>
-        <p>
+        <h2><span class="icon">🔐</span> <span data-i18n="s5_title">5. Data Retention &amp; Account Deletion</span>
+        </h2>
+        <p data-i18n-html="s5_p1">
             Your plant records and account data are retained only as long as your account remains
             active. You have complete control over your data and can permanently delete your account
             and all associated cloud records at any time directly inside the app via <strong>Account
             → Delete Account</strong>.
         </p>
-        <p>
+        <p data-i18n-html="s5_p2">
             For step-by-step instructions or external deletion requests, please visit our <a
                 href="delete-account.html">Account Deletion Guide</a>.
         </p>
     </section>
 
     <section class="card">
-        <h2><span class="icon">👶</span> 6. Children's Privacy</h2>
-        <p>
+        <h2><span class="icon">👶</span> <span data-i18n="s6_title">6. Children's Privacy</span></h2>
+        <p data-i18n="s6_p1">
             Kipos Care is not directed to children under the age of 13, and we do not knowingly
             collect personal information from children under 13. If you believe a child has provided
             personal data through the app, please contact us so we can promptly remove it.
@@ -296,12 +445,12 @@
     </section>
 
     <section class="card">
-        <h2><span class="icon">✉️</span> 7. Contact Us</h2>
-        <p>
+        <h2><span class="icon">✉️</span> <span data-i18n="s7_title">7. Contact Us</span></h2>
+        <p data-i18n="s7_p1">
             If you have any questions about this Privacy Policy or your personal data, please
             contact the developer at:
         </p>
-        <p>
+        <p data-i18n-html="s7_p2">
             <strong>Developer:</strong> Georgios Zavlanis<br/>
             <strong>Email:</strong> <a href="mailto:gzavlanis@gmail.com">gzavlanis@gmail.com</a>
         </p>
@@ -309,11 +458,156 @@
 
     <footer class="footer">
         <div class="footer-links">
-            <a href="privacy-policy.html">Privacy Policy</a> &bull;
-            <a href="delete-account.html">Account Deletion</a>
+            <a href="../index.html" data-i18n="footer_home">Home</a> &bull;
+            <a href="privacy-policy.html" data-i18n="footer_privacy">Privacy Policy</a> &bull;
+            <a href="delete-account.html" data-i18n="footer_delete">Account Deletion</a>
         </div>
-        <p>&copy; 2026 Kipos Care. All rights reserved.</p>
+        <p data-i18n="footer_copy">&copy; 2026 Kipos Care. All rights reserved.</p>
     </footer>
 </div>
+
+<script>
+    (function () {
+      const translations = {
+        en: {
+          page_title: "Privacy Policy — Kipos Care",
+          nav_home: "← Home",
+          header_title: "Privacy Policy",
+          header_subtitle: "Kipos Care — Smart Plant Care & Weather-Adaptive Watering",
+          header_badge: "Effective Date: December 2026",
+          s1_title: "1. Overview",
+          s1_p1: '<strong>Kipos Care</strong> ("we", "our", or "the App") respects your privacy and is committed to protecting your personal data. This Privacy Policy explains what information is collected when you use Kipos Care, how it is used, and the choices you have over your data.',
+          s1_p2: 'Kipos Care is designed with a <strong>guest-first architecture</strong>: you can use the app immediately without creating an account, or optionally link an Email/Password or Google account to synchronize your plants across devices.',
+          s2_title: "2. Information We Collect",
+          s2_li1: "<strong>Account &amp; Profile Information:</strong> If you choose to create an account or sign in via Google Sign-In, we collect your email address, display name, unique user identifier (UID), and optional profile avatar. Guest sessions use an anonymous identifier generated by Firebase Authentication.",
+          s2_li2: "<strong>Plant &amp; Care Records:</strong> Information you voluntarily enter about your plants—such as plant names, species, pot materials, soil types, shelter/exposure settings, watering schedules, and care logs—is stored so the app can calculate watering intervals and synchronize your collection.",
+          s2_li3: "<strong>Location &amp; Weather Data:</strong> To provide weather-adaptive watering recommendations, the app may use your approximate location (or selected location) solely to retrieve local weather forecasts (such as temperature, humidity, and rainfall). Location data is not sold or used for advertising.",
+          s2_li4: "<strong>Photos &amp; Media:</strong> If you choose to upload a profile picture or plant photo from your gallery or camera, the image is compressed on your device and used exclusively to display inside your personal account.",
+          s3_title: "3. How We Use Your Information",
+          s3_li1: "To calculate personalized, microclimate- and weather-adjusted watering schedules.",
+          s3_li2: "To send local background watering reminders and care notifications.",
+          s3_li3: "To securely store, back up, and synchronize your plant collection across your devices.",
+          s3_li4: "To authenticate your account and migrate guest data when you link an Email or Google account.",
+          s4_title: "4. Third-Party Services & Data Storage",
+          s4_p1: "We do <strong>not</strong> sell, rent, or trade your personal information to third parties, and the app does not display third-party behavioral ads. We rely on trusted infrastructure providers to operate core features:",
+          s4_li1: "<strong>Google Firebase (Authentication &amp; Cloud Firestore):</strong> Used for secure user sign-in and encrypted cloud database synchronization.",
+          s4_li2: "<strong>Google Sign-In:</strong> Used when you choose to authenticate with your Google account.",
+          s4_li3: "<strong>Weather Data Provider:</strong> Used to fetch real-time local weather metrics for watering interval adjustments.",
+          s5_title: "5. Data Retention & Account Deletion",
+          s5_p1: "Your plant records and account data are retained only as long as your account remains active. You have complete control over your data and can permanently delete your account and all associated cloud records at any time directly inside the app via <strong>Account → Delete Account</strong>.",
+          s5_p2: 'For step-by-step instructions or external deletion requests, please visit our <a href="delete-account.html">Account Deletion Guide</a>.',
+          s6_title: "6. Children's Privacy",
+          s6_p1: "Kipos Care is not directed to children under the age of 13, and we do not knowingly collect personal information from children under 13. If you believe a child has provided personal data through the app, please contact us so we can promptly remove it.",
+          s7_title: "7. Contact Us",
+          s7_p1: "If you have any questions about this Privacy Policy or your personal data, please contact the developer at:",
+          s7_p2: '<strong>Developer:</strong> Georgios Zavlanis<br/><strong>Email:</strong> <a href="mailto:gzavlanis@gmail.com">gzavlanis@gmail.com</a>',
+          footer_home: "Home",
+          footer_privacy: "Privacy Policy",
+          footer_delete: "Account Deletion",
+          footer_copy: "© 2026 Kipos Care. All rights reserved."
+        },
+        el: {
+          page_title: "Πολιτική Απορρήτου — Kipos Care",
+          nav_home: "← Αρχική",
+          header_title: "Πολιτική Απορρήτου",
+          header_subtitle: "Kipos Care — Έξυπνη Φροντίδα Φυτών & Πότισμα Προσαρμοσμένο στον Καιρό",
+          header_badge: "Ημερομηνία Ισχύος: Δεκέμβριος 2026",
+          s1_title: "1. Επισκόπηση",
+          s1_p1: 'Το <strong>Kipos Care</strong> («εμείς», «μας» ή «η Εφαρμογή») σέβεται την ιδιωτικότητά σας και δεσμεύεται να προστατεύει τα προσωπικά σας δεδομένα. Η παρούσα Πολιτική Απορρήτου εξηγεί ποιες πληροφορίες συλλέγονται όταν χρησιμοποιείτε το Kipos Care, πώς χρησιμοποιούνται και ποιες επιλογές έχετε για τα δεδομένα σας.',
+          s1_p2: 'Το Kipos Care έχει σχεδιαστεί με <strong>αρχιτεκτονική άμεσης χρήσης (guest-first)</strong>: μπορείτε να χρησιμοποιήσετε την εφαρμογή αμέσως χωρίς δημιουργία λογαριασμού ή, προαιρετικά, να συνδέσετε λογαριασμό Email/Κωδικού ή Google για συγχρονισμό των φυτών σας σε όλες τις συσκευές.',
+          s2_title: "2. Πληροφορίες που Συλλέγουμε",
+          s2_li1: "<strong>Στοιχεία Λογαριασμού &amp; Προφίλ:</strong> Εάν επιλέξετε να δημιουργήσετε λογαριασμό ή να συνδεθείτε μέσω Google Sign-In, συλλέγουμε τη διεύθυνση email, το εμφανιζόμενο όνομα, το μοναδικό αναγνωριστικό χρήστη (UID) και την προαιρετική φωτογραφία προφίλ. Οι συνεδρίες επισκέπτη (guest) χρησιμοποιούν ένα ανώνυμο αναγνωριστικό που παράγεται από το Firebase Authentication.",
+          s2_li2: "<strong>Αρχεία Φυτών &amp; Φροντίδας:</strong> Οι πληροφορίες που καταχωρίζετε οικειοθελώς για τα φυτά σας — όπως ονόματα φυτών, είδη, υλικά γλάστρας, τύποι υποστρώματος, ρυθμίσεις στέγασης/έκθεσης, προγράμματα ποτίσματος και ιστορικό φροντίδας — αποθηκεύονται ώστε η εφαρμογή να υπολογίζει τα διαστήματα ποτίσματος και να συγχρονίζει τη συλλογή σας.",
+          s2_li3: "<strong>Δεδομένα Τοποθεσίας &amp; Καιρού:</strong> Για να παρέχει προτάσεις ποτίσματος προσαρμοσμένες στον καιρό, η εφαρμογή ενδέχεται να χρησιμοποιήσει την κατά προσέγγιση τοποθεσία σας (ή την επιλεγμένη τοποθεσία) αποκλειστικά για την ανάκτηση τοπικών μετεωρολογικών προβλέψεων (όπως θερμοκρασία, υγρασία και βροχόπτωση). Τα δεδομένα τοποθεσίας δεν πωλούνται ούτε χρησιμοποιούνται για διαφημίσεις.",
+          s2_li4: "<strong>Φωτογραφίες &amp; Πολυμέσα:</strong> Εάν επιλέξετε να ανεβάσετε φωτογραφία προφίλ ή φωτογραφία φυτού από τη συλλογή ή την κάμερά σας, η εικόνα συμπιέζεται στη συσκευή σας και χρησιμοποιείται αποκλειστικά για προβολή στον προσωπικό σας λογαριασμό.",
+          s3_title: "3. Πώς Χρησιμοποιούμε τις Πληροφορίες σας",
+          s3_li1: "Για τον υπολογισμό εξατομικευμένων προγραμμάτων ποτίσματος προσαρμοσμένων στο μικροκλίμα και τον καιρό.",
+          s3_li2: "Για την αποστολή τοπικών ειδοποιήσεων και υπενθυμίσεων φροντίδας στο παρασκήνιο.",
+          s3_li3: "Για την ασφαλή αποθήκευση, δημιουργία αντιγράφων ασφαλείας και συγχρονισμό της συλλογής φυτών σας σε όλες τις συσκευές σας.",
+          s3_li4: "Για την ταυτοποίηση του λογαριασμού σας και τη μεταφορά των δεδομένων επισκέπτη όταν συνδέετε λογαριασμό Email ή Google.",
+          s4_title: "4. Υπηρεσίες Τρίτων & Αποθήκευση Δεδομένων",
+          s4_p1: "<strong>Δεν</strong> πωλούμε, ενοικιάζουμε ή εμπορευόμαστε τα προσωπικά σας στοιχεία σε τρίτους, και η εφαρμογή δεν προβάλλει στοχευμένες διαφημίσεις τρίτων. Βασιζόμαστε σε αξιόπιστους παρόχους υποδομής για τη λειτουργία βασικών δυνατοτήτων:",
+          s4_li1: "<strong>Google Firebase (Authentication &amp; Cloud Firestore):</strong> Χρησιμοποιείται για ασφαλή σύνδεση χρηστών και κρυπτογραφημένο συγχρονισμό βάσης δεδομένων στο cloud.",
+          s4_li2: "<strong>Google Sign-In:</strong> Χρησιμοποιείται όταν επιλέγετε να συνδεθείτε με τον λογαριασμό σας Google.",
+          s4_li3: "<strong>Πάροχος Μετεωρολογικών Δεδομένων:</strong> Χρησιμοποιείται για την ανάκτηση τοπικών καιρικών μετρήσεων σε πραγματικό χρόνο για την προσαρμογή των διαστημάτων ποτίσματος.",
+          s5_title: "5. Διατήρηση Δεδομένων & Διαγραφή Λογαριασμού",
+          s5_p1: "Τα αρχεία των φυτών και τα δεδομένα του λογαριασμού σας διατηρούνται μόνο όσο ο λογαριασμός σας παραμένει ενεργός. Έχετε τον πλήρη έλεγχο των δεδομένων σας και μπορείτε να διαγράψετε οριστικά τον λογαριασμό σας και όλα τα σχετικά δεδομένα cloud ανά πάσα στιγμή απευθείας μέσα από την εφαρμογή μέσω <strong>Λογαριασμός → Διαγραφή Λογαριασμού</strong>.",
+          s5_p2: 'Για αναλυτικές οδηγίες βήμα προς βήμα ή εξωτερικά αιτήματα διαγραφής, επισκεφθείτε τον <a href="delete-account.html">Οδηγό Διαγραφής Λογαριασμού</a>.',
+          s6_title: "6. Απόρρητο Ανηλίκων",
+          s6_p1: "Το Kipos Care δεν απευθύνεται σε παιδιά κάτω των 13 ετών και δεν συλλέγουμε εν γνώσει μας προσωπικά δεδομένα από παιδιά κάτω των 13 ετών. Εάν πιστεύετε ότι ένα παιδί έχει παράσχει προσωπικά δεδομένα μέσω της εφαρμογής, επικοινωνήστε μαζί μας ώστε να τα διαγράψουμε άμεσα.",
+          s7_title: "7. Επικοινωνία",
+          s7_p1: "Εάν έχετε οποιαδήποτε ερώτηση σχετικά με την παρούσα Πολιτική Απορρήτου ή τα προσωπικά σας δεδομένα, μπορείτε να επικοινωνήσετε με τον δημιουργό στο:",
+          s7_p2: '<strong>Δημιουργός:</strong> Γεώργιος Ζαβλάνης<br/><strong>Email:</strong> <a href="mailto:gzavlanis@gmail.com">gzavlanis@gmail.com</a>',
+          footer_home: "Αρχική",
+          footer_privacy: "Πολιτική Απορρήτου",
+          footer_delete: "Διαγραφή Λογαριασμού",
+          footer_copy: "© 2026 Kipos Care. Με επιφύλαξη παντός δικαιώματος."
+        }
+      };
+
+      const langToggle = document.getElementById('langToggle');
+      const langFlag = document.getElementById('langFlag');
+      const langLabel = document.getElementById('langLabel');
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = document.getElementById('themeIcon');
+
+      function applyLanguage(lang) {
+        const dict = translations[lang] || translations.en;
+        document.documentElement.setAttribute('lang', lang);
+        document.title = dict.page_title;
+
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key]) {
+            el.textContent = dict[key];
+          }
+        });
+
+        document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
+          const key = el.getAttribute('data-i18n-html');
+          if (dict[key]) {
+            el.innerHTML = dict[key];
+          }
+        });
+
+        if (lang === 'el') {
+          langFlag.textContent = '🇬🇧';
+          langLabel.textContent = 'EN';
+        } else {
+          langFlag.textContent = '🇬🇷';
+          langLabel.textContent = 'ΕΛ';
+        }
+
+        localStorage.setItem('kipos_site_lang', lang);
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
+        themeToggle.setAttribute(
+          'aria-label',
+          theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+        );
+        localStorage.setItem('kipos_site_theme', theme);
+      }
+
+      const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+      applyTheme(currentTheme);
+
+      const savedLang = localStorage.getItem('kipos_site_lang');
+      const browserLang = (navigator.language || '').toLowerCase().startsWith('el') ? 'el' : 'en';
+      applyLanguage(savedLang || browserLang);
+
+      langToggle.addEventListener('click', function () {
+        const activeLang = document.documentElement.getAttribute('lang') === 'el' ? 'el' : 'en';
+        applyLanguage(activeLang === 'en' ? 'el' : 'en');
+      });
+
+      themeToggle.addEventListener('click', function () {
+        const activeTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        applyTheme(activeTheme === 'light' ? 'dark' : 'light');
+      });
+    })();
+</script>
 </body>
 </html>

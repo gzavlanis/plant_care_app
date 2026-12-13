@@ -9,13 +9,44 @@
           --primary: #2e7d32;
           --primary-light: #e8f5e9;
           --primary-dark: #1b5e20;
+          --heading-color: #1b5e20;
           --danger: #c62828;
           --danger-light: #ffebee;
+          --danger-text: #5f1313;
           --bg: #f6f9f6;
           --card: #ffffff;
+          --nav-bg: rgba(255, 255, 255, 0.92);
           --text: #1f2933;
           --muted: #52606d;
           --border: #dce7dd;
+          --hero-gradient: linear-gradient(135deg, #1b5e20, #2e7d32);
+          --hero-shadow: 0 10px 25px rgba(46, 125, 50, 0.15);
+          --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+          --control-bg: #f0f5f0;
+          --control-hover: #e2ede3;
+          --code-bg: #eef3ee;
+        }
+
+        html[data-theme="dark"] {
+          --primary: #66bb6a;
+          --primary-light: rgba(102, 187, 106, 0.16);
+          --primary-dark: #81c784;
+          --heading-color: #a5d6a7;
+          --danger: #ef5350;
+          --danger-light: rgba(239, 83, 80, 0.16);
+          --danger-text: #ffcdd2;
+          --bg: #121614;
+          --card: #1e2421;
+          --nav-bg: rgba(18, 22, 20, 0.9);
+          --text: #e6ece8;
+          --muted: #9aa89f;
+          --border: #2c3630;
+          --hero-gradient: linear-gradient(135deg, #143d18, #1f5c24);
+          --hero-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+          --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+          --control-bg: #262e29;
+          --control-hover: #303b34;
+          --code-bg: #262e29;
         }
 
         * {
@@ -29,22 +60,107 @@
           background-color: var(--bg);
           color: var(--text);
           line-height: 1.65;
-          padding: 24px 16px 48px;
+          padding-bottom: 48px;
+          transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        /* Top Navigation */
+        .navbar {
+          position: sticky;
+          top: 0;
+          z-index: 100;
+          background: var(--nav-bg);
+          backdrop-filter: blur(10px);
+          border-bottom: 1px solid var(--border);
+          margin-bottom: 24px;
+          transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .nav-inner {
+          max-width: 820px;
+          margin: 0 auto;
+          padding: 12px 16px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+        }
+
+        .brand {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          font-weight: 700;
+          font-size: 1.05rem;
+          color: var(--heading-color);
+          text-decoration: none;
+        }
+
+        .brand:hover {
+          text-decoration: none;
+        }
+
+        .brand img {
+          width: 32px;
+          height: 32px;
+          border-radius: 8px;
+          object-fit: contain;
+        }
+
+        .nav-controls {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+
+        .toggle-btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          height: 36px;
+          padding: 0 12px;
+          border-radius: 10px;
+          border: 1px solid var(--border);
+          background: var(--control-bg);
+          color: var(--text);
+          font-family: inherit;
+          font-size: 0.85rem;
+          font-weight: 700;
+          cursor: pointer;
+          text-decoration: none;
+          transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+        }
+
+        .toggle-btn:hover {
+          background: var(--control-hover);
+          text-decoration: none;
+        }
+
+        .toggle-btn:active {
+          transform: scale(0.97);
+        }
+
+        .theme-btn {
+          width: 36px;
+          padding: 0;
+          font-size: 1.05rem;
         }
 
         .container {
           max-width: 820px;
           margin: 0 auto;
+          padding: 0 16px;
         }
 
         .header {
-          background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+          background: var(--hero-gradient);
           color: #ffffff;
           border-radius: 20px;
           padding: 36px 28px;
           text-align: center;
           margin-bottom: 24px;
-          box-shadow: 0 10px 25px rgba(46, 125, 50, 0.15);
+          box-shadow: var(--hero-shadow);
         }
 
         .logo-wrap {
@@ -95,11 +211,12 @@
           border-radius: 18px;
           padding: 26px 28px;
           margin-bottom: 18px;
-          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+          box-shadow: var(--card-shadow);
+          transition: background-color 0.2s ease, border-color 0.2s ease;
         }
 
         h2 {
-          color: var(--primary-dark);
+          color: var(--heading-color);
           font-size: 1.2rem;
           margin-bottom: 14px;
           display: flex;
@@ -129,6 +246,20 @@
           margin-bottom: 0;
         }
 
+        ul {
+          padding-left: 20px;
+          margin-top: 8px;
+        }
+
+        ul li {
+          margin-bottom: 10px;
+          color: var(--text);
+        }
+
+        ul li strong {
+          color: var(--heading-color);
+        }
+
         .steps {
           list-style: none;
           counter-reset: step-counter;
@@ -154,7 +285,7 @@
           width: 30px;
           height: 30px;
           border-radius: 50%;
-          background: var(--primary);
+          background: #2e7d32;
           color: #ffffff;
           font-weight: 700;
           font-size: 0.9rem;
@@ -164,7 +295,7 @@
         }
 
         .steps li strong {
-          color: var(--primary-dark);
+          color: var(--heading-color);
           display: block;
           margin-bottom: 2px;
         }
@@ -176,7 +307,7 @@
           padding: 14px 16px;
           margin-top: 16px;
           font-size: 0.93rem;
-          color: #5f1313;
+          color: var(--danger-text);
         }
 
         .warning-box strong {
@@ -198,7 +329,7 @@
 
         th {
           background-color: var(--primary-light);
-          color: var(--primary-dark);
+          color: var(--heading-color);
           font-weight: 700;
         }
 
@@ -214,6 +345,13 @@
           color: var(--danger);
           font-weight: 600;
           font-size: 0.8rem;
+        }
+
+        code {
+          background: var(--code-bg);
+          padding: 2px 6px;
+          border-radius: 6px;
+          font-size: 0.88em;
         }
 
         a {
@@ -255,118 +393,158 @@
     </style>
 
     <!-- Browser Tab Favicon -->
-    <link rel="icon" type="image/png" href="../assets/images/app_logo.png" />
-    <link rel="apple-touch-icon" href="../assets/images/app_logo.png" />
+    <link rel="icon" type="image/png" href="../assets/images/app_logo.png"/>
+    <link rel="apple-touch-icon" href="../assets/images/app_logo.png"/>
+
+    <!-- Prevent flash of wrong theme before first paint -->
+    <script>
+        (function () {
+          var savedTheme = localStorage.getItem('kipos_site_theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = savedTheme || (prefersDark ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
 </head>
 <body>
+<nav class="navbar">
+    <div class="nav-inner">
+        <a href="../index.html" class="brand">
+            <img src="../assets/images/app_logo.png" alt="Kipos Care Logo"/>
+            <span>Kipos Care</span>
+        </a>
+        <div class="nav-controls">
+            <a href="../index.html" class="toggle-btn" data-i18n="nav_home">← Home</a>
+            <button type="button" id="langToggle" class="toggle-btn" aria-label="Switch language">
+                <span id="langFlag">🇬🇷</span>
+                <span id="langLabel">ΕΛ</span>
+            </button>
+            <button type="button" id="themeToggle" class="toggle-btn theme-btn"
+                    aria-label="Toggle dark mode">
+                <span id="themeIcon">🌙</span>
+            </button>
+        </div>
+    </div>
+</nav>
+
 <div class="container">
     <header class="header">
         <div class="logo-wrap">
             <img src="../assets/images/app_logo.png" alt="Kipos Care Logo"/>
         </div>
-        <h1>Account &amp; Data Deletion</h1>
-        <p>Kipos Care — How to Permanently Delete Your Account</p>
-        <span class="badge">Instant Self-Service Deletion Available In-App</span>
+        <h1 data-i18n="header_title">Account &amp; Data Deletion</h1>
+        <p data-i18n="header_subtitle">Kipos Care — How to Permanently Delete Your Account</p>
+        <span class="badge"
+              data-i18n="header_badge">Instant Self-Service Deletion Available In-App</span>
     </header>
 
     <section class="card">
-        <h2><span class="icon">📱</span> 1. Delete Your Account Directly in the App (Recommended)
+        <h2><span class="icon">📱</span> <span data-i18n="s1_title">1. Delete Your Account Directly in the App (Recommended)</span>
         </h2>
-        <p>
+        <p data-i18n-html="s1_p1">
             You can permanently delete your <strong>Kipos Care</strong> account and all
             associated cloud records immediately from within the application:
         </p>
         <ol class="steps">
-            <li>
+            <li data-i18n-html="step1">
                 <strong>Open Kipos Care</strong>
                 Launch the Kipos Care app on your device and ensure you are signed in to the
                 account you wish to remove.
             </li>
-            <li>
+            <li data-i18n-html="step2">
                 <strong>Navigate to Account Settings</strong>
                 Open the profile/account menu from the home screen to open the
                 <strong>Account</strong> screen.
             </li>
-            <li>
+            <li data-i18n-html="step3">
                 <strong>Select "Delete Account"</strong>
                 Tap the red <strong>Delete Account</strong> button at the bottom of the Account
                 screen.
             </li>
-            <li>
+            <li data-i18n-html="step4">
                 <strong>Verify Your Identity</strong>
                 For security, confirm your identity by entering your current password (for
                 Email/Password accounts) or completing the Google Sign-In prompt (for Google-linked
                 accounts).
             </li>
-            <li>
+            <li data-i18n-html="step5">
                 <strong>Confirm Permanent Deletion</strong>
                 Tap the final confirmation button. Your authentication record and cloud data are
                 purged immediately, and the app resets to a fresh local guest session.
             </li>
         </ol>
 
-        <div class="warning-box">
+        <div class="warning-box" data-i18n-html="warning_box">
             <strong>Permanent Action:</strong> Account deletion is immediate and irreversible. Once
             confirmed, your plant profiles, care history, and cloud backups cannot be recovered.
         </div>
     </section>
 
     <section class="card">
-        <h2><span class="icon">🗂️</span> 2. What Data Is Deleted</h2>
-        <p>
+        <h2><span class="icon">🗂️</span> <span data-i18n="s2_title">2. What Data Is Deleted</span>
+        </h2>
+        <p data-i18n="s2_p1">
             When you delete your account, the following data associated with your user ID is
             permanently erased from Firebase Authentication and Cloud Firestore:
         </p>
         <table>
             <thead>
             <tr>
-                <th>Data Category</th>
-                <th>Examples</th>
-                <th>Action &amp; Retention</th>
+                <th data-i18n="th_cat">Data Category</th>
+                <th data-i18n="th_ex">Examples</th>
+                <th data-i18n="th_act">Action &amp; Retention</th>
             </tr>
             </thead>
             <tbody>
             <tr>
-                <td><strong>Authentication Credentials</strong></td>
-                <td>Email address, Firebase UID, Google Sign-In link</td>
-                <td><span class="pill-deleted">Deleted Immediately</span></td>
+                <td><strong data-i18n="r1_cat">Authentication Credentials</strong></td>
+                <td data-i18n="r1_ex">Email address, Firebase UID, Google Sign-In link</td>
+                <td><span class="pill-deleted" data-i18n="deleted_now">Deleted Immediately</span>
+                </td>
             </tr>
             <tr>
-                <td><strong>Profile Details</strong></td>
-                <td>Display name, uploaded profile avatar</td>
-                <td><span class="pill-deleted">Deleted Immediately</span></td>
+                <td><strong data-i18n="r2_cat">Profile Details</strong></td>
+                <td data-i18n="r2_ex">Display name, uploaded profile avatar, saved preferences</td>
+                <td><span class="pill-deleted" data-i18n="deleted_now">Deleted Immediately</span>
+                </td>
             </tr>
             <tr>
-                <td><strong>Plant &amp; Care Records</strong></td>
-                <td>All saved plants, pot/soil settings, watering logs, schedules</td>
-                <td><span class="pill-deleted">Deleted Immediately</span></td>
+                <td><strong data-i18n="r3_cat">Plant &amp; Care Records</strong></td>
+                <td data-i18n="r3_ex">All saved plants, pot/soil settings, watering logs,
+                    schedules
+                </td>
+                <td><span class="pill-deleted" data-i18n="deleted_now">Deleted Immediately</span>
+                </td>
             </tr>
             <tr>
-                <td><strong>Local Device Cache</strong></td>
-                <td>Cached plant records stored on your phone</td>
-                <td>Cleared upon deletion or app uninstall</td>
+                <td><strong data-i18n="r4_cat">Local Device Cache</strong></td>
+                <td data-i18n="r4_ex">Cached plant records stored on your phone</td>
+                <td data-i18n="r4_act">Cleared upon deletion or app uninstall</td>
             </tr>
             </tbody>
         </table>
-        <p style="margin-top: 14px; font-size: 0.92rem; color: var(--muted);">
+        <p style="margin-top: 14px; font-size: 0.92rem; color: var(--muted);" data-i18n="s2_note">
             Note: We do not retain hidden backups of user profiles or plant collections after
             account deletion completes.
         </p>
     </section>
 
     <section class="card">
-        <h2><span class="icon">✉️</span> 3. Request Deletion Without the App</h2>
-        <p>
+        <h2><span class="icon">✉️</span> <span data-i18n="s3_title">3. Request Deletion Without the App</span>
+        </h2>
+        <p data-i18n="s3_p1">
             If you have already uninstalled Kipos Care or no longer have access to your device
             and would like us to delete your account on your behalf, send an email from the address
             registered to your account:
         </p>
         <ul>
-            <li><strong>Email:</strong> <a
-                    href="mailto:gzavlanis@gmail.com?subject=Plant%20Tracker%20-%20Account%20Deletion%20Request">gzavlanis@gmail.com</a>
+            <li data-i18n-html="s3_li1"><strong>Email:</strong> <a
+                    href="mailto:gzavlanis@gmail.com?subject=Kipos%20Care%20-%20Account%20Deletion%20Request">gzavlanis@gmail.com</a>
             </li>
-            <li><strong>Subject:</strong> <code>Kipos Care - Account Deletion Request</code></li>
-            <li><strong>Processing Time:</strong> Verified requests are processed and permanently
+            <li data-i18n-html="s3_li2"><strong>Subject:</strong> <code>Kipos Care - Account
+                Deletion Request</code></li>
+            <li data-i18n-html="s3_li3"><strong>Processing Time:</strong> Verified requests are
+                processed and permanently
                 deleted within <strong>7 days</strong>.
             </li>
         </ul>
@@ -374,11 +552,162 @@
 
     <footer class="footer">
         <div class="footer-links">
-            <a href="privacy-policy.html">Privacy Policy</a> &bull;
-            <a href="delete-account.html">Account Deletion</a>
+            <a href="../index.html" data-i18n="footer_home">Home</a> &bull;
+            <a href="privacy-policy.html" data-i18n="footer_privacy">Privacy Policy</a> &bull;
+            <a href="delete-account.html" data-i18n="footer_delete">Account Deletion</a>
         </div>
-        <p>&copy; 2026 Kipos Care. All rights reserved.</p>
+        <p data-i18n="footer_copy">&copy; 2026 Kipos Care. All rights reserved.</p>
     </footer>
 </div>
+
+<script>
+    (function () {
+      const translations = {
+        en: {
+          page_title: "Account Deletion — Kipos Care",
+          nav_home: "← Home",
+          header_title: "Account & Data Deletion",
+          header_subtitle: "Kipos Care — How to Permanently Delete Your Account",
+          header_badge: "Instant Self-Service Deletion Available In-App",
+          s1_title: "1. Delete Your Account Directly in the App (Recommended)",
+          s1_p1: "You can permanently delete your <strong>Kipos Care</strong> account and all associated cloud records immediately from within the application:",
+          step1: "<strong>Open Kipos Care</strong>Launch the Kipos Care app on your device and ensure you are signed in to the account you wish to remove.",
+          step2: "<strong>Navigate to Account Settings</strong>Open the profile/account menu from the home screen to open the <strong>Account</strong> screen.",
+          step3: '<strong>Select "Delete Account"</strong>Tap the red <strong>Delete Account</strong> button at the bottom of the Account screen.',
+          step4: "<strong>Verify Your Identity</strong>For security, confirm your identity by entering your current password (for Email/Password accounts) or completing the Google Sign-In prompt (for Google-linked accounts).",
+          step5: "<strong>Confirm Permanent Deletion</strong>Tap the final confirmation button. Your authentication record and cloud data are purged immediately, and the app resets to a fresh local guest session.",
+          warning_box: "<strong>Permanent Action:</strong> Account deletion is immediate and irreversible. Once confirmed, your plant profiles, care history, and cloud backups cannot be recovered.",
+          s2_title: "2. What Data Is Deleted",
+          s2_p1: "When you delete your account, the following data associated with your user ID is permanently erased from Firebase Authentication and Cloud Firestore:",
+          th_cat: "Data Category",
+          th_ex: "Examples",
+          th_act: "Action & Retention",
+          r1_cat: "Authentication Credentials",
+          r1_ex: "Email address, Firebase UID, Google Sign-In link",
+          r2_cat: "Profile Details",
+          r2_ex: "Display name, uploaded profile avatar, saved preferences",
+          r3_cat: "Plant & Care Records",
+          r3_ex: "All saved plants, pot/soil settings, watering logs, schedules",
+          r4_cat: "Local Device Cache",
+          r4_ex: "Cached plant records stored on your phone",
+          r4_act: "Cleared upon deletion or app uninstall",
+          deleted_now: "Deleted Immediately",
+          s2_note: "Note: We do not retain hidden backups of user profiles or plant collections after account deletion completes.",
+          s3_title: "3. Request Deletion Without the App",
+          s3_p1: "If you have already uninstalled Kipos Care or no longer have access to your device and would like us to delete your account on your behalf, send an email from the address registered to your account:",
+          s3_li1: '<strong>Email:</strong> <a href="mailto:gzavlanis@gmail.com?subject=Kipos%20Care%20-%20Account%20Deletion%20Request">gzavlanis@gmail.com</a>',
+          s3_li2: "<strong>Subject:</strong> <code>Kipos Care - Account Deletion Request</code>",
+          s3_li3: "<strong>Processing Time:</strong> Verified requests are processed and permanently deleted within <strong>7 days</strong>.",
+          footer_home: "Home",
+          footer_privacy: "Privacy Policy",
+          footer_delete: "Account Deletion",
+          footer_copy: "© 2026 Kipos Care. All rights reserved."
+        },
+        el: {
+          page_title: "Διαγραφή Λογαριασμού — Kipos Care",
+          nav_home: "← Αρχική",
+          header_title: "Διαγραφή Λογαριασμού & Δεδομένων",
+          header_subtitle: "Kipos Care — Πώς να Διαγράψετε Οριστικά τον Λογαριασμό σας",
+          header_badge: "Άμεση Αυτοεξυπηρετούμενη Διαγραφή Μέσα στην Εφαρμογή",
+          s1_title: "1. Διαγραφή Λογαριασμού Απευθείας στην Εφαρμογή (Προτείνεται)",
+          s1_p1: "Μπορείτε να διαγράψετε οριστικά τον λογαριασμό σας στο <strong>Kipos Care</strong> και όλα τα σχετικά δεδομένα cloud άμεσα μέσα από την εφαρμογή:",
+          step1: "<strong>Ανοίξτε το Kipos Care</strong>Εκκινήστε την εφαρμογή Kipos Care στη συσκευή σας και βεβαιωθείτε ότι είστε συνδεδεμένοι στον λογαριασμό που θέλετε να διαγράψετε.",
+          step2: "<strong>Μεταβείτε στις Ρυθμίσεις Λογαριασμού</strong>Ανοίξτε το μενού προφίλ/λογαριασμού από την αρχική οθόνη για να μεταβείτε στην οθόνη <strong>Λογαριασμός</strong>.",
+          step3: '<strong>Επιλέξτε «Διαγραφή Λογαριασμού»</strong>Πατήστε το κόκκινο κουμπί <strong>Διαγραφή Λογαριασμού</strong> στο κάτω μέρος της οθόνης.',
+          step4: "<strong>Επιβεβαιώστε την Ταυτότητά σας</strong>Για λόγους ασφαλείας, επιβεβαιώστε την ταυτότητά σας εισάγοντας τον τρέχοντα κωδικό πρόσβασης (για λογαριασμούς Email/Κωδικού) ή ολοκληρώνοντας τη σύνδεση Google (για λογαριασμούς Google).",
+          step5: "<strong>Οριστική Επιβεβαίωση Διαγραφής</strong>Πατήστε το τελικό κουμπί επιβεβαίωσης. Η εγγραφή ταυτοποίησης και τα δεδομένα cloud διαγράφονται αμέσως, και η εφαρμογή επανέρχεται σε μια νέα τοπική συνεδρία επισκέπτη.",
+          warning_box: "<strong>Οριστική Ενέργεια:</strong> Η διαγραφή λογαριασμού είναι άμεση και μη αναστρέψιμη. Μόλις επιβεβαιωθεί, τα προφίλ των φυτών, το ιστορικό φροντίδας και τα αντίγραφα ασφαλείας cloud δεν μπορούν να ανακτηθούν.",
+          s2_title: "2. Ποια Δεδομένα Διαγράφονται",
+          s2_p1: "Όταν διαγράφετε τον λογαριασμό σας, τα ακόλουθα δεδομένα που συνδέονται με το αναγνωριστικό χρήστη (UID) σας διαγράφονται οριστικά από το Firebase Authentication και το Cloud Firestore:",
+          th_cat: "Κατηγορία Δεδομένων",
+          th_ex: "Παραδείγματα",
+          th_act: "Ενέργεια & Διατήρηση",
+          r1_cat: "Διαπιστευτήρια Ταυτοποίησης",
+          r1_ex: "Διεύθυνση email, Firebase UID, σύνδεση Google Sign-In",
+          r2_cat: "Στοιχεία Προφίλ",
+          r2_ex: "Εμφανιζόμενο όνομα, φωτογραφία προφίλ, αποθηκευμένες προτιμήσεις",
+          r3_cat: "Αρχεία Φυτών & Φροντίδας",
+          r3_ex: "Όλα τα αποθηκευμένα φυτά, ρυθμίσεις γλάστρας/εδάφους, ιστορικό ποτισμάτων, προγράμματα",
+          r4_cat: "Τοπική Προσωρινή Μνήμη Συσκευής",
+          r4_ex: "Αποθηκευμένα αρχεία φυτών στη συσκευή σας",
+          r4_act: "Εκκαθαρίζεται κατά τη διαγραφή ή την απεγκατάσταση της εφαρμογής",
+          deleted_now: "Διαγράφεται Αμέσως",
+          s2_note: "Σημείωση: Δεν διατηρούμε κρυφά αντίγραφα ασφαλείας προφίλ χρηστών ή συλλογών φυτών μετά την ολοκλήρωση της διαγραφής λογαριασμού.",
+          s3_title: "3. Αίτημα Διαγραφής Χωρίς την Εφαρμογή",
+          s3_p1: "Εάν έχετε ήδη απεγκαταστήσει το Kipos Care ή δεν έχετε πλέον πρόσβαση στη συσκευή σας και επιθυμείτε να διαγράψουμε τον λογαριασμό σας εκ μέρους σας, στείλτε email από τη διεύθυνση που είναι καταχωρισμένη στον λογαριασμό σας:",
+          s3_li1: '<strong>Email:</strong> <a href="mailto:gzavlanis@gmail.com?subject=Kipos%20Care%20-%20Account%20Deletion%20Request">gzavlanis@gmail.com</a>',
+          s3_li2: "<strong>Θέμα:</strong> <code>Kipos Care - Account Deletion Request</code>",
+          s3_li3: "<strong>Χρόνος Επεξεργασίας:</strong> Τα επαληθευμένα αιτήματα διεκπεραιώνονται και διαγράφονται οριστικά εντός <strong>7 ημερών</strong>.",
+          footer_home: "Αρχική",
+          footer_privacy: "Πολιτική Απορρήτου",
+          footer_delete: "Διαγραφή Λογαριασμού",
+          footer_copy: "© 2026 Kipos Care. Με επιφύλαξη παντός δικαιώματος."
+        }
+      };
+
+      const langToggle = document.getElementById('langToggle');
+      const langFlag = document.getElementById('langFlag');
+      const langLabel = document.getElementById('langLabel');
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = document.getElementById('themeIcon');
+
+      function applyLanguage(lang) {
+        const dict = translations[lang] || translations.en;
+        document.documentElement.setAttribute('lang', lang);
+        document.title = dict.page_title;
+
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key]) {
+            el.textContent = dict[key];
+          }
+        });
+
+        document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
+          const key = el.getAttribute('data-i18n-html');
+          if (dict[key]) {
+            el.innerHTML = dict[key];
+          }
+        });
+
+        if (lang === 'el') {
+          langFlag.textContent = '🇬🇧';
+          langLabel.textContent = 'EN';
+        } else {
+          langFlag.textContent = '🇬🇷';
+          langLabel.textContent = 'ΕΛ';
+        }
+
+        localStorage.setItem('kipos_site_lang', lang);
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
+        themeToggle.setAttribute(
+          'aria-label',
+          theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+        );
+        localStorage.setItem('kipos_site_theme', theme);
+      }
+
+      const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+      applyTheme(currentTheme);
+
+      const savedLang = localStorage.getItem('kipos_site_lang');
+      const browserLang = (navigator.language || '').toLowerCase().startsWith('el') ? 'el' : 'en';
+      applyLanguage(savedLang || browserLang);
+
+      langToggle.addEventListener('click', function () {
+        const activeLang = document.documentElement.getAttribute('lang') === 'el' ? 'el' : 'en';
+        applyLanguage(activeLang === 'en' ? 'el' : 'en');
+      });
+
+      themeToggle.addEventListener('click', function () {
+        const activeTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        applyTheme(activeTheme === 'light' ? 'dark' : 'light');
+      });
+    })();
+</script>
 </body>
 </html>

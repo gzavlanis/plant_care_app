@@ -11,12 +11,40 @@
           --primary: #2e7d32;
           --primary-light: #e8f5e9;
           --primary-dark: #1b5e20;
+          --heading-color: #1b5e20;
           --accent: #43a047;
           --bg: #f6f9f6;
           --card: #ffffff;
+          --nav-bg: rgba(255, 255, 255, 0.92);
           --text: #1f2933;
           --muted: #52606d;
           --border: #dce7dd;
+          --hero-gradient: linear-gradient(135deg, #1b5e20, #2e7d32);
+          --hero-shadow: 0 14px 34px rgba(27, 94, 32, 0.18);
+          --card-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+          --card-hover-shadow: 0 10px 24px rgba(46, 125, 50, 0.08);
+          --control-bg: #f0f5f0;
+          --control-hover: #e2ede3;
+        }
+
+        html[data-theme="dark"] {
+          --primary: #66bb6a;
+          --primary-light: rgba(102, 187, 106, 0.16);
+          --primary-dark: #81c784;
+          --heading-color: #a5d6a7;
+          --accent: #81c784;
+          --bg: #121614;
+          --card: #1e2421;
+          --nav-bg: rgba(18, 22, 20, 0.9);
+          --text: #e6ece8;
+          --muted: #9aa89f;
+          --border: #2c3630;
+          --hero-gradient: linear-gradient(135deg, #143d18, #1f5c24);
+          --hero-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+          --card-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+          --card-hover-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+          --control-bg: #262e29;
+          --control-hover: #303b34;
         }
 
         * {
@@ -34,6 +62,7 @@
           background-color: var(--bg);
           color: var(--text);
           line-height: 1.65;
+          transition: background-color 0.2s ease, color 0.2s ease;
         }
 
         a {
@@ -46,15 +75,16 @@
           position: sticky;
           top: 0;
           z-index: 100;
-          background: rgba(255, 255, 255, 0.92);
+          background: var(--nav-bg);
           backdrop-filter: blur(10px);
           border-bottom: 1px solid var(--border);
+          transition: background-color 0.2s ease, border-color 0.2s ease;
         }
 
         .nav-inner {
           max-width: 1040px;
           margin: 0 auto;
-          padding: 14px 20px;
+          padding: 12px 20px;
           display: flex;
           align-items: center;
           justify-content: space-between;
@@ -67,7 +97,7 @@
           gap: 12px;
           font-weight: 700;
           font-size: 1.15rem;
-          color: var(--primary-dark);
+          color: var(--heading-color);
         }
 
         .brand img {
@@ -77,10 +107,16 @@
           object-fit: contain;
         }
 
+        .nav-right {
+          display: flex;
+          align-items: center;
+          gap: 20px;
+        }
+
         .nav-links {
           display: flex;
           align-items: center;
-          gap: 22px;
+          gap: 20px;
           font-size: 0.94rem;
           font-weight: 600;
         }
@@ -94,6 +130,44 @@
           color: var(--primary);
         }
 
+        .nav-controls {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+
+        .toggle-btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          height: 36px;
+          padding: 0 12px;
+          border-radius: 10px;
+          border: 1px solid var(--border);
+          background: var(--control-bg);
+          color: var(--text);
+          font-family: inherit;
+          font-size: 0.85rem;
+          font-weight: 700;
+          cursor: pointer;
+          transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+        }
+
+        .toggle-btn:hover {
+          background: var(--control-hover);
+        }
+
+        .toggle-btn:active {
+          transform: scale(0.97);
+        }
+
+        .theme-btn {
+          width: 36px;
+          padding: 0;
+          font-size: 1.05rem;
+        }
+
         /* Hero Section */
         .hero {
           max-width: 1040px;
@@ -102,12 +176,12 @@
         }
 
         .hero-card {
-          background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+          background: var(--hero-gradient);
           color: #ffffff;
           border-radius: 26px;
           padding: 56px 40px;
           text-align: center;
-          box-shadow: 0 14px 34px rgba(27, 94, 32, 0.18);
+          box-shadow: var(--hero-shadow);
         }
 
         .hero-logo {
@@ -120,7 +194,7 @@
           display: flex;
           align-items: center;
           justify-content: center;
-          box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+          box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
         }
 
         .hero-logo img {
@@ -180,8 +254,8 @@
 
         .btn-white {
           background: #ffffff;
-          color: var(--primary-dark);
-          box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+          color: #1b5e20;
+          box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
         }
 
         .btn-outline {
@@ -209,7 +283,7 @@
 
         .section-header h2 {
           font-size: 1.75rem;
-          color: var(--primary-dark);
+          color: var(--heading-color);
           margin-bottom: 8px;
           letter-spacing: -0.01em;
         }
@@ -231,13 +305,13 @@
           border: 1px solid var(--border);
           border-radius: 18px;
           padding: 26px 24px;
-          box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
-          transition: transform 0.18s ease, box-shadow 0.18s ease;
+          box-shadow: var(--card-shadow);
+          transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.2s ease, border-color 0.2s ease;
         }
 
         .feature-card:hover {
           transform: translateY(-3px);
-          box-shadow: 0 10px 24px rgba(46, 125, 50, 0.08);
+          box-shadow: var(--card-hover-shadow);
         }
 
         .feature-icon {
@@ -255,7 +329,7 @@
 
         .feature-card h3 {
           font-size: 1.1rem;
-          color: var(--primary-dark);
+          color: var(--heading-color);
           margin-bottom: 8px;
         }
 
@@ -270,7 +344,8 @@
           border: 1px solid var(--border);
           border-radius: 22px;
           padding: 36px 32px;
-          box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+          box-shadow: var(--card-shadow);
+          transition: background-color 0.2s ease, border-color 0.2s ease;
         }
 
         .engine-steps {
@@ -285,6 +360,7 @@
           border: 1px solid var(--border);
           border-radius: 14px;
           padding: 18px 16px;
+          transition: background-color 0.2s ease, border-color 0.2s ease;
         }
 
         .step-num {
@@ -294,7 +370,7 @@
           width: 28px;
           height: 28px;
           border-radius: 50%;
-          background: var(--primary);
+          background: #2e7d32;
           color: #ffffff;
           font-size: 0.85rem;
           font-weight: 700;
@@ -303,7 +379,7 @@
 
         .step-item h4 {
           font-size: 0.98rem;
-          color: var(--primary-dark);
+          color: var(--heading-color);
           margin-bottom: 6px;
         }
 
@@ -322,17 +398,18 @@
         }
 
         .info-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--primary-dark);
-    }
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          background: var(--card);
+          border: 1px solid var(--border);
+          padding: 8px 16px;
+          border-radius: 999px;
+          font-size: 0.9rem;
+          font-weight: 600;
+          color: var(--heading-color);
+          transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
 
         /* Footer */
         .footer {
@@ -343,6 +420,7 @@
           text-align: center;
           color: var(--muted);
           font-size: 0.9rem;
+          transition: background-color 0.2s ease, border-color 0.2s ease;
         }
 
         .footer-links {
@@ -363,6 +441,9 @@
         }
 
         @media (max-width: 860px) {
+          .nav-links {
+            display: none;
+          }
           .grid {
             grid-template-columns: repeat(2, 1fr);
           }
@@ -372,9 +453,6 @@
         }
 
         @media (max-width: 600px) {
-          .nav-links {
-            display: none;
-          }
           .hero-card {
             padding: 40px 22px;
           }
@@ -392,23 +470,37 @@
     </style>
 
     <!-- Browser Tab Favicon & Apple Touch Icon -->
-    <link rel="icon" type="image/png" href="assets/images/app_logo.png" />
-    <link rel="apple-touch-icon" href="assets/images/app_logo.png" />
+    <link rel="icon" type="image/png" href="assets/images/app_logo.png"/>
+    <link rel="apple-touch-icon" href="assets/images/app_logo.png"/>
 
     <!-- URL Link Preview (Open Graph / Viber, Messenger, WhatsApp, Discord, LinkedIn) -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Kipos Care" />
-    <meta property="og:title" content="Kipos Care — Smart Weather-Adaptive Plant Care" />
-    <meta property="og:description" content="Dynamic watering schedules tailored to each pot's microclimate, soil drainage, shelter exposure, and live local weather." />
-    <meta property="og:url" content="https://gzavlanis.github.io/plant_care_app/" />
-    <meta property="og:image" content="https://gzavlanis.github.io/plant_care_app/assets/images/app_logo.png" />
-    <meta property="og:image:alt" content="Kipos Care App Logo" />
+    <meta property="og:type" content="website"/>
+    <meta property="og:site_name" content="Kipos Care"/>
+    <meta property="og:title" content="Kipos Care — Smart Weather-Adaptive Plant Care"/>
+    <meta property="og:description"
+          content="Dynamic watering schedules tailored to each pot's microclimate, soil drainage, shelter exposure, and live local weather."/>
+    <meta property="og:url" content="https://gzavlanis.github.io/plant_care_app/"/>
+    <meta property="og:image"
+          content="https://gzavlanis.github.io/plant_care_app/assets/images/app_logo.png"/>
+    <meta property="og:image:alt" content="Kipos Care App Logo"/>
 
     <!-- X / Twitter Card Preview -->
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Kipos Care — Smart Weather-Adaptive Plant Care" />
-    <meta name="twitter:description" content="Dynamic watering schedules tailored to each pot's microclimate and live local weather." />
-    <meta name="twitter:image" content="https://gzavlanis.github.io/plant_care_app/assets/images/app_logo.png" />
+    <meta name="twitter:card" content="summary"/>
+    <meta name="twitter:title" content="Kipos Care — Smart Weather-Adaptive Plant Care"/>
+    <meta name="twitter:description"
+          content="Dynamic watering schedules tailored to each pot's microclimate and live local weather."/>
+    <meta name="twitter:image"
+          content="https://gzavlanis.github.io/plant_care_app/assets/images/app_logo.png"/>
+
+    <!-- Prevent flash of wrong theme before first paint -->
+    <script>
+        (function () {
+          var savedTheme = localStorage.getItem('kipos_site_theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = savedTheme || (prefersDark ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
 </head>
 <body>
 <nav class="navbar">
@@ -417,11 +509,24 @@
             <img src="assets/images/app_logo.png" alt="Kipos Care Logo"/>
             <span>Kipos Care</span>
         </a>
-        <div class="nav-links">
-            <a href="#features">Features</a>
-            <a href="#how-it-works">How It Works</a>
-            <a href="docs/privacy-policy.html">Privacy Policy</a>
-            <a href="docs/delete-account.html">Account Deletion</a>
+        <div class="nav-right">
+            <div class="nav-links">
+                <a href="#features" data-i18n="nav_features">Features</a>
+                <a href="#how-it-works" data-i18n="nav_how">How It Works</a>
+                <a href="docs/privacy-policy.html" data-i18n="nav_privacy">Privacy Policy</a>
+                <a href="docs/delete-account.html" data-i18n="nav_delete">Account Deletion</a>
+            </div>
+            <div class="nav-controls">
+                <button type="button" id="langToggle" class="toggle-btn"
+                        aria-label="Switch language">
+                    <span id="langFlag">🇬🇷</span>
+                    <span id="langLabel">ΕΛ</span>
+                </button>
+                <button type="button" id="themeToggle" class="toggle-btn theme-btn"
+                        aria-label="Toggle dark mode">
+                    <span id="themeIcon">🌙</span>
+                </button>
+            </div>
         </div>
     </div>
 </nav>
@@ -431,19 +536,19 @@
         <div class="hero-logo">
             <img src="assets/images/app_logo.png" alt="Kipos Care App Icon"/>
         </div>
-        <span class="pill-tag">Flutter &amp; Firebase &bull; Weather-Adaptive Plant Care</span>
-        <h1>Water Smarter, Not on a Rigid Timer</h1>
-        <p class="subtitle">
+        <span class="pill-tag" data-i18n="hero_tag">Flutter &amp; Firebase &bull; Weather-Adaptive Plant Care</span>
+        <h1 data-i18n="hero_title">Water Smarter, Not on a Rigid Timer</h1>
+        <p class="subtitle" data-i18n="hero_subtitle">
             Kipos Care calculates dynamic watering schedules tailored to each pot's microclimate,
             soil drainage, shelter exposure, and real-time local weather.
         </p>
         <div class="cta-group">
             <a href="https://github.com/gzavlanis/plant_care_app/releases"
                class="btn btn-white">
-                <span>📱</span> Download APK (Releases)
+                <span>📱</span> <span data-i18n="cta_apk">Download APK (Releases)</span>
             </a>
             <a href="https://github.com/gzavlanis/plant_care_app" class="btn btn-outline">
-                <span>💻</span> View Source on GitHub
+                <span>💻</span> <span data-i18n="cta_github">View Source on GitHub</span>
             </a>
         </div>
     </div>
@@ -452,52 +557,59 @@
 <main>
     <section id="features" class="section">
         <div class="section-header">
-            <h2>Built for Real-World Plant Care</h2>
-            <p>Every pot dries out at a different rate. Kipos Care adapts automatically to your
+            <h2 data-i18n="features_title">Built for Real-World Plant Care</h2>
+            <p data-i18n="features_subtitle">Every pot dries out at a different rate. Kipos Care
+                adapts automatically to your
                 environment and routine.</p>
         </div>
 
         <div class="grid">
             <article class="feature-card">
                 <div class="feature-icon">🌦️</div>
-                <h3>Weather-Adaptive Engine</h3>
-                <p>Adjusts watering intervals dynamically using live local weather
+                <h3 data-i18n="feat1_title">Weather-Adaptive Engine</h3>
+                <p data-i18n="feat1_desc">Adjusts watering intervals dynamically using live local
+                    weather
                     conditions—accelerating reminders during heatwaves and extending them in cool,
                     humid spells.</p>
             </article>
 
             <article class="feature-card">
                 <div class="feature-icon">🪴</div>
-                <h3>Pot &amp; Soil Microclimate</h3>
-                <p>Accounts for evaporation differences between breathable terracotta and plastic
+                <h3 data-i18n="feat2_title">Pot &amp; Soil Microclimate</h3>
+                <p data-i18n="feat2_desc">Accounts for evaporation differences between breathable
+                    terracotta and plastic
                     pots, substrate drainage, and sheltered vs. exposed placement.</p>
             </article>
 
             <article class="feature-card">
                 <div class="feature-icon">📅</div>
-                <h3>Synchronized Care Calendar</h3>
-                <p>Visualize upcoming, due, and overdue watering tasks across your entire collection
+                <h3 data-i18n="feat3_title">Synchronized Care Calendar</h3>
+                <p data-i18n="feat3_desc">Visualize upcoming, due, and overdue watering tasks across
+                    your entire collection
                     in an interactive monthly and daily schedule.</p>
             </article>
 
             <article class="feature-card">
                 <div class="feature-icon">🔔</div>
-                <h3>Reliable Background Reminders</h3>
-                <p>Scheduled local notifications keep you on track even when the app is closed, so
+                <h3 data-i18n="feat4_title">Reliable Background Reminders</h3>
+                <p data-i18n="feat4_desc">Scheduled local notifications keep you on track even when
+                    the app is closed, so
                     sensitive seedlings and indoor plants are never forgotten.</p>
             </article>
 
             <article class="feature-card">
                 <div class="feature-icon">☁️</div>
-                <h3>Guest-First &amp; Cloud Sync</h3>
-                <p>Start tracking immediately without registration, then link an Email or Google
+                <h3 data-i18n="feat5_title">Guest-First &amp; Cloud Sync</h3>
+                <p data-i18n="feat5_desc">Start tracking immediately without registration, then link
+                    an Email or Google
                     account anytime to merge and sync your collection across devices.</p>
             </article>
 
             <article class="feature-card">
                 <div class="feature-icon">🌍</div>
-                <h3>Multi-Language &amp; Adaptive UI</h3>
-                <p>Full Light &amp; Dark mode support with built-in localization in English, Greek,
+                <h3 data-i18n="feat6_title">Multi-Language &amp; Adaptive UI</h3>
+                <p data-i18n="feat6_desc">Full Light &amp; Dark mode support with built-in
+                    localization in English, Greek,
                     French, German, Italian, and Spanish.</p>
             </article>
         </div>
@@ -506,32 +618,37 @@
     <section id="how-it-works" class="section">
         <div class="engine-box">
             <div class="section-header" style="margin-bottom: 0;">
-                <h2>How the Smart Schedule Works</h2>
-                <p>Four inputs combine to compute each plant's effective watering interval.</p>
+                <h2 data-i18n="how_title">How the Smart Schedule Works</h2>
+                <p data-i18n="how_subtitle">Four inputs combine to compute each plant's effective
+                    watering interval.</p>
             </div>
 
             <div class="engine-steps">
                 <div class="step-item">
                     <span class="step-num">1</span>
-                    <h4>Species Baseline</h4>
-                    <p>Start with the plant's natural hydration profile and preferred moisture
+                    <h4 data-i18n="step1_title">Species Baseline</h4>
+                    <p data-i18n="step1_desc">Start with the plant's natural hydration profile and
+                        preferred moisture
                         cycle.</p>
                 </div>
                 <div class="step-item">
                     <span class="step-num">2</span>
-                    <h4>Container &amp; Mix</h4>
-                    <p>Factor in pot material and soil mix retention or fast-draining
+                    <h4 data-i18n="step2_title">Container &amp; Mix</h4>
+                    <p data-i18n="step2_desc">Factor in pot material and soil mix retention or
+                        fast-draining
                         properties.</p>
                 </div>
                 <div class="step-item">
                     <span class="step-num">3</span>
-                    <h4>Exposure &amp; Shelter</h4>
-                    <p>Distinguish between indoor/covered spots and open outdoor exposure.</p>
+                    <h4 data-i18n="step3_title">Exposure &amp; Shelter</h4>
+                    <p data-i18n="step3_desc">Distinguish between indoor/covered spots and open
+                        outdoor exposure.</p>
                 </div>
                 <div class="step-item">
                     <span class="step-num">4</span>
-                    <h4>Live Local Weather</h4>
-                    <p>Recalculate the next due date automatically as local temperatures and
+                    <h4 data-i18n="step4_title">Live Local Weather</h4>
+                    <p data-i18n="step4_desc">Recalculate the next due date automatically as local
+                        temperatures and
                         conditions shift.</p>
                 </div>
             </div>
@@ -540,8 +657,9 @@
 
     <section class="section" style="text-align: center;">
         <div class="section-header" style="margin-bottom: 12px;">
-            <h2>Supported Languages &amp; Platforms</h2>
-            <p>Designed with responsive layouts for mobile and desktop screens.</p>
+            <h2 data-i18n="platforms_title">Supported Languages &amp; Platforms</h2>
+            <p data-i18n="platforms_subtitle">Designed with responsive layouts for mobile and
+                desktop screens.</p>
         </div>
         <div class="badges-row">
         <span class="info-pill">
@@ -612,12 +730,164 @@
 
 <footer class="footer">
     <div class="footer-links">
-        <a href="docs/privacy-policy.html">Privacy Policy</a>
-        <a href="docs/delete-account.html">Account Deletion</a>
-        <a href="https://github.com/gzavlanis/plant_care_app">GitHub Repository</a>
-        <a href="mailto:gzavlanis@gmail.com">Contact Support</a>
+        <a href="docs/privacy-policy.html" data-i18n="footer_privacy">Privacy Policy</a>
+        <a href="docs/delete-account.html" data-i18n="footer_delete">Account Deletion</a>
+        <a href="https://github.com/gzavlanis/plant_care_app" data-i18n="footer_github">GitHub
+            Repository</a>
+        <a href="mailto:gzavlanis@gmail.com" data-i18n="footer_support">Contact Support</a>
     </div>
-    <p>&copy; 2026 Kipos Care &bull; Developed by Georgios Zavlanis</p>
+    <p data-i18n="footer_copy">&copy; 2026 Kipos Care &bull; Developed by Georgios Zavlanis</p>
 </footer>
+
+<script>
+    (function () {
+      const translations = {
+        en: {
+          page_title: "Kipos Care — Smart Weather-Adaptive Plant Care",
+          nav_features: "Features",
+          nav_how: "How It Works",
+          nav_privacy: "Privacy Policy",
+          nav_delete: "Account Deletion",
+          hero_tag: "Flutter & Firebase • Weather-Adaptive Plant Care",
+          hero_title: "Water Smarter, Not on a Rigid Timer",
+          hero_subtitle: "Kipos Care calculates dynamic watering schedules tailored to each pot's microclimate, soil drainage, shelter exposure, and real-time local weather.",
+          cta_apk: "Download APK (Releases)",
+          cta_github: "View Source on GitHub",
+          features_title: "Built for Real-World Plant Care",
+          features_subtitle: "Every pot dries out at a different rate. Kipos Care adapts automatically to your environment and routine.",
+          feat1_title: "Weather-Adaptive Engine",
+          feat1_desc: "Adjusts watering intervals dynamically using live local weather conditions—accelerating reminders during heatwaves and extending them in cool, humid spells.",
+          feat2_title: "Pot & Soil Microclimate",
+          feat2_desc: "Accounts for evaporation differences between breathable terracotta and plastic pots, substrate drainage, and sheltered vs. exposed placement.",
+          feat3_title: "Synchronized Care Calendar",
+          feat3_desc: "Visualize upcoming, due, and overdue watering tasks across your entire collection in an interactive monthly and daily schedule.",
+          feat4_title: "Reliable Background Reminders",
+          feat4_desc: "Scheduled local notifications keep you on track even when the app is closed, so sensitive seedlings and indoor plants are never forgotten.",
+          feat5_title: "Guest-First & Cloud Sync",
+          feat5_desc: "Start tracking immediately without registration, then link an Email or Google account anytime to merge and sync your collection across devices.",
+          feat6_title: "Multi-Language & Adaptive UI",
+          feat6_desc: "Full Light & Dark mode support with built-in localization in English, Greek, French, German, Italian, and Spanish.",
+          how_title: "How the Smart Schedule Works",
+          how_subtitle: "Four inputs combine to compute each plant's effective watering interval.",
+          step1_title: "Species Baseline",
+          step1_desc: "Start with the plant's natural hydration profile and preferred moisture cycle.",
+          step2_title: "Container & Mix",
+          step2_desc: "Factor in pot material and soil mix retention or fast-draining properties.",
+          step3_title: "Exposure & Shelter",
+          step3_desc: "Distinguish between indoor/covered spots and open outdoor exposure.",
+          step4_title: "Live Local Weather",
+          step4_desc: "Recalculate the next due date automatically as local temperatures and conditions shift.",
+          platforms_title: "Supported Languages & Platforms",
+          platforms_subtitle: "Designed with responsive layouts for mobile and desktop screens.",
+          footer_privacy: "Privacy Policy",
+          footer_delete: "Account Deletion",
+          footer_github: "GitHub Repository",
+          footer_support: "Contact Support",
+          footer_copy: "© 2026 Kipos Care • Developed by Georgios Zavlanis"
+        },
+        el: {
+          page_title: "Kipos Care — Έξυπνη Φροντίδα Φυτών Προσαρμοσμένη στον Καιρό",
+          nav_features: "Δυνατότητες",
+          nav_how: "Πώς Λειτουργεί",
+          nav_privacy: "Πολιτική Απορρήτου",
+          nav_delete: "Διαγραφή Λογαριασμού",
+          hero_tag: "Flutter & Firebase • Φροντίδα Φυτών Προσαρμοσμένη στον Καιρό",
+          hero_title: "Ποτίστε Έξυπνα, Όχι με Σταθερό Ρολόι",
+          hero_subtitle: "Το Kipos Care υπολογίζει δυναμικά προγράμματα ποτίσματος προσαρμοσμένα στο μικροκλίμα κάθε γλάστρας, την αποστράγγιση του υποστρώματος, την έκθεση στη βροχή και τον τοπικό καιρό σε πραγματικό χρόνο.",
+          cta_apk: "Λήψη APK (Releases)",
+          cta_github: "Πηγαίος Κώδικας στο GitHub",
+          features_title: "Σχεδιασμένο για Πραγματικές Συνθήκες",
+          features_subtitle: "Κάθε γλάστρα στεγνώνει με διαφορετικό ρυθμό. Το Kipos Care προσαρμόζεται αυτόματα στο περιβάλλον και τη ρουτίνα σας.",
+          feat1_title: "Μηχανή Προσαρμογής στον Καιρό",
+          feat1_desc: "Προσαρμόζει δυναμικά τα διαστήματα ποτίσματος με βάση τις τοπικές καιρικές συνθήκες — επιταχύνοντας τις υπενθυμίσεις στους καύσωνες και επεκτείνοντάς τες σε δροσερές, υγρές περιόδους.",
+          feat2_title: "Μικροκλίμα Γλάστρας & Εδάφους",
+          feat2_desc: "Λαμβάνει υπόψη τη διαφορά εξάτμισης μεταξύ πήλινης και πλαστικής γλάστρας, την αποστράγγιση του υποστρώματος και το αν το φυτό είναι στεγασμένο ή εκτεθειμένο.",
+          feat3_title: "Συγχρονισμένο Ημερολόγιο Φροντίδας",
+          feat3_desc: "Δείτε τα επερχόμενα, σημερινά και εκπρόθεσμα ποτίσματα ολόκληρης της συλλογής σας σε ένα διαδραστικό μηνιαίο και ημερήσιο πρόγραμμα.",
+          feat4_title: "Αξιόπιστες Ειδοποιήσεις Υποβάθρου",
+          feat4_desc: "Οι προγραμματισμένες τοπικές ειδοποιήσεις σάς κρατούν σε πρόγραμμα ακόμα και όταν η εφαρμογή είναι κλειστή, ώστε ευαίσθητα σπορόφυτα και φυτά εσωτερικού χώρου να μην ξεχνιούνται ποτέ.",
+          feat5_title: "Άμεση Χρήση (Guest) & Cloud Sync",
+          feat5_desc: "Ξεκινήστε αμέσως χωρίς εγγραφή και συνδέστε οποτεδήποτε λογαριασμό Email ή Google για συγχρονισμό των φυτών σας σε όλες τις συσκευές.",
+          feat6_title: "Πολυγλωσσικό & Προσαρμοστικό UI",
+          feat6_desc: "Πλήρης υποστήριξη Φωτεινού & Σκούρου θέματος με ενσωματωμένη μετάφραση σε Ελληνικά, Αγγλικά, Γαλλικά, Γερμανικά, Ιταλικά και Ισπανικά.",
+          how_title: "Πώς Λειτουργεί το Έξυπνο Πρόγραμμα",
+          how_subtitle: "Τέσσερις παράμετροι συνδυάζονται για τον υπολογισμό του ιδανικού διαστήματος ποτίσματος.",
+          step1_title: "Βάση Είδους",
+          step1_desc: "Ξεκινά από το φυσικό προφίλ ενυδάτωσης και τον προτιμώμενο κύκλο υγρασίας του φυτού.",
+          step2_title: "Γλάστρα & Υπόστρωμα",
+          step2_desc: "Υπολογίζει το υλικό της γλάστρας και την κατακράτηση ή αποστράγγιση του χώματος.",
+          step3_title: "Έκθεση & Στέγαση",
+          step3_desc: "Διαχωρίζει τους εσωτερικούς/στεγασμένους χώρους από την ανοιχτή έκθεση στον ήλιο και τη βροχή.",
+          step4_title: "Ζωντανός Τοπικός Καιρός",
+          step4_desc: "Επανυπολογίζει αυτόματα την επόμενη ημερομηνία ποτίσματος καθώς αλλάζουν οι θερμοκρασίες.",
+          platforms_title: "Υποστηριζόμενες Γλώσσες & Πλατφόρμες",
+          platforms_subtitle: "Σχεδιασμένο με προσαρμοστική διάταξη για κινητά και υπολογιστές.",
+          footer_privacy: "Πολιτική Απορρήτου",
+          footer_delete: "Διαγραφή Λογαριασμού",
+          footer_github: "Αποθετήριο GitHub",
+          footer_support: "Επικοινωνία & Υποστήριξη",
+          footer_copy: "© 2026 Kipos Care • Ανάπτυξη: Γεώργιος Ζαβλάνης"
+        }
+      };
+
+      const langToggle = document.getElementById('langToggle');
+      const langFlag = document.getElementById('langFlag');
+      const langLabel = document.getElementById('langLabel');
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = document.getElementById('themeIcon');
+
+      function applyLanguage(lang) {
+        const dict = translations[lang] || translations.en;
+        document.documentElement.setAttribute('lang', lang);
+        document.title = dict.page_title;
+
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key]) {
+            el.textContent = dict[key];
+          }
+        });
+
+        // Το κουμπί δείχνει τη γλώσσα στην οποία θα μεταβεί ο χρήστης
+        if (lang === 'el') {
+          langFlag.textContent = '🇬🇧';
+          langLabel.textContent = 'EN';
+        } else {
+          langFlag.textContent = '🇬🇷';
+          langLabel.textContent = 'ΕΛ';
+        }
+
+        localStorage.setItem('kipos_site_lang', lang);
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
+        themeToggle.setAttribute(
+          'aria-label',
+          theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+        );
+        localStorage.setItem('kipos_site_theme', theme);
+      }
+
+      // Αρχικοποίηση θέματος & γλώσσας
+      const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+      applyTheme(currentTheme);
+
+      const savedLang = localStorage.getItem('kipos_site_lang');
+      const browserLang = (navigator.language || '').toLowerCase().startsWith('el') ? 'el' : 'en';
+      applyLanguage(savedLang || browserLang);
+
+      langToggle.addEventListener('click', function () {
+        const activeLang = document.documentElement.getAttribute('lang') === 'el' ? 'el' : 'en';
+        applyLanguage(activeLang === 'en' ? 'el' : 'en');
+      });
+
+      themeToggle.addEventListener('click', function () {
+        const activeTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        applyTheme(activeTheme === 'light' ? 'dark' : 'light');
+      });
+    })();
+</script>
 </body>
 </html>

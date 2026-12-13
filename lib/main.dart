@@ -1541,11 +1541,13 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
             HapticFeedback.heavyImpact();
           }
 
+          final deletedName = plant.localizedName(context);
+
           final bool? shouldDelete = await showDialog<bool>(
             context: context,
             builder: (ctx) => AlertDialog(
               title: Text(l10n.deletePlant),
-              content: Text(l10n.confirmDelete(plant.localizedName(context))),
+              content: Text(l10n.confirmDelete(deletedName)),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop(false),
@@ -1561,7 +1563,6 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
           );
 
           if (shouldDelete == true) {
-            final deletedName = plant.localizedName(context);
             ref.read(plantListProvider.notifier).deletePlant(plant.id);
             showAppSnackBar('${l10n.deletePlant}: $deletedName');
             return true;

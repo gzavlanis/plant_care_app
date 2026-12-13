@@ -4,63 +4,48 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:flutter/foundation.dart';
 import 'package:share_plus/share_plus.dart';
 
 class BackupService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  /// Εξαγωγή όλων των δεδομένων του χρήστη σε JSON αρχείο
+  /// Εξαγωγή όλων των φυτών (μαζί με το ιστορικό φροντίδας τους) σε JSON αρχείο
   Future<void> exportUserBackup() async {
     final user = _auth.currentUser;
     if (user == null) {
       throw Exception('Δεν βρέθηκε συνδεδεμένος χρήστης.');
     }
 
-    // 1. Ανάκτηση συλλογών του χρήστη (προσάρμοσε τα collection names στα δικά σου)
     final plantsSnapshot = await _firestore
         .collection('users')
         .doc(user.uid)
         .collection('plants')
         .get();
 
-    final careLogsSnapshot = await _firestore
-        .collection('users')
-        .doc(user.uid)
-        .collection('care_logs')
-        .get();
-
-    // 2. Μετατροπή των Firestore Timestamps σε ISO-8601 strings για έγκυρο JSON
     final plantsList = plantsSnapshot.docs.map((doc) {
       return {'id': doc.id, ..._sanitizeMap(doc.data())};
     }).toList();
 
-    final logsList = careLogsSnapshot.docs.map((doc) {
-      return {'id': doc.id, ..._sanitizeMap(doc.data())};
-    }).toList();
-
-    // 3. Δομή του Backup payload
     final backupData = {
       'app': 'Kipos Care',
       'schemaVersion': 1,
       'exportedAt': DateTime.now().toIso8601String(),
       'userId': user.uid,
-      'data': {'plants': plantsList, 'care_logs': logsList},
+      'data': {'plants': plantsList},
     };
 
     final jsonString = const JsonEncoder.withIndent('  ').convert(backupData);
-
-    // 4. Δημιουργία προσωρινού αρχείου με ημερομηνία στο όνομα
-    final tempDir = await getTemporaryDirectory();
+    final bytes = Uint8List.fromList(utf8.encode(jsonString));
     final dateTag = DateTime.now().toIso8601String().split('T').first;
-    final file = File('${tempDir.path}/kipos_care_backup_$dateTag.json');
-    await file.writeAsString(jsonString, encoding: utf8);
+    final fileName = 'kipos_care_backup_$dateTag.json';
 
-    // 5. Άνοιγμα του Android Share / Save sheet (Downloads, Drive, Files κ.λπ.)
     await SharePlus.instance.share(
       ShareParams(
-        files: [XFile(file.path, mimeType: 'application/json')],
+        files: [
+          XFile.fromData(bytes, name: fileName, mimeType: 'application/json'),
+        ],
         subject: 'Kipos Care Backup ($dateTag)',
       ),
     );
@@ -78,12 +63,19 @@ class BackupService {
       allowedExtensions: ['json'],
     );
 
-    if (result.isEmpty || result.single.path == null) {
+    if (result.isEmpty) {
       return 0; // Ο χρήστης ακύρωσε την επιλογή
     }
 
-    final file = File(result.single.path!);
-    final content = await file.readAsString(encoding: utf8);
+    final picked = result.single;
+    final String content;
+
+    if (!kIsWeb && picked.path != null) {
+      content = await File(picked.path!).readAsString(encoding: utf8);
+    } else {
+      content = await picked.xFile.readAsString();
+    }
+
     final Map<String, dynamic> decoded = jsonDecode(content);
 
     if (decoded['app'] != 'Kipos Care' || decoded['data'] == null) {
@@ -96,14 +88,11 @@ class BackupService {
         .map((e) => Map<String, dynamic>.from(e as Map))
         .toList();
 
-    final careLogs = (decoded['data']['care_logs'] as List? ?? [])
-        .map((e) => Map<String, dynamic>.from(e as Map))
-        .toList();
-
     final batch = _firestore.batch();
-    final userDoc = _firestore.collection('users').doc(user.uid);
-    final userPlantsRef = userDoc.collection('plants');
-    final userLogsRef = userDoc.collection('care_logs');
+    final userPlantsRef = _firestore
+        .collection('users')
+        .doc(user.uid)
+        .collection('plants');
 
     for (final plant in plants) {
       final docId = plant['id'] as String?;
@@ -114,15 +103,8 @@ class BackupService {
       batch.set(docRef, data, SetOptions(merge: true));
     }
 
-    for (final log in careLogs) {
-      final docId = log['id'] as String?;
-      final data = Map<String, dynamic>.from(log)..remove('id');
-      final docRef = docId != null ? userLogsRef.doc(docId) : userLogsRef.doc();
-      batch.set(docRef, data, SetOptions(merge: true));
-    }
-
     await batch.commit();
-    return plants.length + careLogs.length;
+    return plants.length;
   }
 
   /// Βοηθητική συνάρτηση για μετατροπή Firestore Timestamp σε String

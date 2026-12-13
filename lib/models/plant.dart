@@ -212,30 +212,29 @@ class Plant {
     );
   }
 
-  bool get needsWater {
-    final nextWateringDate = lastWatered.add(
-      Duration(days: effectiveWateringInterval),
-    );
-    return DateTime.now().isAfter(nextWateringDate);
+  /// Ημερομηνία επόμενου ποτίσματος (κανονικοποιημένη στην αρχή της ημέρας)
+  DateTime get nextWateringDate {
+    final raw = lastWatered.add(Duration(days: effectiveWateringInterval));
+    return DateTime(raw.year, raw.month, raw.day);
   }
 
+  /// Υπολειπόμενες ημερολογιακές ημέρες (0 = σήμερα ή εκπρόθεσμο)
   int get daysUntilWatering {
-    final nextWateringDate = lastWatered.add(
-      Duration(days: effectiveWateringInterval),
-    );
-    final difference = nextWateringDate.difference(DateTime.now()).inDays;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final difference = nextWateringDate.difference(today).inDays;
     return difference < 0 ? 0 : difference;
   }
 
+  /// True όταν απομένουν 0 μέρες (σήμερα) ή λιγότερες (εκπρόθεσμο)
+  bool get needsWater => daysUntilWatering <= 0;
+
   double get hydrationLevel {
-    final totalDuration = Duration(days: effectiveWateringInterval).inSeconds;
-    if (totalDuration == 0) return 0.0;
+    if (needsWater) return 0.0;
+    final totalDays = effectiveWateringInterval;
+    if (totalDays <= 0) return 0.0;
 
-    final elapsed = DateTime.now().difference(lastWatered).inSeconds;
-    final remaining = totalDuration - elapsed;
-
-    if (remaining <= 0) return 0.0;
-    final ratio = remaining / totalDuration;
+    final ratio = daysUntilWatering / totalDays;
     return ratio.clamp(0.0, 1.0);
   }
 

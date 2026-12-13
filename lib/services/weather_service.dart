@@ -147,6 +147,19 @@ class WeatherService {
   /// In-memory τιμές ώστε να τις διαβάζει σύγχρονα το Plant model
   static WeatherSnapshot? latestSnapshot;
 
+  /// Προ-φόρτωση του τελευταίου αποθηκευμένου καιρού πριν το runApp()
+  static Future<void> hydrateFromCache() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final cachedRaw = prefs.getString(_cacheKey);
+      if (cachedRaw != null) {
+        latestSnapshot = WeatherSnapshot.fromJson(
+          json.decode(cachedRaw) as Map<String, dynamic>,
+        );
+      }
+    } catch (_) {}
+  }
+
   static SavedLocation defaultLocationFor(String languageCode) {
     return switch (languageCode) {
       'el' => const SavedLocation(
@@ -228,9 +241,9 @@ class WeatherService {
 
   /// Αναζήτηση πόλης μέσω Open-Meteo Geocoding API
   static Future<List<SavedLocation>> searchCities(
-    String query, {
-    String languageCode = 'en',
-  }) async {
+      String query, {
+        String languageCode = 'en',
+      }) async {
     final q = query.trim();
     if (q.length < 2) return const [];
 
@@ -277,31 +290,32 @@ class WeatherService {
     final prefs = await SharedPreferences.getInstance();
     final loc = await getSavedLocation(languageCode: languageCode);
 
-    if (!forceRefresh) {
-      final cachedRaw = prefs.getString(_cacheKey);
-      if (cachedRaw != null) {
-        try {
-          final cached = WeatherSnapshot.fromJson(
-            json.decode(cachedRaw) as Map<String, dynamic>,
-          );
-          final isSameLoc =
-              (cached.location.latitude - loc.latitude).abs() < 0.01 &&
-              (cached.location.longitude - loc.longitude).abs() < 0.01;
-          if (isSameLoc &&
+    final cachedRaw = prefs.getString(_cacheKey);
+    if (cachedRaw != null) {
+      try {
+        final cached = WeatherSnapshot.fromJson(
+          json.decode(cachedRaw) as Map<String, dynamic>,
+        );
+        final isSameLoc =
+            (cached.location.latitude - loc.latitude).abs() < 0.01 &&
+                (cached.location.longitude - loc.longitude).abs() < 0.01;
+        if (isSameLoc) {
+          latestSnapshot = cached;
+          if (!forceRefresh &&
               DateTime.now().difference(cached.fetchedAt) < _cacheTtl) {
-            latestSnapshot = cached;
             return cached;
           }
-        } catch (_) {}
-      }
+        }
+      } catch (_) {}
     }
 
     final uri = Uri.https('api.open-meteo.com', '/v1/forecast', {
       'latitude': loc.latitude.toString(),
       'longitude': loc.longitude.toString(),
       'current':
-          'temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m',
-      'daily': 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,et0_fao_evapotranspiration,daylight_duration',
+      'temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m',
+      'daily':
+      'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,et0_fao_evapotranspiration,daylight_duration',
       'timezone': 'auto',
       'forecast_days': '6',
     });
@@ -333,7 +347,7 @@ class WeatherService {
             precipitationMm: (precips[i] as num?)?.toDouble() ?? 0.0,
             et0Fao: (et0s[i] as num?)?.toDouble() ?? 3.5,
             daylightHours:
-                ((daylights[i] as num?)?.toDouble() ?? 43200.0) / 3600.0,
+            ((daylights[i] as num?)?.toDouble() ?? 43200.0) / 3600.0,
           ),
         );
       }
@@ -368,8 +382,8 @@ class WeatherNotifier extends AsyncNotifier<WeatherSnapshot?> {
   Future<void> refresh() async {
     final lang = ref.read(localeProvider).languageCode;
     state = const AsyncLoading();
-    state = AsyncData(
-      await WeatherService.fetchWeather(forceRefresh: true, languageCode: lang),
+    state = await AsyncValue.guard(
+          () => WeatherService.fetchWeather(forceRefresh: true, languageCode: lang),
     );
   }
 
@@ -377,13 +391,13 @@ class WeatherNotifier extends AsyncNotifier<WeatherSnapshot?> {
     final lang = ref.read(localeProvider).languageCode;
     await WeatherService.saveLocation(location);
     state = const AsyncLoading();
-    state = AsyncData(
-      await WeatherService.fetchWeather(forceRefresh: true, languageCode: lang),
+    state = await AsyncValue.guard(
+          () => WeatherService.fetchWeather(forceRefresh: true, languageCode: lang),
     );
   }
 }
 
 final weatherProvider =
-    AsyncNotifierProvider<WeatherNotifier, WeatherSnapshot?>(
-      WeatherNotifier.new,
-    );
+AsyncNotifierProvider<WeatherNotifier, WeatherSnapshot?>(
+  WeatherNotifier.new,
+);

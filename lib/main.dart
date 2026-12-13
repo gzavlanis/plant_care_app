@@ -25,6 +25,7 @@ import 'services/weather_service.dart';
 import 'utils/image_helper.dart';
 import 'widgets/add_plant_sheet.dart';
 import 'widgets/animated_intro_overlay.dart';
+import 'widgets/daily_care_summary_card.dart';
 import 'widgets/quick_tour_sheet.dart';
 import 'widgets/weather_forecast_card.dart';
 
@@ -64,6 +65,7 @@ void main() async {
   }
 
   await NotificationService().init();
+  await WeatherService.hydrateFromCache();
   runApp(const ProviderScope(child: PlantTrackerApp()));
 }
 
@@ -485,37 +487,6 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
     );
   }
 
-  Future<void> _waterAllThirsty(
-    BuildContext context,
-    List<Plant> thirstyPlants,
-    AppLocalizations l10n,
-  ) async {
-    if (thirstyPlants.isEmpty) return;
-
-    if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
-      HapticFeedback.mediumImpact();
-    }
-
-    final ids = thirstyPlants.map((p) => p.id).toList();
-    final snapshots = await ref
-        .read(plantListProvider.notifier)
-        .waterMultiplePlants(ids);
-
-    if (!context.mounted || snapshots.isEmpty) return;
-
-    showAppSnackBar(
-      l10n.wateredMultipleSuccess(snapshots.length),
-      duration: const Duration(seconds: 5),
-      action: SnackBarAction(
-        label: l10n.undo,
-        textColor: Colors.yellowAccent,
-        onPressed: () {
-          ref.read(plantListProvider.notifier).restorePlantsBatch(snapshots);
-        },
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     ref.watch(weatherProvider);
@@ -529,7 +500,6 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final isDesktop = MediaQuery.sizeOf(context).width >= 720;
-    final thirstyPlants = plants.where((p) => p.needsWater).toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -989,82 +959,34 @@ class _PlantListScreenState extends ConsumerState<PlantListScreen> {
                 ),
               ),
 
-              // 3. Κάρτα Καιρού & 6ήμερης Πρόγνωσης
-              const SliverToBoxAdapter(
+              // 3. Κάρτα Καιρού & Σημερινή Φροντίδα (Δίπλα-δίπλα σε Desktop, Κάθετα σε Mobile)
+              SliverToBoxAdapter(
                 child: Padding(
-                  padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
-                  child: WeatherForecastCard(),
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                  child: allPlants.isEmpty
+                      ? const WeatherForecastCard()
+                      : isDesktop
+                      ? IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: const [
+                              Expanded(child: WeatherForecastCard()),
+                              SizedBox(width: 14),
+                              Expanded(child: DailyCareSummaryCard()),
+                            ],
+                          ),
+                        )
+                      : const Column(
+                          children: [
+                            WeatherForecastCard(),
+                            SizedBox(height: 10),
+                            DailyCareSummaryCard(),
+                          ],
+                        ),
                 ),
               ),
 
-              // 4. Banner «Πότισμα όλων»
-              if (thirstyPlants.isNotEmpty)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? Colors.orange.shade900.withValues(alpha: 0.25)
-                            : Colors.orange.shade50,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: isDark
-                              ? Colors.orange.shade700.withValues(alpha: 0.6)
-                              : Colors.orange.shade200,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.water_drop,
-                            size: 20,
-                            color: isDark
-                                ? Colors.orange.shade300
-                                : Colors.orange.shade800,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              l10n.thirstyCountText(thirstyPlants.length),
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: isDark
-                                    ? Colors.orange.shade200
-                                    : Colors.orange.shade900,
-                              ),
-                            ),
-                          ),
-                          FilledButton.tonalIcon(
-                            style: FilledButton.styleFrom(
-                              visualDensity: VisualDensity.compact,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                              ),
-                            ),
-                            onPressed: () =>
-                                _waterAllThirsty(context, thirstyPlants, l10n),
-                            icon: const Icon(Icons.done_all, size: 16),
-                            label: Text(
-                              l10n.waterAllBtn(thirstyPlants.length),
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-
-              // 5. Λίστα, Πλέγμα ή Welcome Empty State
+              // 4. Λίστα, Πλέγμα ή Welcome Empty State
               if (plants.isEmpty && allPlants.isEmpty)
                 SliverToBoxAdapter(
                   child: Padding(

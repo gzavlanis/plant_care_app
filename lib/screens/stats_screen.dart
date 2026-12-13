@@ -6,12 +6,14 @@ import 'package:material_ui/material_ui.dart';
 import '../controllers/plant_controller.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../models/plant.dart';
+import '../services/weather_service.dart';
 
 class StatsScreen extends ConsumerWidget {
   const StatsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(weatherProvider);
     final plants = ref.watch(plantListProvider);
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -40,9 +42,9 @@ class StatsScreen extends ConsumerWidget {
     final hydratedCount = totalPlants - thirstyCount;
 
     final avgInterval =
-    (plants.fold<int>(0, (sum, p) => sum + p.wateringIntervalDays) /
-        totalPlants)
-        .toStringAsFixed(1);
+        (plants.fold<int>(0, (sum, p) => sum + p.effectiveWateringInterval) /
+                totalPlants)
+            .toStringAsFixed(1);
     final daysSuffix = l10n.statsDaysShort;
 
     final locationCounts = <PlantLocation, int>{};
@@ -52,7 +54,7 @@ class StatsScreen extends ConsumerWidget {
 
     final maxLocationCount = locationCounts.values.fold<int>(
       0,
-          (max, c) => c > max ? c : max,
+      (max, c) => c > max ? c : max,
     );
 
     final hydrationCard = _buildHydrationChartCard(
@@ -144,12 +146,12 @@ class StatsScreen extends ConsumerWidget {
   }
 
   Widget _buildHydrationChartCard(
-      BuildContext context, {
-        required AppLocalizations l10n,
-        required bool isDark,
-        required int hydratedCount,
-        required int thirstyCount,
-      }) {
+    BuildContext context, {
+    required AppLocalizations l10n,
+    required bool isDark,
+    required int hydratedCount,
+    required int thirstyCount,
+  }) {
     return Card(
       elevation: 0,
       margin: EdgeInsets.zero,
@@ -167,10 +169,7 @@ class StatsScreen extends ConsumerWidget {
           children: [
             Text(
               l10n.hydrationState,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             SizedBox(
@@ -223,12 +222,12 @@ class StatsScreen extends ConsumerWidget {
   }
 
   Widget _buildLocationChartCard(
-      BuildContext context, {
-        required AppLocalizations l10n,
-        required bool isDark,
-        required Map<PlantLocation, int> locationCounts,
-        required double maxY,
-      }) {
+    BuildContext context, {
+    required AppLocalizations l10n,
+    required bool isDark,
+    required Map<PlantLocation, int> locationCounts,
+    required double maxY,
+  }) {
     final locationLegend = PlantLocation.values
         .map((loc) => loc.localizedLabel(context))
         .join(' • ');
@@ -251,10 +250,7 @@ class StatsScreen extends ConsumerWidget {
           children: [
             Text(
               l10n.plantsByLocation,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 20),
             SizedBox(
@@ -353,12 +349,12 @@ class StatsScreen extends ConsumerWidget {
   }
 
   Widget _buildMetricCard(
-      BuildContext context, {
-        required String title,
-        required String value,
-        required IconData icon,
-        required Color color,
-      }) {
+    BuildContext context, {
+    required String title,
+    required String value,
+    required IconData icon,
+    required Color color,
+  }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Expanded(
       child: Container(

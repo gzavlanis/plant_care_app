@@ -10,6 +10,7 @@ import '../models/plant.dart';
 import '../services/firestore_plant_service.dart';
 import '../services/notification_service.dart';
 import '../services/plant_storage_service.dart';
+import '../services/weather_service.dart';
 import 'auth_controller.dart';
 
 final storageServiceProvider = Provider<PlantStorageService>((ref) {
@@ -198,7 +199,13 @@ class PlantNotifier extends Notifier<List<Plant>> {
   int _computeCalibratedBaseInterval(Plant plant, DateTime now) {
     if (!plant.isSmartMode) return plant.wateringIntervalDays;
 
-    final actualDays = now.difference(plant.lastWatered).inDays;
+    final today = DateTime(now.year, now.month, now.day);
+    final lastDay = DateTime(
+      plant.lastWatered.year,
+      plant.lastWatered.month,
+      plant.lastWatered.day,
+    );
+    final actualDays = today.difference(lastDay).inDays;
     final predictedDays = plant.effectiveWateringInterval;
 
     // Αγνοούμε αυθημερόν διπλά πατήματα (< 1 ημέρα) ή ακραίες απουσίες (> 2x πρόβλεψη)
@@ -212,9 +219,13 @@ class PlantNotifier extends Notifier<List<Plant>> {
     }
 
     if (plant.wateringHistory.isNotEmpty) {
-      final prevInterval = plant.lastWatered
-          .difference(plant.wateringHistory.first)
-          .inDays;
+      final prevWatered = plant.wateringHistory.first;
+      final prevDay = DateTime(
+        prevWatered.year,
+        prevWatered.month,
+        prevWatered.day,
+      );
+      final prevInterval = lastDay.difference(prevDay).inDays;
       final prevDiff = prevInterval - predictedDays;
 
       if (diff <= -2 && prevDiff <= -1) {
@@ -434,6 +445,7 @@ final plantListProvider = NotifierProvider<PlantNotifier, List<Plant>>(
 
 // 5. Σύνθετος Computed Provider: Filter + Search + Sort
 final filteredPlantsProvider = Provider<List<Plant>>((ref) {
+  ref.watch(weatherProvider);
   final plants = ref.watch(plantListProvider);
   final filter = ref.watch(plantFilterProvider);
   final sort = ref.watch(plantSortProvider);

@@ -103,29 +103,12 @@ class AuthService {
     );
   }
 
-  /// Σύνδεση ή εγγραφή μέσω Google:
+  /// Σύνδεση ή εγγραφή μέσω Google (Web Popup + Mobile Native GoogleSignIn):
   /// - Εντοπίζει αυτόματα υπάρχοντα λογαριασμό με το ίδιο email (διατηρώντας τα cloud δεδομένα)
   /// - Αν είναι νέος χρήστης, αναβαθμίζει τον τρέχοντα Guest λογαριασμό
   /// - Επιστρέφει false αν ο χρήστης ακύρωσε το παράθυρο επιλογής λογαριασμού
   Future<bool> signInWithGoogle() async {
     if (!isGoogleSignInSupported) return false;
-
-    await _ensureGoogleInitialized();
-
-    final GoogleSignInAccount googleUser;
-    try {
-      googleUser = await GoogleSignIn.instance.authenticate();
-    } on GoogleSignInException catch (e) {
-      if (e.code == GoogleSignInExceptionCode.canceled) {
-        return false; // Ο χρήστης έκλεισε το παράθυρο επιλογής λογαριασμού
-      }
-      rethrow;
-    }
-
-    final idToken = googleUser.authentication.idToken;
-    final OAuthCredential credential = GoogleAuthProvider.credential(
-      idToken: idToken,
-    );
 
     final previousUser = _auth.currentUser;
     final previousGuestUid = (previousUser != null && previousUser.isAnonymous)
@@ -146,21 +129,69 @@ class AuthService {
     }
 
     UserCredential result;
-    if (previousUser != null && previousUser.isAnonymous) {
+    String? fallbackGoogleName;
+
+    if (kIsWeb) {
+      final provider = GoogleAuthProvider();
+      provider.setCustomParameters({'prompt': 'select_account'});
+
       try {
-        // Αν είναι νέος χρήστης, αναβαθμίζουμε τον Guest λογαριασμό στο ίδιο uid
-        result = await previousUser.linkWithCredential(credential);
-      } on FirebaseAuthException catch (e) {
-        if (e.code == 'credential-already-in-use' ||
-            e.code == 'email-already-in-use') {
-          // Υπάρχει ήδη λογαριασμός με αυτό το Google / Gmail -> συνδεόμαστε σε αυτόν
-          result = await _auth.signInWithCredential(credential);
+        if (previousUser != null && previousUser.isAnonymous) {
+          try {
+            result = await previousUser.linkWithPopup(provider);
+          } on FirebaseAuthException catch (e) {
+            if (e.code == 'credential-already-in-use' ||
+                e.code == 'email-already-in-use') {
+              result = await _auth.signInWithPopup(provider);
+            } else {
+              rethrow;
+            }
+          }
         } else {
-          rethrow;
+          result = await _auth.signInWithPopup(provider);
         }
+      } on FirebaseAuthException catch (e) {
+        if (e.code == 'popup-closed-by-user' ||
+            e.code == 'cancelled-popup-request') {
+          return false;
+        }
+        rethrow;
       }
     } else {
-      result = await _auth.signInWithCredential(credential);
+      await _ensureGoogleInitialized();
+
+      final GoogleSignInAccount googleUser;
+      try {
+        googleUser = await GoogleSignIn.instance.authenticate();
+      } on GoogleSignInException catch (e) {
+        if (e.code == GoogleSignInExceptionCode.canceled) {
+          return false; // Ο χρήστης έκλεισε το παράθυρο επιλογής λογαριασμού
+        }
+        rethrow;
+      }
+
+      fallbackGoogleName = googleUser.displayName;
+      final idToken = googleUser.authentication.idToken;
+      final OAuthCredential credential = GoogleAuthProvider.credential(
+        idToken: idToken,
+      );
+
+      if (previousUser != null && previousUser.isAnonymous) {
+        try {
+          // Αν είναι νέος χρήστης, αναβαθμίζουμε τον Guest λογαριασμό στο ίδιο uid
+          result = await previousUser.linkWithCredential(credential);
+        } on FirebaseAuthException catch (e) {
+          if (e.code == 'credential-already-in-use' ||
+              e.code == 'email-already-in-use') {
+            // Υπάρχει ήδη λογαριασμός με αυτό το Google / Gmail -> συνδεόμαστε σε αυτόν
+            result = await _auth.signInWithCredential(credential);
+          } else {
+            rethrow;
+          }
+        }
+      } else {
+        result = await _auth.signInWithCredential(credential);
+      }
     }
 
     final signedInUser = result.user;
@@ -197,8 +228,8 @@ class AuthService {
       };
 
       final existingName = (existingData?['displayName'] as String?)?.trim();
-      final googleName =
-          (signedInUser.displayName ?? googleUser.displayName ?? '').trim();
+      final googleName = (signedInUser.displayName ?? fallbackGoogleName ?? '')
+          .trim();
       if ((existingName == null || existingName.isEmpty) &&
           googleName.isNotEmpty) {
         updates['displayName'] = googleName;
@@ -273,7 +304,7 @@ class AuthService {
 
   /// Αποσύνδεση και άμεση μετάβαση σε νέο Guest session
   Future<void> signOut() async {
-    if (isGoogleSignInSupported) {
+    if (!kIsWeb && isGoogleSignInSupported) {
       try {
         await GoogleSignIn.instance.signOut();
       } catch (_) {}
@@ -309,11 +340,15 @@ class AuthService {
       );
       await user.reauthenticateWithCredential(cred);
     } else if (hasGoogleProvider && isGoogleSignInSupported) {
-      await _ensureGoogleInitialized();
-      final googleUser = await GoogleSignIn.instance.authenticate();
-      final idToken = googleUser.authentication.idToken;
-      final cred = GoogleAuthProvider.credential(idToken: idToken);
-      await user.reauthenticateWithCredential(cred);
+      if (kIsWeb) {
+        await user.reauthenticateWithPopup(GoogleAuthProvider());
+      } else {
+        await _ensureGoogleInitialized();
+        final googleUser = await GoogleSignIn.instance.authenticate();
+        final idToken = googleUser.authentication.idToken;
+        final cred = GoogleAuthProvider.credential(idToken: idToken);
+        await user.reauthenticateWithCredential(cred);
+      }
     }
 
     // 2. Διαγραφή των cloud φυτών του χρήστη από το Firestore
@@ -333,7 +368,7 @@ class AuthService {
 
     // 3. Διαγραφή του χρήστη από το Firebase Auth & νέο Guest session
     await user.delete();
-    if (isGoogleSignInSupported) {
+    if (!kIsWeb && isGoogleSignInSupported) {
       try {
         await GoogleSignIn.instance.signOut();
       } catch (_) {}

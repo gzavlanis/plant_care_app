@@ -71,6 +71,10 @@ class Plant {
   // Smart Watering & Fertilizer Engine Fields
   final bool isSmartMode;
   final String plantType; // standard_houseplant, foliage_tropical, succulent_cactus, flowering_bulb, woody_bonsai
+  final String
+  growthCycle; // 'auto', 'spring_summer', 'autumn_winter', 'evergreen_indoor'
+  final String
+  growthPhase; // 'auto', 'vegetative', 'reproductive', 'storage_hardening'
   final String plantingEnvironment; // 'pot' ή 'in_ground'
   final String
   potType; // plastic, terracotta, glazed_ceramic, fabric, none_ground
@@ -94,6 +98,8 @@ class Plant {
     this.location = PlantLocation.balconySouth,
     this.isSmartMode = false,
     this.plantType = 'standard_houseplant',
+    this.growthCycle = 'auto',
+    this.growthPhase = 'auto',
     this.plantingEnvironment = 'pot',
     this.potType = 'plastic',
     this.soilType = 'balanced_potting',
@@ -117,6 +123,8 @@ class Plant {
     PlantLocation? location,
     bool? isSmartMode,
     String? plantType,
+    String? growthCycle,
+    String? growthPhase,
     String? plantingEnvironment,
     String? potType,
     String? soilType,
@@ -139,6 +147,8 @@ class Plant {
       location: location ?? this.location,
       isSmartMode: isSmartMode ?? this.isSmartMode,
       plantType: plantType ?? this.plantType,
+      growthCycle: growthCycle ?? this.growthCycle,
+      growthPhase: growthPhase ?? this.growthPhase,
       plantingEnvironment: plantingEnvironment ?? this.plantingEnvironment,
       potType: potType ?? this.potType,
       soilType: soilType ?? this.soilType,
@@ -158,6 +168,77 @@ class Plant {
       location == PlantLocation.garden ||
       location == PlantLocation.balconySouth ||
       location == PlantLocation.balconyNorth;
+
+  /// Εντοπίζει αυτόματα τον φαινολογικό κύκλο ανάπτυξης όταν growthCycle == 'auto'
+  String get resolvedGrowthCycle {
+    if (growthCycle != 'auto' && growthCycle.isNotEmpty) {
+      return growthCycle;
+    }
+
+    final query = '${species.toLowerCase()} ${name.toLowerCase()}';
+
+    // Αναγνώριση γεωφύτων φθινοπωρινής/χειμερινής βλάστησης (θερινός λήθαργος)
+    const autumnWinterKeywords = [
+      'pancratium',
+      'sea daffodil',
+      'κρινακι',
+      'κρινάκι',
+      'narcissus',
+      'daffodil',
+      'paperwhite',
+      'ναρκισσ',
+      'νάρκισσ',
+      'cyclamen',
+      'κυκλαμιν',
+      'κυκλάμιν',
+      'anemone',
+      'ανεμων',
+      'ανεμών',
+      'freesia',
+      'φρεζι',
+      'φρέζι',
+      'drimia',
+      'urginea',
+      'ασκιλλα',
+      'ασκίλλα',
+      'himantoglossum',
+      'orchis',
+      'ophrys',
+      'serapias',
+      'muscari',
+      'crocus',
+      'κροκος',
+      'κρόκος',
+      'iris reticulata',
+      'iris unguicularis',
+      'oxalis',
+      'οξαλιδ',
+      'tulipa',
+      'τουλιπ',
+      'τουλίπ',
+      'hyacinth',
+      'υακινθ',
+      'υάκινθ',
+      'galanthus',
+      'γαλανθ',
+      'γάλανθ',
+      'allium',
+      'ranunculus',
+      'νεραγκουλ',
+      'νεράγκουλ',
+    ];
+
+    if (autumnWinterKeywords.any(query.contains)) {
+      return 'autumn_winter';
+    }
+
+    // Σε εσωτερικό χώρο τα φυτά διατηρούν συνεχή μεταβολισμό υπό ελεγχόμενη θερμοκρασία
+    if (!isOutdoorLocation) {
+      return 'evergreen_indoor';
+    }
+
+    return 'spring_summer';
+  }
 
   /// Υπολογίζει πίστωση ημερών λόγω επερχόμενης βροχής (μόνο για ακάλυπτα εξωτερικά φυτά)
   int get rainwaterOffsetDays {
@@ -195,18 +276,23 @@ class Plant {
     return (smartCalculatedInterval + rainwaterOffsetDays).clamp(1, 45);
   }
 
-  /// Αξιολόγηση λίπανσης βάσει SmartFertilizerEngine
+  /// Αξιολόγηση λίπανσης βάσει φυσιολογικού, φαινολογικού & κλιματικού μοντέλου
   FertilizerDecision evaluateFertilizer({bool? isGreek, String? languageCode}) {
     final effectiveLang = languageCode ?? ((isGreek ?? false) ? 'el' : 'en');
     final liveWeather = WeatherService.latestSnapshot;
     return SmartFertilizerEngine.evaluate(
       plantType: plantType,
+      growthCycle: resolvedGrowthCycle,
+      growthPhase: growthPhase,
       soilType: soilType,
       wateringsSinceLastFeed: wateringsSinceLastFeed,
       currentTempCelsius:
           liveWeather?.todayMaxTemp ??
           MediterraneanClimateHelper.currentMaxTemp(),
       plantingEnvironment: plantingEnvironment,
+      isIndoor: !isOutdoorLocation,
+      isDehydrated: needsWater,
+      lastFertilized: lastFertilized,
       isDormant: isDormant,
       languageCode: effectiveLang,
     );
@@ -266,6 +352,8 @@ class Plant {
       'location': location.name,
       'isSmartMode': isSmartMode,
       'plantType': plantType,
+      'growthCycle': growthCycle,
+      'growthPhase': growthPhase,
       'plantingEnvironment': plantingEnvironment,
       'potType': potType,
       'soilType': soilType,
@@ -307,6 +395,8 @@ class Plant {
       location: parsedLocation,
       isSmartMode: (map['isSmartMode'] as bool?) ?? false,
       plantType: (map['plantType'] as String?) ?? 'standard_houseplant',
+      growthCycle: (map['growthCycle'] as String?) ?? 'auto',
+      growthPhase: (map['growthPhase'] as String?) ?? 'auto',
       plantingEnvironment: (map['plantingEnvironment'] as String?) ?? 'pot',
       potType: (map['potType'] as String?) ?? 'plastic',
       soilType: (map['soilType'] as String?) ?? 'balanced_potting',

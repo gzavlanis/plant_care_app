@@ -12,6 +12,8 @@ enum FertilizerStatus {
   windowOpenGarden,
   blockedSeasonalGarden,
   blockedHeatStress,
+  blockedColdStress,
+  blockedDehydrated,
   blockedDormancy,
   blockedWinterRest,
 }
@@ -21,7 +23,7 @@ class FertilizerDecision {
   final bool shouldFertilize;
   final int wateringsRemaining;
   final double dilutionRate;
-  final String recommendedNpkType;
+  final String recommendedNpkType; // 'balanced', 'balanced_or_nitrogen', 'bloom_pk', 'high_potassium', 'none'
   final String userMessage;
 
   const FertilizerDecision({
@@ -95,12 +97,56 @@ class MediterraneanClimateHelper {
 }
 
 class SmartFertilizerEngine {
+  static String _npkLabel(String npk, String lang) {
+    return switch (npk) {
+      'high_potassium' => switch (lang) {
+        'el' => 'υψηλού Καλίου (K)',
+        'fr' => 'riche en Potassium (K)',
+        'de' => 'kaliumbetont (K)',
+        'it' => 'ricco di Potassio (K)',
+        'es' => 'alto en Potasio (K)',
+        _ => 'high-Potassium (K)',
+      },
+      'bloom_pk' => switch (lang) {
+        'el' => 'ανθοφορίας (P-K)',
+        'fr' => 'floraison (P-K)',
+        'de' => 'Blütendünger (P-K)',
+        'it' => 'fioritura (P-K)',
+        'es' => 'floración (P-K)',
+        _ => 'bloom-boosting (P-K)',
+      },
+      'balanced_or_nitrogen' => switch (lang) {
+        'el' => 'ισόρροπο ή ενισχυμένο σε Άζωτο (N)',
+        'fr' => 'équilibré ou riche en Azote (N)',
+        'de' => 'ausgewogen oder stickstoffbetont (N)',
+        'it' => 'bilanciato o ricco di Azoto (N)',
+        'es' => 'equilibrado o rico en Nitrógeno (N)',
+        _ => 'balanced or Nitrogen-rich (N)',
+      },
+      _ => switch (lang) {
+        'el' => 'ισόρροπο NPK',
+        'fr' => 'NPK équilibré',
+        'de' => 'ausgewogenes NPK',
+        'it' => 'NPK bilanciato',
+        'es' => 'NPK equilibrado',
+        _ => 'balanced NPK',
+      },
+    };
+  }
+
   static FertilizerDecision evaluate({
     required String plantType,
+    String growthCycle =
+        'spring_summer', // 'spring_summer', 'autumn_winter', 'evergreen_indoor'
+    String growthPhase =
+        'auto', // 'auto', 'vegetative', 'reproductive', 'storage_hardening'
     required String soilType,
     required int wateringsSinceLastFeed,
     required double currentTempCelsius,
     String plantingEnvironment = 'pot', // 'pot' ή 'in_ground'
+    bool isIndoor = false,
+    bool isDehydrated = false,
+    DateTime? lastFertilized,
     bool isDormant = false,
     int? currentMonth,
     bool? isGreek,
@@ -109,7 +155,7 @@ class SmartFertilizerEngine {
     final lang = languageCode ?? ((isGreek ?? false) ? 'el' : 'en');
     final month = currentMonth ?? DateTime.now().month;
 
-    // 1. Αυστηρή διακοπή σε λήθαργο
+    // 1. Αυστηρή διακοπή σε δηλωμένο λήθαργο
     if (isDormant) {
       return FertilizerDecision(
         status: FertilizerStatus.blockedDormancy,
@@ -118,7 +164,7 @@ class SmartFertilizerEngine {
         dilutionRate: 0.0,
         recommendedNpkType: 'none',
         userMessage: switch (lang) {
-          'el' => 'Το φυτό βρίσκεται σε λήθαργο. Η λίπανση απαγορεύεται.',
+          'el' => 'Το φυτό βρίσκεται σε λήθαργο. Η λίπανση αναστέλλεται.',
           'fr' => 'La plante est en dormance. La fertilisation est suspendue.',
           'de' => 'Die Pflanze ist in Ruhephase. Düngung ist pausiert.',
           'it' => 'La pianta è in dormienza. La concimazione è sospesa.',
@@ -128,7 +174,7 @@ class SmartFertilizerEngine {
       );
     }
 
-    // 2. Heat Stress Lock (αποφυγή εγκαύματος σε καύσωνα)
+    // 2. Heat Stress Lock (>=33°C — κλείσιμο στομάτων & κίνδυνος ωσμωτικού εγκαύματος)
     if (currentTempCelsius >= 33.0) {
       return FertilizerDecision(
         status: FertilizerStatus.blockedHeatStress,
@@ -149,30 +195,134 @@ class SmartFertilizerEngine {
       );
     }
 
-    // 3. Χειμερινή παύση (Δεκέμβριος - Φεβρουάριος)
-    if ((month == 12 || month == 1 || month == 2) &&
-        plantType != 'foliage_tropical') {
-      return FertilizerDecision(
-        status: FertilizerStatus.blockedWinterRest,
-        shouldFertilize: false,
-        wateringsRemaining: 0,
-        dilutionRate: 0.0,
-        recommendedNpkType: 'none',
-        userMessage: switch (lang) {
-          'el' => 'Χειμερινή περίοδος ανάπαυσης. Δεν συνιστάται λίπανση.',
-          'fr' => 'Période de repos hivernal. Fertilisation déconseillée.',
-          'de' => 'Winterruhephase. Düngung wird nicht empfohlen.',
-          'it' => 'Periodo di riposo invernale. Concimazione sconsigliata.',
-          'es' => 'Período de reposo invernal. No se recomienda abonar.',
-          _ => 'Winter rest period. Fertilizing is not recommended.',
-        },
-      );
+    // 3. Cold Stress Lock ανά οικο-φυσιολογική ομάδα (μόνο σε εξωτερικό χώρο)
+    if (!isIndoor) {
+      final double minActiveTempC;
+      if (growthCycle == 'autumn_winter') {
+        minActiveTempC = 5.0; // Ανθεκτικά χειμερινής βλάστησης γεώφυτα
+      } else if (plantType == 'foliage_tropical' || soilType == 'bark_orchid') {
+        minActiveTempC = 13.0; // Τροπικά & επίφυτα
+      } else if (plantType == 'succulent_cactus') {
+        minActiveTempC = 10.0; // Κάκτοι & παχύφυτα
+      } else {
+        minActiveTempC = 8.0; // Εύκρατα, ξυλώδη & γενικά εξωτερικού χώρου
+      }
+
+      if (currentTempCelsius < minActiveTempC) {
+        final tempLabel = minActiveTempC.toStringAsFixed(0);
+        return FertilizerDecision(
+          status: FertilizerStatus.blockedColdStress,
+          shouldFertilize: false,
+          wateringsRemaining: 0,
+          dilutionRate: 0.0,
+          recommendedNpkType: 'none',
+          userMessage: switch (lang) {
+            'el' =>
+              'Χαμηλή θερμοκρασία (<$tempLabel°C). Αναστέλλεται η ριζική απορρόφηση θρεπτικών.',
+            'fr' =>
+              'Température basse (<$tempLabel°C). L’absorption racinaire est suspendue.',
+            'de' =>
+              'Niedrige Temperatur (<$tempLabel°C). Nährstoffaufnahme ist pausiert.',
+            'it' =>
+              'Temperatura bassa (<$tempLabel°C). L’assorbimento radicale è sospeso.',
+            'es' =>
+              'Temperatura baja (<$tempLabel°C). Se suspende la absorción radicular.',
+            _ =>
+              'Low temperature (<$tempLabel°C). Root nutrient uptake is suspended.',
+          },
+        );
+      }
     }
 
-    // 4. Εξειδίκευση για Ανοιχτό Έδαφος / Κήπο (Εποχική εφαρμογή)
+    // 4. Φαινολογικός έλεγχος εποχικότητας
+    final isWinter = month == 12 || month == 1 || month == 2;
+    final isHighSummer = month >= 6 && month <= 8;
+
+    if (growthCycle == 'autumn_winter') {
+      // Γεώφυτα φθινοπωρινής/χειμερινής ανάπτυξης -> θερινός λήθαργος Ιούνιο–Αύγουστο
+      if (isHighSummer) {
+        return FertilizerDecision(
+          status: FertilizerStatus.blockedDormancy,
+          shouldFertilize: false,
+          wateringsRemaining: 0,
+          dilutionRate: 0.0,
+          recommendedNpkType: 'none',
+          userMessage: switch (lang) {
+            'el' =>
+              'Θερινή περίοδος λήθαργου. Καμία λίπανση μέχρι το φθινόπωρο.',
+            'fr' => 'Dormance estivale. Aucun engrais avant l’automne.',
+            'de' => 'Sommerruhephase. Keine Düngung bis zum Herbst.',
+            'it' => 'Dormienza estiva. Nessun concime fino all’autunno.',
+            'es' => 'Latencia estival. Sin abono hasta otoño.',
+            _ => 'Summer dormancy period. Pause feeding until autumn.',
+          },
+        );
+      }
+    } else if (growthCycle == 'spring_summer') {
+      // Φυτά εαρινής/θερινής ανάπτυξης σε εξωτερικό χώρο
+      if (!isIndoor && isWinter && plantType != 'foliage_tropical') {
+        return FertilizerDecision(
+          status: FertilizerStatus.blockedWinterRest,
+          shouldFertilize: false,
+          wateringsRemaining: 0,
+          dilutionRate: 0.0,
+          recommendedNpkType: 'none',
+          userMessage: switch (lang) {
+            'el' => 'Χειμερινή περίοδος ανάπαυσης. Δεν συνιστάται λίπανση.',
+            'fr' => 'Période de repos hivernal. Fertilisation déconseillée.',
+            'de' => 'Winterruhephase. Düngung wird nicht empfohlen.',
+            'it' => 'Periodo di riposo invernale. Concimazione sconsigliata.',
+            'es' => 'Período de reposo invernal. No se recomienda abonar.',
+            _ => 'Winter rest period. Fertilizing is not recommended.',
+          },
+        );
+      }
+    }
+
+    // 5. Επίλυση Βιολογικού Σταδίου (growthPhase) & Δυναμικού NPK
+    final String resolvedPhase;
+    if (growthPhase != 'auto' && growthPhase.isNotEmpty) {
+      resolvedPhase = growthPhase;
+    } else if (growthCycle == 'autumn_winter') {
+      if (month == 1 || month == 2) {
+        resolvedPhase = 'reproductive'; // Άνθηση χειμερινών βολβών
+      } else if (month >= 3 && month <= 5) {
+        resolvedPhase =
+            'storage_hardening'; // Μετα-ανθική πλήρωση βολβού/κονδύλου
+      } else {
+        resolvedPhase = 'vegetative'; // Φθινοπωρινή έκπτυξη φύλλων & ριζών
+      }
+    } else {
+      if ((month >= 5 && month <= 7) &&
+          (plantType == 'flowering_bulb' || plantType == 'succulent_cactus')) {
+        resolvedPhase = 'reproductive'; // Εαρινή/θερινή ανθοφορία
+      } else if (month >= 8 && month <= 10) {
+        resolvedPhase =
+            'storage_hardening'; // Ξυλοποίηση / αποταμίευση πριν τον χειμώνα
+      } else {
+        resolvedPhase = 'vegetative';
+      }
+    }
+
+    final String npk;
+    if (resolvedPhase == 'storage_hardening') {
+      npk = 'high_potassium';
+    } else if (resolvedPhase == 'reproductive') {
+      npk = 'bloom_pk';
+    } else if (plantType == 'foliage_tropical') {
+      npk = 'balanced_or_nitrogen';
+    } else {
+      npk = 'balanced';
+    }
+
+    final npkText = _npkLabel(npk, lang);
+
+    // 6. Εξειδίκευση για Ανοιχτό Έδαφος / Κήπο
     if (plantingEnvironment == 'in_ground') {
-      final isGrowingSeason =
-          (month >= 3 && month <= 5) || (month == 9 || month == 10);
+      final isGrowingSeason = growthCycle == 'autumn_winter'
+          ? (month >= 10 || month <= 4)
+          : ((month >= 3 && month <= 5) || (month == 9 || month == 10));
+
       if (!isGrowingSeason) {
         return FertilizerDecision(
           status: FertilizerStatus.blockedSeasonalGarden,
@@ -181,27 +331,16 @@ class SmartFertilizerEngine {
           dilutionRate: 0.0,
           recommendedNpkType: 'none',
           userMessage: switch (lang) {
-            'el' => 'Στο έδαφος δεν συνιστάται λίπανση αυτή την εποχή. Αναμονή για άνοιξη ή αρχές φθινοπώρου.',
-            'fr' => 'La fertilisation en pleine terre est hors saison. Attendez le printemps ou le début de l’automne.',
-            'de' => 'Düngung im Freiland ist außerhalb der Saison. Warten Sie bis Frühling oder Frühherbst.',
-            'it' => 'La concimazione in piena terra è fuori stagione. Attendi la primavera o l’inizio dell’autunno.',
-            'es' => 'El abonado en suelo está fuera de temporada. Espera a primavera o principios de otoño.',
-            _ => 'In-ground fertilizing is off-season. Wait until spring or early autumn.',
+            'el' => 'Στο έδαφος δεν συνιστάται λίπανση αυτή την εποχή.',
+            'fr' => 'La fertilisation en pleine terre est hors saison.',
+            'de' => 'Düngung im Freiland ist außerhalb der Saison.',
+            'it' => 'La concimazione in piena terra è fuori stagione.',
+            'es' => 'El abonado en suelo está fuera de temporada.',
+            _ => 'In-ground fertilizing is off-season right now.',
           },
         );
       }
 
-      String npk = 'balanced';
-      if (month == 9 ||
-          month == 10 ||
-          plantType == 'flowering_bulb' ||
-          plantType == 'succulent_cactus') {
-        npk = 'high_potassium';
-      } else if (plantType == 'foliage_tropical') {
-        npk = 'balanced_or_nitrogen';
-      }
-
-      final isHighK = npk == 'high_potassium';
       return FertilizerDecision(
         status: FertilizerStatus.windowOpenGarden,
         shouldFertilize: true,
@@ -209,57 +348,96 @@ class SmartFertilizerEngine {
         dilutionRate: 1.0,
         recommendedNpkType: npk,
         userMessage: switch (lang) {
-          'el' =>
-            'Κατάλληλη εποχή για οργανική ή κοκκώδη λίπανση εδάφους (${isHighK ? 'υψηλού Καλίου' : 'ισόρροπη'}).',
-          'fr' =>
-            'Période idéale pour un engrais organique ou granulaire (${isHighK ? 'riche en potassium' : 'NPK équilibré'}).',
-          'de' =>
-            'Ideales Zeitfenster für organische oder granulare Bodendüngung (${isHighK ? 'kaliumbetont' : 'ausgewogenes NPK'}).',
-          'it' =>
-            'Periodo ideale per concimazione organica o granulare (${isHighK ? 'ricca di potassio' : 'NPK bilanciato'}).',
-          'es' =>
-            'Momento óptimo para abonado orgánico o granular en suelo (${isHighK ? 'alto en potasio' : 'NPK equilibrado'}).',
-          _ =>
-            'Optimal window for organic or granular soil feeding (${isHighK ? 'high Potassium' : 'balanced NPK'}).',
+          'el' => 'Κατάλληλη εποχή για λίπανση εδάφους ($npkText).',
+          'fr' => 'Période idéale pour fertiliser le sol ($npkText).',
+          'de' => 'Ideales Zeitfenster für Bodendüngung ($npkText).',
+          'it' => 'Periodo ideale per concimare il terreno ($npkText).',
+          'es' => 'Momento óptimo para abonar el suelo ($npkText).',
+          _ => 'Optimal window for soil feeding ($npkText).',
         },
       );
     }
 
-    // 5. Ροή για Γλάστρα (Κύκλος ποτισμάτων)
+    // 7. Ροή για Γλάστρα (CEC υποστρώματος + Ελάχιστες ημέρες + Ενυδάτωση)
     int baseRequired = 3;
-    if (plantType == 'succulent_cactus') {
+    if (plantType == 'succulent_cactus' || soilType == 'bark_orchid') {
       baseRequired = 4;
     } else if (plantType == 'foliage_tropical' ||
-        plantType == 'flowering_bulb') {
+        plantType == 'flowering_bulb' ||
+        growthCycle == 'autumn_winter') {
       baseRequired = 2;
     }
 
     int soilMod = 0;
-    if (soilType == 'inorganic_succulent' ||
-        soilType == 'bark_orchid' ||
-        soilType == 'sandy_coastal') {
+    bool isLowCec = false;
+    if (soilType == 'inorganic_succulent' || soilType == 'sandy_coastal') {
       soilMod = -1;
+      isLowCec = true;
+    } else if (soilType == 'bark_orchid') {
+      // Τα επίφυτα απαιτούν πολύ αραιή δόση και αρκετά ποτίσματα έκπλυσης
+      soilMod = 0;
+      isLowCec = true;
     } else if (soilType == 'peat_heavy' || soilType == 'clay_heavy') {
       soilMod = 1;
     }
 
-    final target = (baseRequired + soilMod).clamp(1, 6);
-    final isDue = wateringsSinceLastFeed >= target;
-    final remaining = (target - wateringsSinceLastFeed).clamp(0, target);
+    final isIndoorWinter =
+        isIndoor && isWinter && growthCycle != 'autumn_winter';
+    final winterMod = isIndoorWinter ? 2 : 0;
 
-    String npk = 'balanced';
-    double dilution = 0.5;
+    final target = (baseRequired + soilMod + winterMod).clamp(1, 7);
+    final remainingWaterings = (target - wateringsSinceLastFeed).clamp(
+      0,
+      target,
+    );
 
-    if (plantType == 'flowering_bulb' || plantType == 'succulent_cactus') {
-      npk = 'high_potassium';
-      dilution = 0.5;
+    final minDays = soilType == 'bark_orchid'
+        ? 21
+        : (isIndoorWinter ? 28 : (isLowCec ? 10 : 14));
+    final daysSinceLastFeed = lastFertilized != null
+        ? DateTime.now().difference(lastFertilized).inDays
+        : 999;
+    final hasEnoughDaysPassed = daysSinceLastFeed >= minDays;
+
+    double dilution;
+    if (soilType == 'bark_orchid') {
+      dilution = 0.25;
+    } else if (isIndoorWinter) {
+      dilution = 0.25;
+    } else if (isLowCec) {
+      dilution = 0.35;
     } else if (plantType == 'foliage_tropical') {
-      npk = 'balanced_or_nitrogen';
       dilution = 0.75;
+    } else {
+      dilution = 0.5;
     }
 
-    final isHighK = npk == 'high_potassium';
-    if (isDue) {
+    if (remainingWaterings == 0 && hasEnoughDaysPassed) {
+      // Ποτέ λίπανση σε αφυδατωμένο υπόστρωμα (shouldFertilize: false μέχρι να ποτιστεί)
+      if (isDehydrated) {
+        return FertilizerDecision(
+          status: FertilizerStatus.blockedDehydrated,
+          shouldFertilize: false,
+          wateringsRemaining: 0,
+          dilutionRate: dilution,
+          recommendedNpkType: npk,
+          userMessage: switch (lang) {
+            'el' =>
+              'Έτοιμο για λίπανση ($npkText, ${dilution}x) — ποτίστε πρώτα για προστασία των ριζών.',
+            'fr' =>
+              'Prêt pour l’engrais ($npkText, ${dilution}x) — arrosez d’abord pour protéger les racines.',
+            'de' =>
+              'Bereit zum Düngen ($npkText, ${dilution}x) — zuerst wässern, um Wurzeln zu schützen.',
+            'it' =>
+              'Pronto per il concime ($npkText, ${dilution}x) — irriga prima per proteggere le radici.',
+            'es' =>
+              'Listo para abonar ($npkText, ${dilution}x) — riega primero para proteger las raíces.',
+            _ =>
+              'Ready for feeding ($npkText, ${dilution}x) — water first to protect dry roots.',
+          },
+        );
+      }
+
       return FertilizerDecision(
         status: FertilizerStatus.recommended,
         shouldFertilize: true,
@@ -268,40 +446,55 @@ class SmartFertilizerEngine {
         recommendedNpkType: npk,
         userMessage: switch (lang) {
           'el' =>
-            'Ώρα για λίπανση! Χρησιμοποιήστε ${isHighK ? 'λίπασμα πλούσιο σε Κάλιο' : 'ισόρροπο λίπασμα'} σε αραίωση $dilution.',
+            'Ώρα για λίπανση! Χρησιμοποιήστε λίπασμα $npkText σε αραίωση ${dilution}x.',
           'fr' =>
-            'Il est temps de fertiliser ! Utilisez un ${isHighK ? 'engrais riche en potassium' : 'engrais équilibré'} dilué à ${dilution}x.',
+            'Il est temps de fertiliser ! Utilisez un engrais $npkText dilué à ${dilution}x.',
           'de' =>
-            'Zeit zum Düngen! Verwenden Sie ${isHighK ? 'kaliumbetonten Dünger' : 'ausgewogenen Dünger'} in ${dilution}x Verdünnung.',
+            'Zeit zum Düngen! Verwenden Sie Dünger ($npkText) in ${dilution}x Verdünnung.',
           'it' =>
-            'È ora di concimare! Usa un ${isHighK ? 'concime ricco di potassio' : 'concime bilanciato'} diluito a ${dilution}x.',
+            'È ora di concimare! Usa un concime $npkText diluito a ${dilution}x.',
           'es' =>
-            '¡Hora de abonar! Usa ${isHighK ? 'fertilizante alto en potasio' : 'fertilizante equilibrado'} diluido a ${dilution}x.',
+            '¡Hora de abonar! Usa fertilizante $npkText diluido a ${dilution}x.',
           _ =>
-            'Time to fertilize! Use ${isHighK ? 'high-potassium fertilizer' : 'balanced fertilizer'} at ${dilution}x dilution.',
+            'Time to fertilize! Use $npkText fertilizer at ${dilution}x dilution.',
         },
       );
     } else {
+      final daysLeft = (minDays - daysSinceLastFeed).clamp(0, minDays);
       return FertilizerDecision(
         status: FertilizerStatus.notNeededYet,
         shouldFertilize: false,
-        wateringsRemaining: remaining,
+        wateringsRemaining: remainingWaterings > 0 ? remainingWaterings : 1,
         dilutionRate: 0.0,
         recommendedNpkType: npk,
-        userMessage: switch (lang) {
-          'el' =>
-            'Επόμενη λίπανση σε $remaining ${remaining == 1 ? "πότισμα" : "ποτίσματα"}.',
-          'fr' =>
-            'Prochaine fertilisation dans $remaining ${remaining == 1 ? "arrosage" : "arrosages"}.',
-          'de' =>
-            'Nächste Düngung in $remaining ${remaining == 1 ? "Bewässerung" : "Bewässerungen"}.',
-          'it' =>
-            'Prossima concimazione tra $remaining ${remaining == 1 ? "annaffiatura" : "annaffiature"}.',
-          'es' =>
-            'Próximo abonado en $remaining ${remaining == 1 ? "riego" : "riegos"}.',
-          _ =>
-            'Next feeding in $remaining ${remaining == 1 ? "watering" : "waterings"}.',
-        },
+        userMessage: remainingWaterings > 0
+            ? switch (lang) {
+                'el' =>
+                  'Επόμενη λίπανση σε $remainingWaterings ${remainingWaterings == 1 ? "πότισμα" : "ποτίσματα"} ($npkText).',
+                'fr' =>
+                  'Prochaine fertilisation dans $remainingWaterings ${remainingWaterings == 1 ? "arrosage" : "arrosages"} ($npkText).',
+                'de' =>
+                  'Nächste Düngung in $remainingWaterings ${remainingWaterings == 1 ? "Bewässerung" : "Bewässerungen"} ($npkText).',
+                'it' =>
+                  'Prossima concimazione tra $remainingWaterings ${remainingWaterings == 1 ? "annaffiatura" : "annaffiature"} ($npkText).',
+                'es' =>
+                  'Próximo abonado en $remainingWaterings ${remainingWaterings == 1 ? "riego" : "riegos"} ($npkText).',
+                _ =>
+                  'Next feeding in $remainingWaterings ${remainingWaterings == 1 ? "watering" : "waterings"} ($npkText).',
+              }
+            : switch (lang) {
+                'el' =>
+                  'Αναμονή $daysLeft ημερών για αποφυγή συσσώρευσης αλάτων.',
+                'fr' =>
+                  'Attendez encore $daysLeft jours pour éviter l’excès de sels.',
+                'de' =>
+                  'Noch $daysLeft Tage warten, um Salzablagerungen zu vermeiden.',
+                'it' =>
+                  'Attendi ancora $daysLeft giorni per evitare accumulo di sali.',
+                'es' =>
+                  'Espera $daysLeft días más para evitar acumulación de sales.',
+                _ => 'Wait $daysLeft more days to prevent salt buildup.',
+              },
       );
     }
   }

@@ -175,33 +175,31 @@
           padding: 0 20px;
         }
 
-        .hero-card {
+        .hero-shell {
           background: var(--hero-gradient);
           color: #ffffff;
           border-radius: 26px;
-          padding: 56px 40px;
-          text-align: center;
+          overflow: hidden;
           box-shadow: var(--hero-shadow);
+          border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
-        .hero-logo {
-          width: 96px;
-          height: 96px;
-          margin: 0 auto 20px;
-          background: #ffffff;
-          border-radius: 24px;
-          padding: 12px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
-        }
-
-        .hero-logo img {
+        .hero-banner-wrap {
           width: 100%;
-          height: 100%;
-          object-fit: contain;
-          border-radius: 14px;
+          background: #143829;
+          line-height: 0;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .hero-banner-wrap img {
+          width: 100%;
+          height: auto;
+          display: block;
+        }
+
+        .hero-body {
+          padding: 36px 40px 44px;
+          text-align: center;
         }
 
         .pill-tag {
@@ -211,22 +209,22 @@
           background: rgba(255, 255, 255, 0.16);
           font-size: 0.84rem;
           font-weight: 600;
-          margin-bottom: 16px;
+          margin-bottom: 14px;
           letter-spacing: 0.02em;
         }
 
         .hero h1 {
-          font-size: 2.5rem;
+          font-size: 2.2rem;
           font-weight: 800;
           line-height: 1.2;
-          margin-bottom: 16px;
+          margin-bottom: 14px;
           letter-spacing: -0.02em;
         }
 
         .hero p.subtitle {
           max-width: 660px;
-          margin: 0 auto 30px;
-          font-size: 1.1rem;
+          margin: 0 auto 26px;
+          font-size: 1.06rem;
           opacity: 0.94;
         }
 
@@ -453,11 +451,11 @@
         }
 
         @media (max-width: 600px) {
-          .hero-card {
-            padding: 40px 22px;
+          .hero-body {
+            padding: 28px 20px 32px;
           }
           .hero h1 {
-            font-size: 1.85rem;
+            font-size: 1.75rem;
           }
           .grid,
           .engine-steps {
@@ -481,16 +479,18 @@
           content="Dynamic watering schedules tailored to each pot's microclimate, soil drainage, shelter exposure, and live local weather."/>
     <meta property="og:url" content="https://gzavlanis.github.io/plant_care_app/"/>
     <meta property="og:image"
-          content="https://gzavlanis.github.io/plant_care_app/assets/images/app_logo.png"/>
-    <meta property="og:image:alt" content="Kipos Care App Logo"/>
+          content="https://gzavlanis.github.io/plant_care_app/assets/images/banner.jpeg"/>
+    <meta property="og:image:width" content="1024"/>
+    <meta property="og:image:height" content="500"/>
+    <meta property="og:image:alt" content="Kipos Care — Smart Weather-Adaptive Plant Care Banner"/>
 
     <!-- X / Twitter Card Preview -->
-    <meta name="twitter:card" content="summary"/>
+    <meta name="twitter:card" content="summary_large_image"/>
     <meta name="twitter:title" content="Kipos Care — Smart Weather-Adaptive Plant Care"/>
     <meta name="twitter:description"
           content="Dynamic watering schedules tailored to each pot's microclimate and live local weather."/>
     <meta name="twitter:image"
-          content="https://gzavlanis.github.io/plant_care_app/assets/images/app_logo.png"/>
+          content="https://gzavlanis.github.io/plant_care_app/assets/images/banner.jpeg"/>
 
     <!-- Prevent flash of wrong theme before first paint -->
     <script>
@@ -532,24 +532,29 @@
 </nav>
 
 <header class="hero">
-    <div class="hero-card">
-        <div class="hero-logo">
-            <img src="assets/images/app_logo.png" alt="Kipos Care App Icon"/>
+    <div class="hero-shell">
+        <div class="hero-banner-wrap">
+            <img src="assets/images/banner.jpeg"
+                 alt="Kipos Care — Smart Weather-Adaptive Plant Care"
+                 width="1024" height="500"/>
         </div>
-        <span class="pill-tag" data-i18n="hero_tag">Flutter &amp; Firebase &bull; Weather-Adaptive Plant Care</span>
-        <h1 data-i18n="hero_title">Water Smarter, Not on a Rigid Timer</h1>
-        <p class="subtitle" data-i18n="hero_subtitle">
-            Kipos Care calculates dynamic watering schedules tailored to each pot's microclimate,
-            soil drainage, shelter exposure, and real-time local weather.
-        </p>
-        <div class="cta-group">
-            <a href="https://github.com/gzavlanis/plant_care_app/releases"
-               class="btn btn-white">
-                <span>📱</span> <span data-i18n="cta_apk">Download APK (Releases)</span>
-            </a>
-            <a href="https://github.com/gzavlanis/plant_care_app" class="btn btn-outline">
-                <span>💻</span> <span data-i18n="cta_github">View Source on GitHub</span>
-            </a>
+        <div class="hero-body">
+            <span class="pill-tag" data-i18n="hero_tag">Flutter &amp; Firebase &bull; Weather-Adaptive Plant Care</span>
+            <h1 data-i18n="hero_title">Water Smarter, Not on a Rigid Timer</h1>
+            <p class="subtitle" data-i18n="hero_subtitle">
+                Kipos Care calculates dynamic watering schedules tailored to each pot's
+                microclimate,
+                soil drainage, shelter exposure, and real-time local weather.
+            </p>
+            <div class="cta-group">
+                <a href="https://github.com/gzavlanis/plant_care_app/releases"
+                   class="btn btn-white">
+                    <span>📱</span> <span data-i18n="cta_apk">Download APK (Releases)</span>
+                </a>
+                <a href="https://github.com/gzavlanis/plant_care_app" class="btn btn-outline">
+                    <span>💻</span> <span data-i18n="cta_github">View Source on GitHub</span>
+                </a>
+            </div>
         </div>
     </div>
 </header>

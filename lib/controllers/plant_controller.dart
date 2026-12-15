@@ -170,10 +170,26 @@ class PlantNotifier extends Notifier<List<Plant>> {
     String notificationLabel = plant.name;
 
     if (plant.isSmartMode) {
-      final nextFeedCheck = plant
-          .copyWith(wateringsSinceLastFeed: plant.wateringsSinceLastFeed + 1)
-          .evaluateFertilizer(languageCode: lang);
-      if (nextFeedCheck.shouldFertilize) {
+      final simulatedAfterWatering = plant.copyWith(
+        lastWatered: nextWateringDate,
+        wateringsSinceLastFeed: plant.wateringsSinceLastFeed + 1,
+      );
+      final nextFeedCheck = simulatedAfterWatering.evaluateFertilizer(
+        languageCode: lang,
+      );
+      final fertDueDay = nextFeedCheck.estimatedNextDate;
+      final isFertDueOnWateringDay =
+          nextFeedCheck.shouldFertilize ||
+          (fertDueDay != null &&
+              !fertDueDay.isAfter(
+                DateTime(
+                  nextWateringDate.year,
+                  nextWateringDate.month,
+                  nextWateringDate.day,
+                ),
+              ));
+
+      if (isFertDueOnWateringDay) {
         final fertTag = switch (lang) {
           'el' => '(+ Λίπανση / NPK)',
           'fr' => '(+ Engrais / NPK)',
@@ -340,6 +356,7 @@ class PlantNotifier extends Notifier<List<Plant>> {
     ];
     await _storageService.savePlants(state);
     if (updated != null) {
+      _scheduleNotificationForPlant(updated);
       final uid = _currentUid;
       if (uid != null) {
         await _firestoreService.upsertPlant(uid, updated);
@@ -487,14 +504,24 @@ final filteredPlantsProvider = Provider<List<Plant>>((ref) {
   return result;
 });
 
-// Locale State Management (6 γλώσσες + auto-detect γλώσσας συσκευής)
+// Locale State Management (6 γλώσσες + auto-detect + Cloud sync ανά χρήστη)
 class LocaleNotifier extends Notifier<Locale> {
   static const _localePrefKey = 'user_locale_code';
   static const supportedCodes = ['en', 'el', 'fr', 'de', 'it', 'es'];
 
+  String? get _currentUid {
+    try {
+      return FirebaseAuth.instance.currentUser?.uid;
+    } catch (_) {
+      return null;
+    }
+  }
+
   @override
   Locale build() {
-    _loadLocale();
+    final authUser = ref.watch(authStateProvider).value;
+    final uid = authUser?.uid ?? _currentUid;
+    _loadAndSyncLocale(uid);
     return _detectDeviceLocale();
   }
 
@@ -507,11 +534,30 @@ class LocaleNotifier extends Notifier<Locale> {
     return const Locale('en');
   }
 
-  Future<void> _loadLocale() async {
+  Future<void> _loadAndSyncLocale(String? uid) async {
     final prefs = await SharedPreferences.getInstance();
-    final code = prefs.getString(_localePrefKey);
-    if (code != null && supportedCodes.contains(code)) {
-      state = Locale(code);
+    final localCode = prefs.getString(_localePrefKey);
+    if (localCode != null && supportedCodes.contains(localCode)) {
+      state = Locale(localCode);
+    }
+
+    if (uid != null) {
+      try {
+        final cloudPrefs = await ref
+            .read(firestorePlantServiceProvider)
+            .fetchUserPreferences(uid);
+        final cloudCode = cloudPrefs.languageCode;
+        if (cloudCode != null && supportedCodes.contains(cloudCode)) {
+          if (state.languageCode != cloudCode) {
+            state = Locale(cloudCode);
+          }
+          await prefs.setString(_localePrefKey, cloudCode);
+        } else if (localCode != null && supportedCodes.contains(localCode)) {
+          await ref
+              .read(firestorePlantServiceProvider)
+              .saveUserPreferences(uid, languageCode: localCode);
+        }
+      } catch (_) {}
     }
   }
 
@@ -519,6 +565,15 @@ class LocaleNotifier extends Notifier<Locale> {
     state = locale;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_localePrefKey, locale.languageCode);
+
+    final uid = _currentUid;
+    if (uid != null) {
+      try {
+        await ref
+            .read(firestorePlantServiceProvider)
+            .saveUserPreferences(uid, languageCode: locale.languageCode);
+      } catch (_) {}
+    }
   }
 
   Future<void> toggleLocale() async {

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../controllers/plant_controller.dart';
@@ -11,7 +12,22 @@ import '../l10n/generated/app_localizations.dart';
 import '../main.dart';
 import '../models/plant.dart';
 import '../screens/plant_detail_screen.dart';
+import '../services/smart_watering_engine.dart';
 import '../services/weather_service.dart';
+
+class _SeasonalFertilizationEntry {
+  final Plant plant;
+  final FertilizerDecision decision;
+  final DateTime nextDate;
+  final int daysUntil;
+
+  const _SeasonalFertilizationEntry({
+    required this.plant,
+    required this.decision,
+    required this.nextDate,
+    required this.daysUntil,
+  });
+}
 
 class DailyCareSummaryCard extends ConsumerWidget {
   const DailyCareSummaryCard({super.key});
@@ -48,6 +64,157 @@ class DailyCareSummaryCard extends ConsumerWidget {
     );
   }
 
+  void _showSeasonalFertilizationSheet(
+    BuildContext context,
+    WidgetRef ref,
+    List<_SeasonalFertilizationEntry> entries,
+    _CareStrings strings,
+    String lang,
+  ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: 0.6,
+          minChildSize: 0.4,
+          maxChildSize: 0.88,
+          builder: (_, scrollController) => Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 18, 12, 12),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      backgroundColor: Colors.deepPurple.withValues(
+                        alpha: 0.14,
+                      ),
+                      child: Icon(
+                        Icons.science_rounded,
+                        color: Colors.deepPurple.shade400,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            strings.seasonalSheetTitle,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Text(
+                            strings.seasonalActiveSubtitle(entries.length),
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: Colors.grey.shade600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.of(ctx).pop(),
+                      icon: const Icon(Icons.close),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 1),
+              Expanded(
+                child: ListView.separated(
+                  controller: scrollController,
+                  padding: const EdgeInsets.all(16),
+                  itemCount: entries.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
+                  itemBuilder: (_, index) {
+                    final item = entries[index];
+                    final isDueNow = item.decision.shouldFertilize;
+                    final dateFormatted = DateFormat.MMMd(lang)
+                        .format(item.nextDate);
+                    final npkText = SmartFertilizerEngine.npkLabel(
+                      item.decision.recommendedNpkType,
+                      lang,
+                    );
+                    final whenText = isDueNow
+                        ? strings.dueTodayLabel
+                        : '${strings.inDays(item.daysUntil)} ($dateFormatted)';
+
+                    return Card(
+                      elevation: 0,
+                      margin: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        side: BorderSide(
+                          color: isDueNow
+                              ? Colors.deepPurple.shade300
+                              : (isDark
+                                    ? Colors.grey.shade800
+                                    : Colors.grey.shade300),
+                        ),
+                      ),
+                      child: ListTile(
+                        onTap: () {
+                          Navigator.of(ctx).pop();
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  PlantDetailScreen(plantId: item.plant.id),
+                            ),
+                          );
+                        },
+                        leading: CircleAvatar(
+                          backgroundColor:
+                              (isDueNow ? Colors.deepPurple : Colors.teal)
+                                  .withValues(alpha: 0.14),
+                          child: Icon(
+                            Icons.science_rounded,
+                            size: 20,
+                            color: isDueNow
+                                ? Colors.deepPurple.shade400
+                                : Colors.teal.shade400,
+                          ),
+                        ),
+                        title: Text(
+                          item.plant.localizedName(context),
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        subtitle: Text(
+                          '$whenText • $npkText${item.decision.dilutionRate > 0 ? ' (${item.decision.dilutionRate}x)' : ''}',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                        trailing: isDueNow
+                            ? FilledButton.tonal(
+                                onPressed: () {
+                                  ref
+                                      .read(plantListProvider.notifier)
+                                      .fertilizePlant(item.plant.id);
+                                  Navigator.of(ctx).pop();
+                                },
+                                child: Text(strings.fertilizeBtn),
+                              )
+                            : const Icon(Icons.chevron_right, size: 20),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final weather = ref.watch(weatherProvider).value;
@@ -58,21 +225,53 @@ class DailyCareSummaryCard extends ConsumerWidget {
     final primary = Theme.of(context).colorScheme.primary;
     final strings = _CareStrings.of(lang);
 
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
     final thirstyPlants = allPlants.where((p) => p.needsWater).toList();
-    final fertilizerDuePlants = allPlants
-        .where(
-          (p) =>
-              p.isSmartMode &&
-              p.evaluateFertilizer(languageCode: lang).shouldFertilize,
-        )
+
+    // Όλα τα φυτά που λιπαίνονται ενεργά αυτή την εποχή, ταξινομημένα χρονικά
+    final seasonalEntries = <_SeasonalFertilizationEntry>[];
+    for (final plant in allPlants) {
+      if (!plant.isSmartMode) continue;
+      final decision = plant.evaluateFertilizer(languageCode: lang);
+      if (decision.isSeasonallyActive && decision.estimatedNextDate != null) {
+        final nextD = DateTime(
+          decision.estimatedNextDate!.year,
+          decision.estimatedNextDate!.month,
+          decision.estimatedNextDate!.day,
+        );
+        final diff = nextD.difference(today).inDays;
+        seasonalEntries.add(
+          _SeasonalFertilizationEntry(
+            plant: plant,
+            decision: decision,
+            nextDate: nextD,
+            daysUntil: diff < 0 ? 0 : diff,
+          ),
+        );
+      }
+    }
+    seasonalEntries.sort((a, b) {
+      if (a.decision.shouldFertilize != b.decision.shouldFertilize) {
+        return a.decision.shouldFertilize ? -1 : 1;
+      }
+      return a.daysUntil.compareTo(b.daysUntil);
+    });
+
+    final fertilizerDueEntries = seasonalEntries
+        .where((e) => e.decision.shouldFertilize)
         .toList();
+    final nextSeasonalEntry = seasonalEntries.isNotEmpty
+        ? seasonalEntries.first
+        : null;
 
     final rainDelayedCount = allPlants
         .where((p) => p.rainwaterOffsetDays > 0)
         .length;
     final smartCount = allPlants.where((p) => p.isSmartMode).length;
 
-    // Επόμενο προγραμματισμένο φυτό (όταν κανένα δεν διψάει σήμερα)
+    // Επόμενο προγραμματισμένο φυτό ποτίσματος (όταν κανένα δεν διψάει σήμερα)
     Plant? nextUpcomingPlant;
     if (thirstyPlants.isEmpty && allPlants.isNotEmpty) {
       final sortedByNext = [...allPlants]
@@ -103,6 +302,8 @@ class DailyCareSummaryCard extends ConsumerWidget {
     }
 
     final hasUrgentWater = thirstyPlants.isNotEmpty;
+    final hasFertDue = fertilizerDueEntries.isNotEmpty;
+    final hasSeasonalFert = seasonalEntries.isNotEmpty;
 
     return Card(
       elevation: 0,
@@ -282,19 +483,17 @@ class DailyCareSummaryCard extends ConsumerWidget {
 
             const SizedBox(height: 8),
 
-            // 3. Γραμμή Λίπανσης (NPK)
+            // 3. Γραμμή Λίπανσης (Ενεργά εποχής + Επόμενη προγραμματισμένη)
             InkWell(
               borderRadius: BorderRadius.circular(12),
-              onTap: fertilizerDuePlants.isNotEmpty
-                  ? () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => PlantDetailScreen(
-                            plantId: fertilizerDuePlants.first.id,
-                          ),
-                        ),
-                      );
-                    }
+              onTap: hasSeasonalFert
+                  ? () => _showSeasonalFertilizationSheet(
+                      context,
+                      ref,
+                      seasonalEntries,
+                      strings,
+                      lang,
+                    )
                   : null,
               child: Container(
                 padding: const EdgeInsets.symmetric(
@@ -302,10 +501,14 @@ class DailyCareSummaryCard extends ConsumerWidget {
                   vertical: 7,
                 ),
                 decoration: BoxDecoration(
-                  color: fertilizerDuePlants.isNotEmpty
+                  color: hasFertDue
                       ? (isDark
-                            ? Colors.amber.shade900.withValues(alpha: 0.22)
-                            : Colors.amber.shade50)
+                            ? Colors.deepPurple.shade900.withValues(alpha: 0.26)
+                            : Colors.deepPurple.shade50)
+                      : hasSeasonalFert
+                      ? (isDark
+                            ? Colors.teal.shade900.withValues(alpha: 0.20)
+                            : Colors.teal.shade50)
                       : (isDark
                             ? Colors.grey.shade800.withValues(alpha: 0.45)
                             : Colors.grey.shade100),
@@ -316,44 +519,77 @@ class DailyCareSummaryCard extends ConsumerWidget {
                     Icon(
                       Icons.science_rounded,
                       size: 17,
-                      color: fertilizerDuePlants.isNotEmpty
+                      color: hasFertDue
                           ? (isDark
-                                ? Colors.amber.shade300
-                                : Colors.amber.shade900)
+                                ? Colors.deepPurple.shade200
+                                : Colors.deepPurple.shade700)
+                          : hasSeasonalFert
+                          ? (isDark
+                                ? Colors.teal.shade300
+                                : Colors.teal.shade800)
                           : Colors.grey.shade500,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
-                        fertilizerDuePlants.isNotEmpty
-                            ? strings.fertilizerDueCount(
-                                fertilizerDuePlants.length,
-                              )
-                            : strings.noFertilizerDue,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: fertilizerDuePlants.isNotEmpty
-                              ? FontWeight.w600
-                              : FontWeight.w500,
-                          color: fertilizerDuePlants.isNotEmpty
-                              ? (isDark
-                                    ? Colors.amber.shade200
-                                    : Colors.amber.shade900)
-                              : (isDark
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            hasFertDue
+                                ? strings.fertilizerDueCount(
+                                    fertilizerDueEntries.length,
+                                  )
+                                : hasSeasonalFert
+                                ? strings.seasonalActiveSummary(
+                                    seasonalEntries.length,
+                                  )
+                                : strings.noFertilizerDue,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: hasSeasonalFert
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                              color: hasFertDue
+                                  ? (isDark
+                                        ? Colors.deepPurple.shade200
+                                        : Colors.deepPurple.shade900)
+                                  : hasSeasonalFert
+                                  ? (isDark
+                                        ? Colors.teal.shade200
+                                        : Colors.teal.shade900)
+                                  : (isDark
+                                        ? Colors.grey.shade400
+                                        : Colors.grey.shade700),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          if (!hasFertDue && nextSeasonalEntry != null)
+                            Text(
+                              '${nextSeasonalEntry.plant.localizedName(context)} • ${strings.inDays(nextSeasonalEntry.daysUntil)}',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: isDark
                                     ? Colors.grey.shade400
-                                    : Colors.grey.shade700),
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                                    : Colors.grey.shade700,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                        ],
                       ),
                     ),
-                    if (fertilizerDuePlants.isNotEmpty)
+                    if (hasSeasonalFert)
                       Icon(
                         Icons.chevron_right,
                         size: 18,
-                        color: isDark
-                            ? Colors.amber.shade300
-                            : Colors.amber.shade900,
+                        color: hasFertDue
+                            ? (isDark
+                                  ? Colors.deepPurple.shade200
+                                  : Colors.deepPurple.shade700)
+                            : (isDark
+                                  ? Colors.teal.shade300
+                                  : Colors.teal.shade800),
                       ),
                   ],
                 ),
@@ -425,37 +661,114 @@ class _CareStrings {
   String fertilizerDueCount(int count) => switch (lang) {
     'el' =>
       count == 1
-          ? '1 φυτό χρειάζεται λίπανση (NPK)'
-          : '$count φυτά χρειάζονται λίπανση (NPK)',
+          ? '1 φυτό χρειάζεται λίπανση σήμερα'
+          : '$count φυτά χρειάζονται λίπανση σήμερα',
     'fr' =>
       count == 1
-          ? '1 plante a besoin d’engrais (NPK)'
-          : '$count plantes ont besoin d’engrais (NPK)',
+          ? '1 plante a besoin d’engrais aujourd’hui'
+          : '$count plantes ont besoin d’engrais aujourd’hui',
     'de' =>
       count == 1
-          ? '1 Pflanze braucht Dünger (NPK)'
-          : '$count Pflanzen brauchen Dünger (NPK)',
+          ? '1 Pflanze braucht heute Dünger'
+          : '$count Pflanzen brauchen heute Dünger',
     'it' =>
       count == 1
-          ? '1 pianta richiede concime (NPK)'
-          : '$count piante richiedono concime (NPK)',
+          ? '1 pianta richiede concime oggi'
+          : '$count piante richiedono concime oggi',
     'es' =>
       count == 1
-          ? '1 planta necesita fertilizante (NPK)'
-          : '$count plantas necesitan fertilizante (NPK)',
+          ? '1 planta necesita abono hoy'
+          : '$count plantas necesitan abono hoy',
     _ =>
       count == 1
-          ? '1 plant needs fertilizer (NPK)'
-          : '$count plants need fertilizer (NPK)',
+          ? '1 plant needs fertilizer today'
+          : '$count plants need fertilizer today',
+  };
+
+  String seasonalActiveSummary(int count) => switch (lang) {
+    'el' =>
+      count == 1
+          ? '1 ενεργό φυτό σε πρόγραμμα λίπανσης'
+          : '$count ενεργά φυτά σε πρόγραμμα λίπανσης',
+    'fr' =>
+      count == 1
+          ? '1 plante active en programme d’engrais'
+          : '$count plantes actives en programme d’engrais',
+    'de' =>
+      count == 1
+          ? '1 aktive Pflanze im Düngeplan'
+          : '$count aktive Pflanzen im Düngeplan',
+    'it' =>
+      count == 1
+          ? '1 pianta attiva nel piano concimi'
+          : '$count piante attive nel piano concimi',
+    'es' =>
+      count == 1
+          ? '1 planta activa en plan de abonado'
+          : '$count plantas activas en plan de abonado',
+    _ =>
+      count == 1
+          ? '1 active plant on feeding schedule'
+          : '$count active plants on feeding schedule',
+  };
+
+  String get seasonalSheetTitle => switch (lang) {
+    'el' => 'Πρόγραμμα Λίπανσης Εποχής',
+    'fr' => 'Calendrier d’engrais de saison',
+    'de' => 'Saisonaler Düngeplan',
+    'it' => 'Piano concimazione stagionale',
+    'es' => 'Plan de abonado de temporada',
+    _ => 'Seasonal Feeding Schedule',
+  };
+
+  String seasonalActiveSubtitle(int count) => switch (lang) {
+    'el' => '$count φυτά σε ενεργή περίοδο θρέψης',
+    'fr' => '$count plantes en période active de nutrition',
+    'de' => '$count Pflanzen in aktiver Nährstoffphase',
+    'it' => '$count piante in fase attiva di nutrizione',
+    'es' => '$count plantas en período activo de nutrición',
+    _ => '$count plants in active feeding period',
+  };
+
+  String get dueTodayLabel => switch (lang) {
+    'el' => 'Ώρα για λίπανση σήμερα',
+    'fr' => 'À fertiliser aujourd’hui',
+    'de' => 'Heute düngen',
+    'it' => 'Da concimare oggi',
+    'es' => 'Abonar hoy',
+    _ => 'Due today',
+  };
+
+  String inDays(int days) => switch (lang) {
+    'el' =>
+      days == 0 ? 'Σήμερα' : (days == 1 ? 'Σε 1 ημέρα' : 'Σε $days ημέρες'),
+    'fr' =>
+      days == 0
+          ? 'Aujourd’hui'
+          : (days == 1 ? 'Dans 1 jour' : 'Dans $days jours'),
+    'de' => days == 0 ? 'Heute' : (days == 1 ? 'In 1 Tag' : 'In $days Tagen'),
+    'it' =>
+      days == 0 ? 'Oggi' : (days == 1 ? 'Tra 1 giorno' : 'Tra $days giorni'),
+    'es' => days == 0 ? 'Hoy' : (days == 1 ? 'En 1 día' : 'En $days días'),
+    _ => days == 0 ? 'Today' : (days == 1 ? 'In 1 day' : 'In $days days'),
+  };
+
+  String get fertilizeBtn => switch (lang) {
+    'el' => 'Λίπανση',
+    'fr' => 'Fertiliser',
+    'de' => 'Düngen',
+    'it' => 'Concima',
+    'es' => 'Abonar',
+    _ => 'Fertilize',
   };
 
   String get noFertilizerDue => switch (lang) {
-    'el' => 'Δεν απαιτείται λίπανση σήμερα',
-    'fr' => 'Aucun engrais requis aujourd’hui',
-    'de' => 'Heute keine Düngung nötig',
-    'it' => 'Nessun concime richiesto oggi',
-    'es' => 'No se requiere fertilizante hoy',
-    _ => 'No fertilizer due today',
+    'el' => 'Κανένα φυτό σε ενεργή λίπανση αυτή την εποχή',
+    'fr' => 'Aucune plante en période d’engrais cette saison',
+    'de' => 'Keine Pflanze in aktiver Düngephase',
+    'it' => 'Nessuna pianta in fase attiva di concimazione',
+    'es' => 'Ninguna planta en período activo de abonado',
+    _ => 'No plants in active feeding season right now',
   };
 
   String rainDelayInfo(int count) => switch (lang) {

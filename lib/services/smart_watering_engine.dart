@@ -21,17 +21,21 @@ enum FertilizerStatus {
 class FertilizerDecision {
   final FertilizerStatus status;
   final bool shouldFertilize;
+  final bool isSeasonallyActive;
   final int wateringsRemaining;
   final double dilutionRate;
   final String recommendedNpkType; // 'balanced', 'balanced_or_nitrogen', 'bloom_pk', 'high_potassium', 'none'
+  final DateTime? estimatedNextDate;
   final String userMessage;
 
   const FertilizerDecision({
     required this.status,
     required this.shouldFertilize,
+    this.isSeasonallyActive = false,
     required this.wateringsRemaining,
     required this.dilutionRate,
     required this.recommendedNpkType,
+    this.estimatedNextDate,
     required this.userMessage,
   });
 }
@@ -97,7 +101,7 @@ class MediterraneanClimateHelper {
 }
 
 class SmartFertilizerEngine {
-  static String _npkLabel(String npk, String lang) {
+  static String npkLabel(String npk, String lang) {
     return switch (npk) {
       'high_potassium' => switch (lang) {
         'el' => 'υψηλού Καλίου (K)',
@@ -134,6 +138,8 @@ class SmartFertilizerEngine {
     };
   }
 
+  static DateTime _dateOnly(DateTime dt) => DateTime(dt.year, dt.month, dt.day);
+
   static FertilizerDecision evaluate({
     required String plantType,
     String growthCycle =
@@ -147,19 +153,24 @@ class SmartFertilizerEngine {
     bool isIndoor = false,
     bool isDehydrated = false,
     DateTime? lastFertilized,
+    DateTime? nextWateringDate,
+    int wateringIntervalDays = 7,
     bool isDormant = false,
     int? currentMonth,
     bool? isGreek,
     String? languageCode,
   }) {
     final lang = languageCode ?? ((isGreek ?? false) ? 'el' : 'en');
-    final month = currentMonth ?? DateTime.now().month;
+    final now = DateTime.now();
+    final today = _dateOnly(now);
+    final month = currentMonth ?? now.month;
 
     // 1. Αυστηρή διακοπή σε δηλωμένο λήθαργο
     if (isDormant) {
       return FertilizerDecision(
         status: FertilizerStatus.blockedDormancy,
         shouldFertilize: false,
+        isSeasonallyActive: false,
         wateringsRemaining: 0,
         dilutionRate: 0.0,
         recommendedNpkType: 'none',
@@ -179,6 +190,7 @@ class SmartFertilizerEngine {
       return FertilizerDecision(
         status: FertilizerStatus.blockedHeatStress,
         shouldFertilize: false,
+        isSeasonallyActive: false,
         wateringsRemaining: 0,
         dilutionRate: 0.0,
         recommendedNpkType: 'none',
@@ -213,6 +225,7 @@ class SmartFertilizerEngine {
         return FertilizerDecision(
           status: FertilizerStatus.blockedColdStress,
           shouldFertilize: false,
+          isSeasonallyActive: false,
           wateringsRemaining: 0,
           dilutionRate: 0.0,
           recommendedNpkType: 'none',
@@ -244,6 +257,7 @@ class SmartFertilizerEngine {
         return FertilizerDecision(
           status: FertilizerStatus.blockedDormancy,
           shouldFertilize: false,
+          isSeasonallyActive: false,
           wateringsRemaining: 0,
           dilutionRate: 0.0,
           recommendedNpkType: 'none',
@@ -264,6 +278,7 @@ class SmartFertilizerEngine {
         return FertilizerDecision(
           status: FertilizerStatus.blockedWinterRest,
           shouldFertilize: false,
+          isSeasonallyActive: false,
           wateringsRemaining: 0,
           dilutionRate: 0.0,
           recommendedNpkType: 'none',
@@ -315,7 +330,7 @@ class SmartFertilizerEngine {
       npk = 'balanced';
     }
 
-    final npkText = _npkLabel(npk, lang);
+    final npkText = npkLabel(npk, lang);
 
     // 6. Εξειδίκευση για Ανοιχτό Έδαφος / Κήπο
     if (plantingEnvironment == 'in_ground') {
@@ -327,6 +342,7 @@ class SmartFertilizerEngine {
         return FertilizerDecision(
           status: FertilizerStatus.blockedSeasonalGarden,
           shouldFertilize: false,
+          isSeasonallyActive: false,
           wateringsRemaining: 0,
           dilutionRate: 0.0,
           recommendedNpkType: 'none',
@@ -341,12 +357,45 @@ class SmartFertilizerEngine {
         );
       }
 
+      const gardenMinDays = 45;
+      final daysSinceGardenFeed = lastFertilized != null
+          ? today.difference(_dateOnly(lastFertilized)).inDays
+          : 999;
+
+      if (daysSinceGardenFeed < gardenMinDays) {
+        final nextGardenDate = _dateOnly(lastFertilized!)
+            .add(const Duration(days: gardenMinDays));
+        final daysLeft = nextGardenDate.difference(today).inDays;
+        return FertilizerDecision(
+          status: FertilizerStatus.notNeededYet,
+          shouldFertilize: false,
+          isSeasonallyActive: true,
+          wateringsRemaining: 1,
+          dilutionRate: 0.0,
+          recommendedNpkType: npk,
+          estimatedNextDate: nextGardenDate,
+          userMessage: switch (lang) {
+            'el' =>
+              'Επόμενη εποχική λίπανση εδάφους σε $daysLeft ημέρες ($npkText).',
+            'fr' =>
+              'Prochaine fertilisation au sol dans $daysLeft jours ($npkText).',
+            'de' => 'Nächste Bodendüngung in $daysLeft Tagen ($npkText).',
+            'it' =>
+              'Prossima concimazione del terreno tra $daysLeft giorni ($npkText).',
+            'es' => 'Próximo abonado en suelo en $daysLeft días ($npkText).',
+            _ => 'Next in-ground soil feeding in $daysLeft days ($npkText).',
+          },
+        );
+      }
+
       return FertilizerDecision(
         status: FertilizerStatus.windowOpenGarden,
         shouldFertilize: true,
+        isSeasonallyActive: true,
         wateringsRemaining: 0,
         dilutionRate: 1.0,
         recommendedNpkType: npk,
+        estimatedNextDate: today,
         userMessage: switch (lang) {
           'el' => 'Κατάλληλη εποχή για λίπανση εδάφους ($npkText).',
           'fr' => 'Période idéale pour fertiliser le sol ($npkText).',
@@ -395,9 +444,38 @@ class SmartFertilizerEngine {
         ? 21
         : (isIndoorWinter ? 28 : (isLowCec ? 10 : 14));
     final daysSinceLastFeed = lastFertilized != null
-        ? DateTime.now().difference(lastFertilized).inDays
+        ? today.difference(_dateOnly(lastFertilized)).inDays
         : 999;
     final hasEnoughDaysPassed = daysSinceLastFeed >= minDays;
+
+    // Υπολογισμός εκτιμώμενης ημερομηνίας επόμενης λίπανσης
+    final safeInterval = wateringIntervalDays.clamp(1, 45);
+    final baseNextWater = nextWateringDate != null
+        ? (_dateOnly(nextWateringDate).isBefore(today)
+              ? today
+              : _dateOnly(nextWateringDate))
+        : today;
+
+    final DateTime wateringsTargetDate;
+    if (remainingWaterings <= 0) {
+      wateringsTargetDate = isDehydrated ? baseNextWater : today;
+    } else {
+      wateringsTargetDate = baseNextWater.add(
+        Duration(days: (remainingWaterings - 1) * safeInterval),
+      );
+    }
+
+    DateTime minDaysTargetDate = today;
+    if (lastFertilized != null) {
+      final rawMin = _dateOnly(lastFertilized).add(Duration(days: minDays));
+      if (rawMin.isAfter(today)) {
+        minDaysTargetDate = rawMin;
+      }
+    }
+
+    final estimatedDate = wateringsTargetDate.isAfter(minDaysTargetDate)
+        ? wateringsTargetDate
+        : minDaysTargetDate;
 
     double dilution;
     if (soilType == 'bark_orchid') {
@@ -418,9 +496,11 @@ class SmartFertilizerEngine {
         return FertilizerDecision(
           status: FertilizerStatus.blockedDehydrated,
           shouldFertilize: false,
+          isSeasonallyActive: true,
           wateringsRemaining: 0,
           dilutionRate: dilution,
           recommendedNpkType: npk,
+          estimatedNextDate: estimatedDate,
           userMessage: switch (lang) {
             'el' =>
               'Έτοιμο για λίπανση ($npkText, ${dilution}x) — ποτίστε πρώτα για προστασία των ριζών.',
@@ -441,9 +521,11 @@ class SmartFertilizerEngine {
       return FertilizerDecision(
         status: FertilizerStatus.recommended,
         shouldFertilize: true,
+        isSeasonallyActive: true,
         wateringsRemaining: 0,
         dilutionRate: dilution,
         recommendedNpkType: npk,
+        estimatedNextDate: today,
         userMessage: switch (lang) {
           'el' =>
             'Ώρα για λίπανση! Χρησιμοποιήστε λίπασμα $npkText σε αραίωση ${dilution}x.',
@@ -464,9 +546,11 @@ class SmartFertilizerEngine {
       return FertilizerDecision(
         status: FertilizerStatus.notNeededYet,
         shouldFertilize: false,
+        isSeasonallyActive: true,
         wateringsRemaining: remainingWaterings > 0 ? remainingWaterings : 1,
         dilutionRate: 0.0,
         recommendedNpkType: npk,
+        estimatedNextDate: estimatedDate,
         userMessage: remainingWaterings > 0
             ? switch (lang) {
                 'el' =>

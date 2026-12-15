@@ -1,10 +1,12 @@
 // lib/services/weather_service.dart
 import 'dart:convert';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../controllers/auth_controller.dart';
 import '../controllers/plant_controller.dart';
 
 class SavedLocation {
@@ -220,17 +222,22 @@ class WeatherService {
     ];
   }
 
-  static Future<SavedLocation> getSavedLocation({
-    String languageCode = 'en',
-  }) async {
+  static Future<SavedLocation?> getExplicitSavedLocation() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_locKey);
-    if (raw == null) return defaultLocationFor(languageCode);
+    if (raw == null) return null;
     try {
       return SavedLocation.fromJson(json.decode(raw) as Map<String, dynamic>);
     } catch (_) {
-      return defaultLocationFor(languageCode);
+      return null;
     }
+  }
+
+  static Future<SavedLocation> getSavedLocation({
+    String languageCode = 'en',
+  }) async {
+    final explicit = await getExplicitSavedLocation();
+    return explicit ?? defaultLocationFor(languageCode);
   }
 
   static Future<void> saveLocation(SavedLocation loc) async {
@@ -241,9 +248,9 @@ class WeatherService {
 
   /// Αναζήτηση πόλης μέσω Open-Meteo Geocoding API
   static Future<List<SavedLocation>> searchCities(
-      String query, {
-        String languageCode = 'en',
-      }) async {
+    String query, {
+    String languageCode = 'en',
+  }) async {
     final q = query.trim();
     if (q.length < 2) return const [];
 
@@ -298,7 +305,7 @@ class WeatherService {
         );
         final isSameLoc =
             (cached.location.latitude - loc.latitude).abs() < 0.01 &&
-                (cached.location.longitude - loc.longitude).abs() < 0.01;
+            (cached.location.longitude - loc.longitude).abs() < 0.01;
         if (isSameLoc) {
           latestSnapshot = cached;
           if (!forceRefresh &&
@@ -313,9 +320,8 @@ class WeatherService {
       'latitude': loc.latitude.toString(),
       'longitude': loc.longitude.toString(),
       'current':
-      'temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m',
-      'daily':
-      'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,et0_fao_evapotranspiration,daylight_duration',
+          'temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m',
+      'daily': 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,et0_fao_evapotranspiration,daylight_duration',
       'timezone': 'auto',
       'forecast_days': '6',
     });
@@ -347,7 +353,7 @@ class WeatherService {
             precipitationMm: (precips[i] as num?)?.toDouble() ?? 0.0,
             et0Fao: (et0s[i] as num?)?.toDouble() ?? 3.5,
             daylightHours:
-            ((daylights[i] as num?)?.toDouble() ?? 43200.0) / 3600.0,
+                ((daylights[i] as num?)?.toDouble() ?? 43200.0) / 3600.0,
           ),
         );
       }
@@ -371,11 +377,47 @@ class WeatherService {
   }
 }
 
-/// Riverpod Notifier για τον Καιρό
+/// Riverpod Notifier για τον Καιρό (με συγχρονισμό Firestore ανά χρήστη)
 class WeatherNotifier extends AsyncNotifier<WeatherSnapshot?> {
+  String? get _currentUid {
+    try {
+      return FirebaseAuth.instance.currentUser?.uid;
+    } catch (_) {
+      return null;
+    }
+  }
+
   @override
   Future<WeatherSnapshot?> build() async {
     final lang = ref.watch(localeProvider).languageCode;
+    final authUser = ref.watch(authStateProvider).value;
+    final uid = authUser?.uid ?? _currentUid;
+
+    if (uid != null) {
+      try {
+        final cloudPrefs = await ref
+            .read(firestorePlantServiceProvider)
+            .fetchUserPreferences(uid);
+        final cloudLoc = cloudPrefs.weatherLocation;
+        final localLoc = await WeatherService.getExplicitSavedLocation();
+
+        if (cloudLoc != null) {
+          final differsFromLocal =
+              localLoc == null ||
+              (localLoc.latitude - cloudLoc.latitude).abs() >= 0.01 ||
+              (localLoc.longitude - cloudLoc.longitude).abs() >= 0.01 ||
+              localLoc.name != cloudLoc.name;
+          if (differsFromLocal) {
+            await WeatherService.saveLocation(cloudLoc);
+          }
+        } else if (localLoc != null) {
+          await ref
+              .read(firestorePlantServiceProvider)
+              .saveUserPreferences(uid, weatherLocation: localLoc);
+        }
+      } catch (_) {}
+    }
+
     return WeatherService.fetchWeather(languageCode: lang);
   }
 
@@ -383,21 +425,31 @@ class WeatherNotifier extends AsyncNotifier<WeatherSnapshot?> {
     final lang = ref.read(localeProvider).languageCode;
     state = const AsyncLoading();
     state = await AsyncValue.guard(
-          () => WeatherService.fetchWeather(forceRefresh: true, languageCode: lang),
+      () => WeatherService.fetchWeather(forceRefresh: true, languageCode: lang),
     );
   }
 
   Future<void> changeLocation(SavedLocation location) async {
     final lang = ref.read(localeProvider).languageCode;
     await WeatherService.saveLocation(location);
+
+    final uid = _currentUid;
+    if (uid != null) {
+      try {
+        await ref
+            .read(firestorePlantServiceProvider)
+            .saveUserPreferences(uid, weatherLocation: location);
+      } catch (_) {}
+    }
+
     state = const AsyncLoading();
     state = await AsyncValue.guard(
-          () => WeatherService.fetchWeather(forceRefresh: true, languageCode: lang),
+      () => WeatherService.fetchWeather(forceRefresh: true, languageCode: lang),
     );
   }
 }
 
 final weatherProvider =
-AsyncNotifierProvider<WeatherNotifier, WeatherSnapshot?>(
-  WeatherNotifier.new,
-);
+    AsyncNotifierProvider<WeatherNotifier, WeatherSnapshot?>(
+      WeatherNotifier.new,
+    );

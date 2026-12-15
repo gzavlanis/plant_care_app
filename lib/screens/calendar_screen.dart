@@ -11,16 +11,29 @@ import 'package:material_ui/material_ui.dart';
 import '../controllers/plant_controller.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../models/plant.dart';
+import '../services/smart_watering_engine.dart';
 import '../services/weather_service.dart';
 import 'plant_detail_screen.dart';
 
-enum _EventType { watered, due, upcoming }
+enum _EventType {
+  watered,
+  due,
+  upcoming,
+  fertilized,
+  fertilizerDue,
+  fertilizerUpcoming,
+}
 
 class _CalendarEvent {
   final Plant plant;
   final _EventType type;
+  final FertilizerDecision? fertilizerDecision;
 
-  const _CalendarEvent({required this.plant, required this.type});
+  const _CalendarEvent({
+    required this.plant,
+    required this.type,
+    this.fertilizerDecision,
+  });
 }
 
 class CalendarScreen extends ConsumerStatefulWidget {
@@ -45,8 +58,11 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 
   DateTime _dateOnly(DateTime dt) => DateTime(dt.year, dt.month, dt.day);
 
-  /// Υπολογίζει όλα τα γεγονότα (παλιά, εκκρεμή, μελλοντικά) για τον τρέχοντα μήνα
-  Map<DateTime, List<_CalendarEvent>> _buildMonthEvents(List<Plant> plants) {
+  /// Υπολογίζει όλα τα γεγονότα (ποτίσματα + λιπάνσεις) για τον επιλεγμένο μήνα
+  Map<DateTime, List<_CalendarEvent>> _buildMonthEvents(
+    List<Plant> plants,
+    String languageCode,
+  ) {
     final map = <DateTime, List<_CalendarEvent>>{};
     final now = DateTime.now();
     final today = _dateOnly(now);
@@ -104,6 +120,42 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         }
         cursor = cursor.add(Duration(days: interval));
       }
+
+      // 4. Ιστορικό & Προγραμματισμένες Λιπάνσεις (για φυτά σε Smart Mode)
+      if (plant.lastFertilized != null) {
+        addEvent(
+          _dateOnly(plant.lastFertilized!),
+          _CalendarEvent(plant: plant, type: _EventType.fertilized),
+        );
+      }
+
+      if (plant.isSmartMode) {
+        final decision = plant.evaluateFertilizer(languageCode: languageCode);
+        if (decision.isSeasonallyActive && decision.estimatedNextDate != null) {
+          final nextFert = _dateOnly(decision.estimatedNextDate!);
+          if (decision.shouldFertilize ||
+              nextFert.isBefore(today) ||
+              nextFert.isAtSameMomentAs(today)) {
+            addEvent(
+              today,
+              _CalendarEvent(
+                plant: plant,
+                type: _EventType.fertilizerDue,
+                fertilizerDecision: decision,
+              ),
+            );
+          } else {
+            addEvent(
+              nextFert,
+              _CalendarEvent(
+                plant: plant,
+                type: _EventType.fertilizerUpcoming,
+                fertilizerDecision: decision,
+              ),
+            );
+          }
+        }
+      }
     }
 
     return map;
@@ -117,8 +169,50 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         return Colors.orange.shade600;
       case _EventType.upcoming:
         return Colors.lightBlue.shade500;
+      case _EventType.fertilized:
+        return Colors.teal.shade500;
+      case _EventType.fertilizerDue:
+        return Colors.deepPurple.shade500;
+      case _EventType.fertilizerUpcoming:
+        return Colors.purple.shade300;
     }
   }
+
+  String _fertilizerDueLabel(String lang) => switch (lang) {
+    'el' => 'Ώρα για λίπανση',
+    'fr' => 'Engrais requis',
+    'de' => 'Düngung fällig',
+    'it' => 'Concime richiesto',
+    'es' => 'Abonado pendiente',
+    _ => 'Fertilizer due',
+  };
+
+  String _fertilizerUpcomingLabel(String lang) => switch (lang) {
+    'el' => 'Προγρ. λίπανση',
+    'fr' => 'Engrais prévu',
+    'de' => 'Geplante Düngung',
+    'it' => 'Concime previsto',
+    'es' => 'Abonado previsto',
+    _ => 'Scheduled feeding',
+  };
+
+  String _fertilizedLabel(String lang) => switch (lang) {
+    'el' => 'Λιπάνθηκε',
+    'fr' => 'Fertilisé',
+    'de' => 'Gedüngt',
+    'it' => 'Concimato',
+    'es' => 'Abonado',
+    _ => 'Fertilized',
+  };
+
+  String _fertilizerLegendLabel(String lang) => switch (lang) {
+    'el' => 'Λίπανση',
+    'fr' => 'Engrais',
+    'de' => 'Düngung',
+    'it' => 'Concime',
+    'es' => 'Abono',
+    _ => 'Fertilizer',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -130,7 +224,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final colorScheme = Theme.of(context).colorScheme;
     final isDesktop = MediaQuery.sizeOf(context).width >= 720;
 
-    final eventsMap = _buildMonthEvents(plants);
+    final eventsMap = _buildMonthEvents(plants, locale.languageCode);
     final selectedEvents = eventsMap[_selectedDate] ?? [];
 
     final now = DateTime.now();
@@ -237,7 +331,6 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Αριστερή στήλη: Μηνιαίο Ημερολόγιο
                             Expanded(
                               flex: 6,
                               child: Card(
@@ -266,13 +359,13 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                                     isDark: isDark,
                                     colorScheme: colorScheme,
                                     l10n: l10n,
+                                    lang: locale.languageCode,
                                     childAspectRatio: 1.15,
                                   ),
                                 ),
                               ),
                             ),
                             const SizedBox(width: 24),
-                            // Δεξιά στήλη: Λίστα Ημέρας
                             Expanded(
                               flex: 5,
                               child: Card(
@@ -322,6 +415,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                                         selectedEvents: selectedEvents,
                                         isDark: isDark,
                                         l10n: l10n,
+                                        lang: locale.languageCode,
                                       ),
                                     ),
                                   ],
@@ -343,6 +437,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                             isDark: isDark,
                             colorScheme: colorScheme,
                             l10n: l10n,
+                            lang: locale.languageCode,
                             childAspectRatio: 0.95,
                           ),
                           const Divider(height: 1),
@@ -351,6 +446,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                               selectedEvents: selectedEvents,
                               isDark: isDark,
                               l10n: l10n,
+                              lang: locale.languageCode,
                             ),
                           ),
                         ],
@@ -373,12 +469,12 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     required bool isDark,
     required ColorScheme colorScheme,
     required AppLocalizations l10n,
+    required String lang,
     required double childAspectRatio,
   }) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Πλοήγηση Μήνα (< Δεκέμβριος 2026 >)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Row(
@@ -419,7 +515,6 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           ),
         ),
 
-        // Επικεφαλίδες Ημερών Εβδομάδας
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
@@ -443,7 +538,6 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         ),
         const SizedBox(height: 6),
 
-        // Μηνιαίος Πίνακας Ημερών με Πινέζες
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: GridView.builder(
@@ -553,15 +647,21 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 
         // Υπόμνημα (Legend)
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 12,
+            runSpacing: 4,
             children: [
               _buildLegendItem(Colors.green.shade500, l10n.calendarWatered),
               _buildLegendItem(Colors.orange.shade600, l10n.calendarDue),
               _buildLegendItem(
                 Colors.lightBlue.shade500,
                 l10n.calendarUpcoming,
+              ),
+              _buildLegendItem(
+                Colors.deepPurple.shade500,
+                _fertilizerLegendLabel(lang),
               ),
             ],
           ),
@@ -574,6 +674,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     required List<_CalendarEvent> selectedEvents,
     required bool isDark,
     required AppLocalizations l10n,
+    required String lang,
   }) {
     if (selectedEvents.isEmpty) {
       return Center(
@@ -597,18 +698,26 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         final imageProvider = ImageHelper.getImageProvider(plant.imageUrl);
         final dotColor = _dotColor(event.type);
 
-        String statusLabel;
-        switch (event.type) {
-          case _EventType.watered:
-            statusLabel = l10n.calendarWatered;
-            break;
-          case _EventType.due:
-            statusLabel = l10n.calendarDue;
-            break;
-          case _EventType.upcoming:
-            statusLabel = l10n.calendarUpcoming;
-            break;
-        }
+        final String statusLabel = switch (event.type) {
+          _EventType.watered => l10n.calendarWatered,
+          _EventType.due => l10n.calendarDue,
+          _EventType.upcoming => l10n.calendarUpcoming,
+          _EventType.fertilized => _fertilizedLabel(lang),
+          _EventType.fertilizerDue => _fertilizerDueLabel(lang),
+          _EventType.fertilizerUpcoming => _fertilizerUpcomingLabel(lang),
+        };
+
+        final isFertilizerEvent =
+            event.type == _EventType.fertilizerDue ||
+            event.type == _EventType.fertilizerUpcoming ||
+            event.type == _EventType.fertilized;
+
+        final npkInfo =
+            (isFertilizerEvent &&
+                event.fertilizerDecision != null &&
+                event.fertilizerDecision!.recommendedNpkType != 'none')
+            ? ' • ${SmartFertilizerEngine.npkLabel(event.fertilizerDecision!.recommendedNpkType, lang)}'
+            : '';
 
         return Card(
           elevation: 0,
@@ -631,7 +740,12 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               backgroundColor: dotColor.withValues(alpha: 0.15),
               backgroundImage: imageProvider,
               child: imageProvider == null
-                  ? Icon(Icons.local_florist, color: dotColor)
+                  ? Icon(
+                      isFertilizerEvent
+                          ? Icons.science_rounded
+                          : Icons.local_florist,
+                      color: dotColor,
+                    )
                   : null,
             ),
             title: Text(
@@ -651,7 +765,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    '$statusLabel • ${plant.location.localizedLabel(context)}',
+                    '$statusLabel$npkInfo • ${plant.location.localizedLabel(context)}',
                     style: const TextStyle(fontSize: 12),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -668,6 +782,19 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                         HapticFeedback.mediumImpact();
                       }
                       ref.read(plantListProvider.notifier).waterPlant(plant.id);
+                    },
+                  )
+                : event.type == _EventType.fertilizerDue
+                ? IconButton.filledTonal(
+                    icon: const Icon(Icons.science_rounded),
+                    tooltip: _fertilizerDueLabel(lang),
+                    onPressed: () {
+                      if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
+                        HapticFeedback.mediumImpact();
+                      }
+                      ref
+                          .read(plantListProvider.notifier)
+                          .fertilizePlant(plant.id);
                     },
                   )
                 : const Icon(Icons.chevron_right, size: 20),

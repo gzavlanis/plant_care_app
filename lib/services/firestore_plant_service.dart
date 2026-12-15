@@ -1,12 +1,25 @@
+// lib/services/firestore_plant_service.dart
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/plant.dart';
+import 'weather_service.dart';
+
+class UserPreferences {
+  final String? languageCode;
+  final SavedLocation? weatherLocation;
+
+  const UserPreferences({this.languageCode, this.weatherLocation});
+}
 
 class FirestorePlantService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
+  DocumentReference _userDoc(String uid) {
+    return _db.collection('users').doc(uid);
+  }
+
   CollectionReference _plantsCollection(String uid) {
-    return _db.collection('users').doc(uid).collection('plants');
+    return _userDoc(uid).collection('plants');
   }
 
   /// Ζωντανή ροή των φυτών του χρήστη από το Firestore
@@ -52,5 +65,39 @@ class FirestorePlantService {
     }
 
     await batch.commit();
+  }
+
+  /// Αποθήκευση προτιμήσεων χρήστη (γλώσσα, τοποθεσία καιρού) στο users/{uid}
+  Future<void> saveUserPreferences(
+    String uid, {
+    String? languageCode,
+    SavedLocation? weatherLocation,
+  }) async {
+    final payload = <String, dynamic>{
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+    if (languageCode != null) {
+      payload['languageCode'] = languageCode;
+    }
+    if (weatherLocation != null) {
+      payload['weatherLocation'] = weatherLocation.toJson();
+    }
+    await _userDoc(uid).set(payload, SetOptions(merge: true));
+  }
+
+  /// Ανάκτηση αποθηκευμένων προτιμήσεων χρήστη από το users/{uid}
+  Future<UserPreferences> fetchUserPreferences(String uid) async {
+    final doc = await _userDoc(uid).get();
+    if (!doc.exists || doc.data() == null) {
+      return const UserPreferences();
+    }
+    final data = doc.data() as Map<String, dynamic>;
+    final lang = data['languageCode'] as String?;
+    final rawLoc = data['weatherLocation'];
+    SavedLocation? loc;
+    if (rawLoc is Map<String, dynamic>) {
+      loc = SavedLocation.fromJson(rawLoc);
+    }
+    return UserPreferences(languageCode: lang, weatherLocation: loc);
   }
 }

@@ -353,6 +353,41 @@ class PlantDetailScreen extends ConsumerWidget {
     // 2. Αν είναι ενεργό το Smart Mode -> Κάρτα Λίπανσης & Πληροφορίες Μοντέλου
     final fert = plant.evaluateFertilizer(languageCode: langCode);
     final highlightFert = fert.shouldFertilize;
+    final nextFertDate = fert.estimatedNextDate;
+    final npkBadge =
+        (fert.isSeasonallyActive && fert.recommendedNpkType != 'none')
+        ? '${SmartFertilizerEngine.npkLabel(fert.recommendedNpkType, langCode)}${fert.dilutionRate > 0 ? ' • ${fert.dilutionRate}x' : ''}'
+        : null;
+
+    String? scheduledLine;
+    if (fert.isSeasonallyActive &&
+        !fert.shouldFertilize &&
+        nextFertDate != null) {
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final target = DateTime(
+        nextFertDate.year,
+        nextFertDate.month,
+        nextFertDate.day,
+      );
+      final daysLeft = target.difference(today).inDays.clamp(0, 365);
+      final dateStr =
+          '${target.day.toString().padLeft(2, '0')}/${target.month.toString().padLeft(2, '0')}/${target.year}';
+      scheduledLine = switch (langCode) {
+        'el' =>
+          'Προγραμματισμένη λίπανση: $dateStr (${daysLeft == 0 ? 'σήμερα' : (daysLeft == 1 ? 'σε 1 ημέρα' : 'σε $daysLeft ημέρες')})',
+        'fr' =>
+          'Fertilisation prévue : $dateStr (${daysLeft == 0 ? 'aujourd’hui' : 'dans $daysLeft j.'})',
+        'de' =>
+          'Geplante Düngung: $dateStr (${daysLeft == 0 ? 'heute' : (daysLeft == 1 ? 'in 1 Tag' : 'in $daysLeft Tagen')})',
+        'it' =>
+          'Concimazione prevista: $dateStr (${daysLeft == 0 ? 'oggi' : (daysLeft == 1 ? 'tra 1 giorno' : 'tra $daysLeft giorni')})',
+        'es' =>
+          'Abonado previsto: $dateStr (${daysLeft == 0 ? 'hoy' : (daysLeft == 1 ? 'en 1 día' : 'en $daysLeft días')})',
+        _ =>
+          'Scheduled feeding: $dateStr (${daysLeft == 0 ? 'today' : (daysLeft == 1 ? 'in 1 day' : 'in $daysLeft days')})',
+      };
+    }
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -410,6 +445,55 @@ class PlantDetailScreen extends ConsumerWidget {
               color: isDark ? Colors.grey.shade200 : Colors.grey.shade800,
             ),
           ),
+          if (scheduledLine != null) ...[
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Icon(
+                  Icons.event_available_outlined,
+                  size: 15,
+                  color: isDark
+                      ? Colors.deepPurple.shade200
+                      : Colors.deepPurple.shade700,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    scheduledLine,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: isDark
+                          ? Colors.deepPurple.shade200
+                          : Colors.deepPurple.shade800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+          if (npkBadge != null) ...[
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: (highlightFert ? Colors.amber : Colors.teal).withValues(
+                  alpha: isDark ? 0.22 : 0.12,
+                ),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                npkBadge,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: highlightFert
+                      ? (isDark ? Colors.amber.shade200 : Colors.amber.shade900)
+                      : (isDark ? Colors.teal.shade200 : Colors.teal.shade900),
+                ),
+              ),
+            ),
+          ],
           if (fert.shouldFertilize) ...[
             const SizedBox(height: 10),
             Align(
@@ -586,12 +670,22 @@ class PlantDetailScreen extends ConsumerWidget {
     Plant plant,
     AppLocalizations l10n,
   ) {
+    final langCode = Localizations.localeOf(context).languageCode;
     final frequencyText = plant.isSmartMode
         ? l10n.detailFrequencySmart(
             plant.effectiveWateringInterval,
             plant.wateringIntervalDays,
           )
         : l10n.detailFrequencyManual(plant.wateringIntervalDays);
+
+    final lastFertilizedLabel = switch (langCode) {
+      'el' => 'Τελευταία λίπανση',
+      'fr' => 'Dernière fertilisation',
+      'de' => 'Letzte Düngung',
+      'it' => 'Ultima concimazione',
+      'es' => 'Último abonado',
+      _ => 'Last fertilized',
+    };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -619,6 +713,15 @@ class PlantDetailScreen extends ConsumerWidget {
             '${plant.lastWatered.day.toString().padLeft(2, '0')}/${plant.lastWatered.month.toString().padLeft(2, '0')}/${plant.lastWatered.year}',
           ),
         ),
+        if (plant.lastFertilized != null)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const CircleAvatar(child: Icon(Icons.science_outlined)),
+            title: Text(lastFertilizedLabel),
+            subtitle: Text(
+              '${plant.lastFertilized!.day.toString().padLeft(2, '0')}/${plant.lastFertilized!.month.toString().padLeft(2, '0')}/${plant.lastFertilized!.year}',
+            ),
+          ),
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: CircleAvatar(child: Icon(plant.location.icon)),

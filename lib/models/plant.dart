@@ -293,9 +293,29 @@ class Plant {
       isIndoor: !isOutdoorLocation,
       isDehydrated: needsWater,
       lastFertilized: lastFertilized,
+      nextWateringDate: nextWateringDate,
+      wateringIntervalDays: effectiveWateringInterval,
       isDormant: isDormant,
       languageCode: effectiveLang,
     );
+  }
+
+  /// True αν το φυτό λιπαίνεται ενεργά αυτή την εποχή (όχι σε λήθαργο/χειμερινή παύση)
+  bool get isFertilizableThisSeason =>
+      isSmartMode && evaluateFertilizer().isSeasonallyActive;
+
+  /// Εκτιμώμενη ημερομηνία επόμενης λίπανσης (null αν είναι εκτός εποχής)
+  DateTime? get nextFertilizationDate =>
+      isSmartMode ? evaluateFertilizer().estimatedNextDate : null;
+
+  /// Υπολειπόμενες ημέρες έως την επόμενη λίπανση (null αν είναι εκτός εποχής)
+  int? get daysUntilFertilization {
+    final nextDate = nextFertilizationDate;
+    if (nextDate == null) return null;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final diff = nextDate.difference(today).inDays;
+    return diff < 0 ? 0 : diff;
   }
 
   /// Ημερομηνία επόμενου ποτίσματος (κανονικοποιημένη στην αρχή της ημέρας)

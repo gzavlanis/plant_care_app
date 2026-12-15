@@ -29,7 +29,7 @@ android {
     defaultConfig {
         applicationId = "com.gzavlanis.kipos_care"
         minSdk = flutter.minSdkVersion
-        targetSdk = 35
+        targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }

@@ -1,4 +1,5 @@
 // lib/controllers/auth_controller.dart
+import 'dart:async';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -30,6 +31,11 @@ class AuthService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   static bool _googleInitialized = false;
 
+  static const String _androidPlayClientId =
+      '1025159052397-vku1225lmiia35n61s2nol7ic4ao099e.apps.googleusercontent.com';
+  static const String _webServerClientId =
+      '1025159052397-n6avk3ipmtnfo0ijoo4mkmi5vf3t65pu.apps.googleusercontent.com';
+
   User? get currentUser => _auth.currentUser;
 
   /// Ελέγχει αν η τρέχουσα πλατφόρμα υποστηρίζει Google Sign-In
@@ -41,8 +47,8 @@ class AuthService {
   Future<void> _ensureGoogleInitialized() async {
     if (_googleInitialized) return;
     await GoogleSignIn.instance.initialize(
-      serverClientId:
-      '1025159052397-n6avk3ipmtnfo0ijoo4mkmi5vf3t65pu.apps.googleusercontent.com',
+      clientId: !kIsWeb && Platform.isAndroid ? _androidPlayClientId : null,
+      serverClientId: _webServerClientId,
     );
     _googleInitialized = true;
   }
@@ -165,7 +171,9 @@ class AuthService {
 
       final GoogleSignInAccount googleUser;
       try {
-        googleUser = await GoogleSignIn.instance.authenticate();
+        googleUser = await GoogleSignIn.instance
+            .authenticate(scopeHint: const ['email', 'profile'])
+            .timeout(const Duration(seconds: 25));
       } on GoogleSignInException catch (e) {
         if (e.code == GoogleSignInExceptionCode.canceled) {
           return false; // Ο χρήστης έκλεισε το παράθυρο επιλογής λογαριασμού
@@ -175,6 +183,12 @@ class AuthService {
 
       fallbackGoogleName = googleUser.displayName;
       final idToken = googleUser.authentication.idToken;
+      if (idToken == null || idToken.isEmpty) {
+        throw StateError(
+          'Google Sign-In returned a null idToken (check SHA-1 / serverClientId).',
+        );
+      }
+
       final OAuthCredential credential = GoogleAuthProvider.credential(
         idToken: idToken,
       );
@@ -347,7 +361,9 @@ class AuthService {
         await user.reauthenticateWithPopup(GoogleAuthProvider());
       } else {
         await _ensureGoogleInitialized();
-        final googleUser = await GoogleSignIn.instance.authenticate();
+        final googleUser = await GoogleSignIn.instance
+            .authenticate(scopeHint: const ['email', 'profile'])
+            .timeout(const Duration(seconds: 25));
         final idToken = googleUser.authentication.idToken;
         final cred = GoogleAuthProvider.credential(idToken: idToken);
         await user.reauthenticateWithCredential(cred);

@@ -1,6 +1,7 @@
 // lib/screens/auth_screen.dart
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../controllers/auth_controller.dart';
@@ -77,16 +78,39 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
     try {
       final completed = await ref.read(authServiceProvider).signInWithGoogle();
-      if (!completed || !mounted) return;
+      if (!mounted) return;
+      if (!completed) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Η σύνδεση με Google ακυρώθηκε ή δεν επεστράφη λογαριασμός.',
+            ),
+            duration: Duration(seconds: 5),
+          ),
+        );
+        return;
+      }
 
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(l10n.authSignInSuccess)));
       Navigator.of(context).pop();
+    } on GoogleSignInException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'GoogleSignInException [${e.code.name}]: ${e.description ?? e}',
+          ),
+          duration: const Duration(seconds: 10),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(_mapAuthError(e, l10n)),
+          content: Text('${_mapAuthError(e, l10n)} [${e.code}]'),
+          duration: const Duration(seconds: 8),
           backgroundColor: Colors.red.shade700,
         ),
       );
@@ -94,7 +118,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(l10n.authErrorGeneric),
+          content: Text('${l10n.authErrorGeneric}\n($e)'),
+          duration: const Duration(seconds: 10),
           backgroundColor: Colors.red.shade700,
         ),
       );
@@ -123,7 +148,17 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(_mapAuthError(e, l10n)),
+          content: Text('${_mapAuthError(e, l10n)} [${e.code}]'),
+          duration: const Duration(seconds: 8),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${l10n.authErrorGeneric}\n($e)'),
+          duration: const Duration(seconds: 8),
           backgroundColor: Colors.red.shade700,
         ),
       );
@@ -166,7 +201,17 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(_mapAuthError(e, l10n)),
+          content: Text('${_mapAuthError(e, l10n)} [${e.code}]'),
+          duration: const Duration(seconds: 8),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${l10n.authErrorGeneric}\n($e)'),
+          duration: const Duration(seconds: 10),
           backgroundColor: Colors.red.shade700,
         ),
       );

@@ -40,7 +40,10 @@ class AuthService {
 
   Future<void> _ensureGoogleInitialized() async {
     if (_googleInitialized) return;
-    await GoogleSignIn.instance.initialize();
+    await GoogleSignIn.instance.initialize(
+      serverClientId:
+      '1025159052397-n6avk3ipmtnfo0ijoo4mkmi5vf3t65pu.apps.googleusercontent.com',
+    );
     _googleInitialized = true;
   }
 
